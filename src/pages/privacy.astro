@@ -1,0 +1,55 @@
+---
+import Base from '@/src/layouts/Base.astro';
+
+// Google's OAuth consent screen will not let an External app leave Testing without a privacy
+// policy URL on an authorised domain. This page is that URL for `home-agent`, the mail-triage
+// agent on Zach's own Mac mini; it is not a general policy for the site, which collects nothing.
+const updated = '2026-11-05';
+---
+
+<Base title="Privacy" description="Privacy policy for home-agent, Zachary Short's personal mail and calendar assistant.">
+  <article class="wrap prose page">
+    <p class="eyebrow">Privacy policy · updated {updated}</p>
+    <h1 class="display">home-agent</h1>
+    <p>
+      home-agent is a personal assistant that runs on a computer I own, in my home. It reads my
+      own email and calendar and writes draft replies for me to review. Nobody else uses it, and
+      it is not offered to anyone else.
+    </p>
+
+    <h2>What it accesses</h2>
+    <p>
+      Through Google's APIs it reads messages in my Gmail account, creates draft replies, applies
+      labels, and reads and creates events on my Google Calendar. Through Microsoft Graph it does
+      the same for my Outlook mailboxes. It cannot send email and it cannot delete anything.
+    </p>
+
+    <h2>Where the data goes</h2>
+    <p>
+      Nowhere. Mail and calendar data is processed by language models running on the same
+      machine, and a record of which messages were triaged is kept in a local database on it.
+      No message content is sent to any third party, sold, shared, or used to train anything.
+      The machine's disk is encrypted and backups stay on hardware I own.
+    </p>
+
+    <h2>Google API Services</h2>
+    <p>
+      home-agent's use of information received from Google APIs adheres to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+      including the Limited Use requirements.
+    </p>
+
+    <h2>Revoking access</h2>
+    <p>
+      Access is removed at any time from
+      <a href="https://myaccount.google.com/permissions">Google account permissions</a> or
+      <a href="https://account.microsoft.com/privacy/app-access">Microsoft account app access</a>.
+      Questions go to <a href="mailto:shortzach396@gmail.com">shortzach396@gmail.com</a>.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .page { margin-inline: auto; padding: clamp(56px, 10vh, 104px) 0 clamp(48px, 8vh, 96px); }
+  .page h1 { margin: 8px 0 20px; }
+</style>

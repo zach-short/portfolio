@@ -86,6 +86,15 @@ const setupCard: Card = {
   mono: 'npx personal-config setup',
 };
 
+// `/privacy` exists for the Google OAuth consent screen of home-agent (the page says why); a
+// card so the build's every-page check passes, not because anyone shares the link.
+const privacyCard: Card = {
+  path: '/privacy',
+  eyebrow: 'Privacy',
+  title: 'home-agent privacy policy',
+  blurb: 'A personal mail and calendar assistant that keeps everything on one machine.',
+};
+
 /**
  * Every page that has a share image, as data. This is the one list: the endpoint serialises it
  * for the build step, which renders each entry and then checks every built page against the
@@ -97,6 +106,7 @@ export async function getCards(): Promise<Card[]> {
     homeCard(),
     setupCard,
     blogCard,
+    privacyCard,
     leetcodeIndexCard(posts),
     ...posts.map(postCard),
     // Every story page but the one `setupCard` already draws, since one path gets one card.
