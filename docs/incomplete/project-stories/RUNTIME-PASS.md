@@ -12,8 +12,8 @@ an SSR dep the moment Vite re-optimises. Serve the built output instead, which h
 loop and is closer to production:
 
 ```bash
-cd /Users/zachshort/Projects/portfolio/.claude/worktrees/item10-stories && bun run build
-cd /Users/zachshort/Projects/portfolio/.claude/worktrees/item10-stories && bunx wrangler dev -c dist/server/wrangler.json --port 8788 --persist-to ./.wrangler/state
+cd /Users/zachshort/Developer/zach-short/portfolio/.claude/worktrees/item10-stories && bun run build
+cd /Users/zachshort/Developer/zach-short/portfolio/.claude/worktrees/item10-stories && bunx wrangler dev -c dist/server/wrangler.json --port 8788 --persist-to ./.wrangler/state
 ```
 
 **`wrangler dev` serves `dist/`, so a rebuild orphans it** — `astro build` wipes `dist/` and the

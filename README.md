@@ -90,4 +90,4 @@ The `name` in `package.json` is still `my-next-app`, and a `prepublishOnly` scri
 
 ## Where to read next
 
-`CLAUDE.md` holds the rules for working in this repo, including the gates and the commands that must not be run. `docs/conventions-typescript.md` is the code standard. `docs/incomplete/` holds project design folders, and the ones that are finished are archived under `~/Projects/archive/portfolio/`. `HANDOFF.md` and `PASSOFF.md` are the local ledger and task board, and they are gitignored, so they exist only on the author's machine.
+`CLAUDE.md` holds the rules for working in this repo, including the gates and the commands that must not be run. `docs/conventions-typescript.md` is the code standard. `docs/incomplete/` holds project design folders, and the ones that are finished are archived under `~/Developer/zach-short/archive/portfolio/`. `HANDOFF.md` and `PASSOFF.md` are the local ledger and task board, and they are gitignored, so they exist only on the author's machine.

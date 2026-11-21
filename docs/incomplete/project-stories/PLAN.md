@@ -22,13 +22,13 @@ edits this table**; where the two disagree, this table wins and says so.
 
 | Fact | Value 2026-09-16, **re-run by P2 the same day** | How to re-check |
 |---|---|---|
-| `main` | **`25f74d7`** — moved once since P2's first sitting: item 11's npx fix landed, pushed and deployed (`HANDOFF` 18, 20). `git branch --no-merged main` is **no longer empty**: it returns `item10-stories` (this phase's, 8 ahead) and two detached `claude/*` scratch worktrees | `git -C /Users/zachshort/Projects/portfolio log --oneline -1 main` |
-| Live worktrees | `item6-survey` (`ea4feb7`), `item7-cutover` (`6dcafd7`, **holds a staged, uncommitted `astro-rebuild/PLAN.md` edit** that is now stale — it stamps Phase 4 "SHIPPING OWED" and the branch unmerged, both untrue since `HANDOFF` 13), `item8-registry-pin` (`7e0fbc4`), `item11-npx` (`25f74d7`), plus **`item10-stories` — this phase's, now at `68462ce`**, 8 commits ahead of `main`, and two detached `claude/*` worktrees at the same commit | `git -C /Users/zachshort/Projects/portfolio worktree list` |
+| `main` | **`25f74d7`** — moved once since P2's first sitting: item 11's npx fix landed, pushed and deployed (`HANDOFF` 18, 20). `git branch --no-merged main` is **no longer empty**: it returns `item10-stories` (this phase's, 8 ahead) and two detached `claude/*` scratch worktrees | `git -C /Users/zachshort/Developer/zach-short/portfolio log --oneline -1 main` |
+| Live worktrees | `item6-survey` (`ea4feb7`), `item7-cutover` (`6dcafd7`, **holds a staged, uncommitted `astro-rebuild/PLAN.md` edit** that is now stale — it stamps Phase 4 "SHIPPING OWED" and the branch unmerged, both untrue since `HANDOFF` 13), `item8-registry-pin` (`7e0fbc4`), `item11-npx` (`25f74d7`), plus **`item10-stories` — this phase's, now at `68462ce`**, 8 commits ahead of `main`, and two detached `claude/*` worktrees at the same commit | `git -C /Users/zachshort/Developer/zach-short/portfolio worktree list` |
 | Zach's uncommitted set | **Much larger than P2 found it.** Modified: `.gitignore`, `bun.lock`, `package.json`, `src/components/survey/survey.tsx`, `src/layouts/Base.astro`, `src/lib/catalog.ts`, `src/lib/setup-copy.ts`, `src/pages/setup.astro`; untracked: `tests/`. That is `HANDOFF` steps 21–22's off-board `/setup` work, still uncommitted. **None of it is this phase's; this phase stages none of it** (`CLAUDE.md` rule 1) | `git status --short` — never stage any of it |
 | Next free `HANDOFF` step | **23** — 21 and 22 were taken on 2026-09-17 by the off-board `/setup` copy work while this item sat blocked. The cell's own warning has now held **three** times; read the file, do not trust this cell | `grep -nE '^\*\*[0-9]+\. ' HANDOFF.md \| tail -1`, read it, do not trust this cell |
 | Build baseline | **66 emitted files before P2, 67 after** — EZHomesteading's page is the 67th, and E-Money's would have been the 68th the plan's done-when names. Historically: `bun run build` exit 0 in this worktree, **65 emitted HTML files** — the log prints **66** prerender lines, the 66th being D10's `roman-to-interger` redirect, which writes no file (`file not created, response body was empty`). "66 pages" in P1's done-when is the **emitted-file** count, so the target is 66 files / 67 lines | `find dist/client -name '*.html' \| wc -l`, beside the log |
-| Furlough's raw screens | `design/store/raw/01.png` … `10.png` exist | `ls ~/Projects/furlough/design/store/raw` |
-| `sharp` | 0.35.4, transitive | `node -p "require('/Users/zachshort/Projects/portfolio/node_modules/sharp/package.json').version"` |
+| Furlough's raw screens | `design/store/raw/01.png` … `10.png` exist | `ls ~/Developer/zach-short/furlough/design/store/raw` |
+| `sharp` | 0.35.4, transitive | `node -p "require('/Users/zachshort/Developer/zach-short/portfolio/node_modules/sharp/package.json').version"` |
 | The three sites | **Re-run 2026-09-17: all four still 200** (`zacharyshort.com`, `ezhomesteading.com` → `www`, `emoney.club` → `www`, and the App Store id). Previously: all 200, re-checked by P2; EZH and E-Money both redirect apex → `www`. **`https://www.emoney.club/room/<code>` itself returns 500** on a direct server-rendered load, though the room's own API answers 200 and the client route works once entered from `/my-rooms` — found by P2, Zach's, not this phase's. **Furlough's App Store link is live**: `apps.apple.com/app/id6810006594` → 200 at `apps.apple.com/us/app/furlough/id6810006594` | `curl -sI -L -m 10 <url> -o /dev/null -w '%{http_code} %{url_effective}\n'` |
 | Item 7 | **`DONE — HANDOFF 13`**, closed by another session on 2026-09-16 while this was being scoped: the site is **live on the Worker** at `www.zacharyshort.com` (61/61 slugs 200, apex answering too) and the Pages project is gone. Consequence for BD-2: the first deploy of this branch publishes the slugs for good | `PASSOFF.md` row 7; `HANDOFF.md` step 13 |
 | Context7 | **AVAILABLE, 2026-09-17** — a change from P1 and P2's first sitting, where `ToolSearch` returned nothing. `resolve-library-id` and `query-docs` both load. Prefer it over reading `node_modules/astro` for `astro:assets` and `transition:*` | `ToolSearch` for it; if present, prefer it for `astro:assets` and `transition:*` |
@@ -182,7 +182,7 @@ HTML files, `bunx tsc --noEmit` exit 0, `wrangler deploy --dry-run` exit 0.
 Scope, executable without re-reading the design:
 
 1. **Worktree, then the fresh-checkout recipe.**
-   `git -C /Users/zachshort/Projects/portfolio worktree add .claude/worktrees/item10-stories -b item10-stories main`,
+   `git -C /Users/zachshort/Developer/zach-short/portfolio worktree add .claude/worktrees/item10-stories -b item10-stories main`,
    then in it `bun install && bun run build` — exit 0, count the pages from the log (expect
    65). Set `PASSOFF.md` row 10 to `IN FLIGHT — P1` **before the first edit** (the row lives in
    the primary tree; `PASSOFF.md` is gitignored and exists only there).
@@ -190,7 +190,7 @@ Scope, executable without re-reading the design:
 3. **Copy Furlough's five screens out**, read-only on the source:
    `raw/01.png → 01.png`, `02 → 02`, `06 → 03`, `08 → 04`, `10 → 05`, into
    `src/assets/projects/furlough/`. Record `shasum -a 256` of each source/destination pair in
-   the ledger step. Nothing under `~/Projects/furlough` is edited (DESIGN §8).
+   the ledger step. Nothing under `~/Developer/zach-short/furlough` is edited (DESIGN §8).
 4. **`src/lib/projects.ts`** (BD-3). Types: `Frame { eyebrow; headline; sub; screen:
    ImageMetadata }`, `Project { slug; title; blurb; tech: string[]; link; linkLabel; frames:
    Frame[] }`. Furlough's entry from DESIGN §7.2 and §7.3, **verbatim**. Named exports, no
@@ -382,8 +382,8 @@ hand-back as Block B.
 Scope: findings from the walk fold back as a **new board item**, never as ad-hoc fixes. Then
 `docs/AGENT-PRACTICES.md` Part 7's archiving ritual: `git ls-files | xargs grep -l
 project-stories` for referrers, split runtime paths from prose citations; commit the folder in
-its final state; `mv` to `~/Projects/archive/portfolio/project-stories/`; **verify each file
-arrived before trusting the deletion**; add the line to `~/Projects/archive/portfolio/INDEX.md`
+its final state; `mv` to `~/Developer/zach-short/archive/portfolio/project-stories/`; **verify each file
+arrived before trusting the deletion**; add the line to `~/Developer/zach-short/archive/portfolio/INDEX.md`
 (it has no entries yet — this is its first); move the slug invariant (BD-2) into `HANDOFF.md`
 Invariants so it outlives this folder; update memory.
 
@@ -445,7 +445,7 @@ proof thresholds, checked, not coded. No number is written twice.
   *Never do this*). Print the deploy command; Zach runs it.
 - Item 7 closed 2026-09-16 (`HANDOFF` 13) and the site is live, so `bun run deploy` now publishes over a working site — one more reason no session runs it. `.gitignore` is still in Zach's uncommitted set; `wrangler.jsonc` and `CLAUDE.md` are nobody's to touch here.
 - **`HANDOFF.md` and `PASSOFF.md` live only in the primary tree** (gitignored globally). Edit
-  them at `/Users/zachshort/Projects/portfolio/`, never inside the worktree, never in a git block.
+  them at `/Users/zachshort/Developer/zach-short/portfolio/`, never inside the worktree, never in a git block.
 
 ### 5.1 The H2 table — filled by P2
 

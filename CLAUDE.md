@@ -200,7 +200,7 @@ canonical link on the site at a hostname that does not exist.
 
 **Both are gitignored globally** (`~/.config/git/ignore:5-6`), so they live only in the main
 working tree — not in any worktree, and never in a commit. Edit them at
-`/Users/zachshort/Projects/portfolio/`, and never list them in a git block.
+`/Users/zachshort/Developer/zach-short/portfolio/`, and never list them in a git block.
 
 ## Never do this
 
@@ -210,7 +210,7 @@ working tree — not in any worktree, and never in a commit. Edit them at
   domain. Print the command; Zach runs it.
 - **Never run `npm publish` from this directory, and `"private": true` is not a guard.** npm is
   logged in as `zach-short` from 2026-09-16. That day a publish meant for
-  `~/Projects/personal-config` was run here instead: npm 11.19.0 ignored `package.json`'s
+  `~/Developer/zach-short/personal-config` was run here instead: npm 11.19.0 ignored `package.json`'s
   `"private": true`, packed **123 files, 571.8 kB** of this repo and sent it to the registry as
   `my-next-app@0.1.0`. **The only thing that stopped it was a stranger owning that name**
   (`pavankumar_2211`, 2023-12-10), so the registry refused the version. Two consequences, both

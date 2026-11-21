@@ -65,7 +65,7 @@ cmd_help() {
 
 cmd_shell() {
   cat <<'EOF'
-portfolio() { "$HOME/Projects/portfolio/scripts/portfolio" "$@"; }
+portfolio() { "$HOME/Developer/zach-short/portfolio/scripts/portfolio" "$@"; }
 
 _portfolio_complete() {
   local -a subcmds
