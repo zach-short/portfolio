@@ -24,6 +24,11 @@ import kessik02 from '@/src/assets/projects/kessik/02.png';
 import kessik03 from '@/src/assets/projects/kessik/03.png';
 import kessik04 from '@/src/assets/projects/kessik/04.png';
 import kessik05 from '@/src/assets/projects/kessik/05.png';
+import automachy01 from '@/src/assets/projects/automachy/01.png';
+import automachy02 from '@/src/assets/projects/automachy/02.png';
+import automachy03 from '@/src/assets/projects/automachy/03.png';
+import automachy04 from '@/src/assets/projects/automachy/04.png';
+import automachyCover from '@/src/assets/projects/automachy/cover.png';
 
 /** One panel of a story: the copy on the left, the screen that proves it on the phone. */
 export interface Frame {
@@ -526,8 +531,52 @@ const kessik: Project = {
   ],
 };
 
-// Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise.
-export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik];
+// Automachy was added 2026-12-04 (the game repository's board item 142). Its four captures are
+// real screens of the game at 1280 x 720, copied from the game repository's own proof pictures:
+// the main menu, the Cinder Works board, a first-person minigame with CPU players, and four
+// players in split screen. The cover is a tall slice of the board picture. The facts in the copy
+// are from the game's README. It has no `link`: the downloads come from the manifest at request
+// time, and its page (`pages/projects/automachy.astro`) carries them, so the slug route skips it.
+const automachy: Project = {
+  slug: 'automachy',
+  title: 'Automachy',
+  blurb:
+    'An original party board game for 2 to 8 players. Each round every robot takes a turn on the board, then everyone plays one of more than 40 minigames. CPU players, split screen and play over a local network. For Mac and Windows.',
+  tech: ['Godot', 'GDScript', 'macOS', 'Windows'],
+  page: '/projects/automachy',
+  display: 'desktop',
+  cover: automachyCover,
+  frames: [
+    {
+      eyebrow: 'The game',
+      headline: 'A party board game for 2 to 8 robots.',
+      sub: 'Each round, every player takes one turn on the board. Then all of them play one minigame together.',
+      screen: automachy01,
+    },
+    {
+      eyebrow: 'The board',
+      headline: 'Coins buy gems. Most gems wins.',
+      sub: 'Roll the die and land on a space: coins, an item, a chance event, a swap. Reach the Trader with enough coins and buy a gem.',
+      screen: automachy02,
+    },
+    {
+      eyebrow: 'The minigames',
+      headline: 'More than 40 minigames.',
+      sub: 'Shooters, races, arenas and games of skill, seen from above, from behind or through the eyes of the robot. CPU players take the empty places, at three levels.',
+      screen: automachy03,
+    },
+    {
+      eyebrow: 'Together',
+      headline: 'One screen, or one network.',
+      sub: 'Share one computer in split screen with keyboards and gamepads, or play on a computer each over a local network.',
+      screen: automachy04,
+    },
+  ],
+};
+
+// Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise,
+// and Automachy goes after them on the same terms.
+export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik, automachy];
 
 export function hasStory(project: Project): boolean {
   return project.frames.length > 0;
