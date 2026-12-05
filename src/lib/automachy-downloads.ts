@@ -1,7 +1,8 @@
 // The download buttons of `/projects/automachy`, filled in the browser from the site's own
 // `/automachy/manifest.json`. The page is prerendered, and a release must not need a deploy, so
 // the page asks at each visit. The markup carries every state; this only picks one and fills in
-// the addresses, the version and the sizes.
+// the addresses, the version and the sizes. The choices are pure functions (`stateOf`,
+// `planOf`), so the tests reach them without a DOM; the rest only applies them.
 import {
   MANIFEST_PATH,
   SYSTEM_NAMES,
@@ -15,23 +16,50 @@ import {
 } from '@/src/lib/automachy';
 
 /** `ready`: buttons. `soon`: no release yet. `error`: the list did not load. `loading`: none yet. */
-type State = 'loading' | 'ready' | 'soon' | 'error';
+export type State = 'loading' | 'ready' | 'soon' | 'error';
+
+/** What the page shows for an answer of the manifest route: its status and its parsed body. */
+export function stateOf(status: number, body: unknown): Release | 'soon' | 'error' {
+  if (status === 404) return 'soon';
+  const release = status === 200 ? readRelease(body) : null;
+  if (!release) return 'error';
+  return release.downloads.length > 0 ? release : 'soon';
+}
+
+export interface Plan {
+  /** The cards to show, first to last. A system with no usable download has no card. */
+  cards: Download[];
+  /** The one button at the top, or null for a jump to the cards when the system is unknown. */
+  top: { download: Download; label: string } | null;
+}
+
+export function planOf(release: Release, system: System | null): Plan {
+  const own = release.downloads.find((d) => d.system === system);
+  return {
+    cards: ordered(release.downloads, system),
+    top: own ? { download: own, label: `Download for ${SYSTEM_NAMES[own.system]}` } : null,
+  };
+}
+
+/** The page's view of the browser, so `visitorSystem` can be given a fake one. */
+export interface Visitor {
+  userAgent: string;
+  platform: string;
+  maxTouchPoints: number;
+  userAgentData?: { platform?: string };
+}
+
+export function visitorSystem(visitor: Visitor): System | null {
+  return systemOf(visitor.userAgent, visitor.userAgentData?.platform ?? visitor.platform, visitor.maxTouchPoints);
+}
 
 async function fetchRelease(): Promise<Release | 'soon' | 'error'> {
   try {
     const res = await fetch(MANIFEST_PATH, { cache: 'no-store' });
-    if (res.status === 404) return 'soon';
-    const release = res.ok ? readRelease(await res.json()) : null;
-    if (!release) return 'error';
-    return release.downloads.length > 0 ? release : 'soon';
+    return stateOf(res.status, res.status === 200 ? await res.json() : null);
   } catch {
     return 'error';
   }
-}
-
-function visitorSystem(): System | null {
-  const hints = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
-  return systemOf(navigator.userAgent, hints?.platform ?? navigator.platform);
 }
 
 function show(root: HTMLElement, state: State): void {
@@ -47,28 +75,26 @@ function fillLink(link: HTMLAnchorElement, download: Download, version: string):
   if (meta) meta.textContent = `Version ${version} · ${formatSize(download.size)}`;
 }
 
-/** Each system's card, in the visitor's order; a system the release lacks stays hidden. */
-function fillCards(root: HTMLElement, release: Release, system: System | null): void {
+/** Each card of the plan, moved to the front in reverse so they end in plan order. */
+function fillCards(root: HTMLElement, plan: Plan, version: string): void {
   const list = root.querySelector<HTMLElement>('[data-cards]');
-  for (const download of ordered(release.downloads, system).reverse()) {
+  for (const download of [...plan.cards].reverse()) {
     const card = root.querySelector<HTMLElement>(`[data-system="${download.system}"]`);
     const link = card?.querySelector<HTMLAnchorElement>('[data-link]');
     if (!card || !link) continue;
-    fillLink(link, download, release.version);
+    fillLink(link, download, version);
     card.hidden = false;
     list?.prepend(card);
   }
 }
 
-/** The one button at the top: the visitor's own system, or a jump to the cards when unknown. */
-function fillTop(root: HTMLElement, release: Release, system: System | null): void {
-  const own = release.downloads.find((d) => d.system === system);
+function fillTop(root: HTMLElement, plan: Plan, version: string): void {
   const box = root.querySelector<HTMLElement>('[data-top-own]');
   const link = box?.querySelector<HTMLAnchorElement>('[data-link]');
   const jump = root.querySelector<HTMLElement>('[data-top-jump]');
-  if (!own || !box || !link || !jump) return;
-  fillLink(link, own, release.version);
-  link.textContent = `Download for ${SYSTEM_NAMES[own.system]}`;
+  if (!plan.top || !box || !link || !jump) return;
+  fillLink(link, plan.top.download, version);
+  link.textContent = plan.top.label;
   box.hidden = false;
   jump.hidden = true;
 }
@@ -77,8 +103,8 @@ export async function startDownloads(root: HTMLElement): Promise<void> {
   show(root, 'loading');
   const release = await fetchRelease();
   if (release === 'soon' || release === 'error') return show(root, release);
-  const system = visitorSystem();
-  fillCards(root, release, system);
+  const plan = planOf(release, visitorSystem(navigator as Navigator & Visitor));
+  fillCards(root, plan, release.version);
   show(root, 'ready');
-  fillTop(root, release, system);
+  fillTop(root, plan, release.version);
 }
