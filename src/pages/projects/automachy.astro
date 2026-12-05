@@ -57,6 +57,9 @@ const cards = [
     </ProjectStory>
 
     <section class="wrap dl" id="download" aria-labelledby="download-heading">
+      {/* The app icon of the game, so the download reads as the app a visitor will see in the Dock
+          or the Start menu. Copied from the game repository's `art/icon.svg`. */}
+      <img class="dl-icon" src="/automachy/icon.svg" alt="" width="72" height="72" />
       <p class="eyebrow">Download</p>
       <h2 class="display" id="download-heading">Get Automachy</h2>
       <p class="lede" data-when="soon" hidden>The download comes soon.</p>
@@ -122,6 +125,7 @@ const cards = [
     scroll-margin-top: 72px;
   }
   .dl .display { margin: 0 0 4px; }
+  .dl-icon { display: block; margin-bottom: 6px; }
   .dl-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
