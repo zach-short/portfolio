@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { manifestResponse } from '@/src/lib/automachy';
+import { manifestResponse, type EdgeCache } from '@/src/lib/automachy';
 
 /**
  * The manifest of Automachy's newest release, passed on from GitHub (`src/lib/automachy.ts`).
@@ -14,4 +14,10 @@ import { manifestResponse } from '@/src/lib/automachy';
  */
 export const prerender = false;
 
-export const GET: APIRoute = () => manifestResponse(fetch);
+/** The Workers cache, where one exists. `astro dev` and the tests run with none. */
+function edgeCache(): EdgeCache | undefined {
+  const storage = globalThis.caches as (CacheStorage & { default?: EdgeCache }) | undefined;
+  return storage?.default;
+}
+
+export const GET = (() => manifestResponse(fetch, edgeCache())) satisfies APIRoute;
