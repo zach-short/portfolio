@@ -1,0 +1,137 @@
+---
+import Base from '@/src/layouts/Base.astro';
+import ProjectStory from '@/src/components/ProjectStory.astro';
+import { RELEASES_PAGE_URL } from '@/src/lib/automachy';
+import { findProject } from '@/src/lib/projects';
+
+// Automachy's page, and the address the game itself names as its page (`"page"` in the manifest,
+// `tools/release.sh` in the game repository). The story is the same component every project page
+// uses; `projects.ts` gives Automachy `page: '/projects/automachy'`, which keeps the slug route
+// from building a second copy here.
+//
+// The page stays prerendered. The downloads come from `/automachy/manifest.json` in the browser
+// (`src/lib/automachy-downloads.ts`), so a new release needs no deploy. Every state is in the
+// markup, and the script shows one: nothing while it loads, the buttons, "comes soon" before the
+// first release, or a link to the release list when the manifest does not load. With no script,
+// the release list link shows in place of the buttons.
+const project = findProject('automachy');
+if (!project) throw new Error('automachy.astro: no project with slug "automachy" in src/lib/projects.ts');
+
+const steps = {
+  macos: ['Open the zip file you downloaded.', 'Move Automachy to the Applications folder.', 'Open Automachy.'],
+  windows: [
+    'Right-click the zip file and choose Extract All.',
+    'Open Automachy.exe in the new folder.',
+    'If Windows says it protected your PC, choose More info, then Run anyway.',
+  ],
+};
+const cards = [
+  { system: 'macos', name: 'Mac', steps: steps.macos },
+  { system: 'windows', name: 'Windows', steps: steps.windows },
+];
+---
+
+<Base title={project.title} description={project.blurb}>
+  <div data-automachy>
+    <ProjectStory project={project}>
+      <div slot="actions" class="dl-top">
+        <div data-when="ready" hidden>
+          <div data-top-own hidden>
+            <div class="dl-get">
+              <a class="glass large prominent" data-link href="#download">Download</a>
+              <span class="dl-meta faint" data-meta></span>
+            </div>
+          </div>
+          <div data-top-jump>
+            <a class="glass large prominent" href="#download">Download &#8595;</a>
+          </div>
+        </div>
+        <p class="dl-line muted" data-when="soon" hidden>The download comes soon.</p>
+        <p class="dl-line muted" data-when="error" hidden>
+          The download list did not load. <a href={RELEASES_PAGE_URL} rel="noopener noreferrer">See every release on GitHub</a>.
+        </p>
+        <noscript>
+          <a class="glass large prominent" href={RELEASES_PAGE_URL} rel="noopener noreferrer">Download on GitHub &#8599;</a>
+        </noscript>
+      </div>
+    </ProjectStory>
+
+    <section class="wrap dl" id="download" aria-labelledby="download-heading">
+      <p class="eyebrow">Download</p>
+      <h2 class="display" id="download-heading">Get Automachy</h2>
+      <p class="lede" data-when="soon" hidden>The download comes soon.</p>
+      <p class="lede" data-when="error" hidden>
+        The download list did not load. <a href={RELEASES_PAGE_URL} rel="noopener noreferrer">See every release on GitHub</a>.
+      </p>
+      <noscript>
+        <p class="lede">
+          <a href={RELEASES_PAGE_URL} rel="noopener noreferrer">Every release is on GitHub</a>, with a file for Mac and one for Windows.
+        </p>
+      </noscript>
+
+      <div data-when="ready" hidden>
+        <ul class="dl-cards" data-cards>
+          {
+            cards.map((card) => (
+              <li data-system={card.system} hidden>
+                <div class="card dl-card">
+                  <h3 class="dl-name">{card.name}</h3>
+                  <div class="dl-get">
+                    <a class="glass large prominent" data-link href="#download">
+                      Download for {card.name}
+                    </a>
+                    <span class="dl-meta faint" data-meta />
+                  </div>
+                  <ol class="dl-steps muted">
+                    {card.steps.map((step) => <li>{step}</li>)}
+                  </ol>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="dl-update muted">After that, the game updates itself from its main menu.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { startDownloads } from '@/src/lib/automachy-downloads';
+
+  // astro:page-load fires on the first load and after every ClientRouter navigation, and each
+  // navigation brings fresh markup, so each visit asks for the manifest again.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-automachy]');
+    if (root) void startDownloads(root);
+  });
+</script>
+
+<style>
+  .dl-top { display: contents; }
+  .dl-get { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .dl-meta { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .dl-line { margin: 0; align-self: center; }
+
+  .dl {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(56px, 10vh, 104px) 0 clamp(48px, 9vh, 96px);
+    /* The sticky nav is 64 px; a jump to #download should not put the eyebrow under it. */
+    scroll-margin-top: 72px;
+  }
+  .dl .display { margin: 0 0 4px; }
+  .dl-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 20px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dl-card { display: flex; flex-direction: column; gap: 18px; height: 100%; padding: 26px 28px; }
+  .dl-name { margin: 0; font: 600 22px/1.2 var(--display-mid); }
+  .dl-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+  .dl-update { margin: 22px 0 0; }
+</style>

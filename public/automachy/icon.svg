@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="224" fill="#ffd166"/>
+  <g transform="rotate(-7 512 560)">
+    <g stroke="#1d1b2e" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="486" y="262" width="52" height="70" fill="#f7ede2"/>
+      <polygon points="452,112 572,112 624,172 512,292 400,172" fill="#35c9e0"/>
+      <rect x="112" y="500" width="80" height="130" rx="30" fill="#f7ede2"/>
+      <rect x="832" y="500" width="80" height="130" rx="30" fill="#f7ede2"/>
+      <rect x="232" y="768" width="560" height="84" rx="42" fill="#f7ede2"/>
+      <rect x="172" y="320" width="680" height="490" rx="128" fill="#ef476f"/>
+    </g>
+    <polygon points="452,112 572,112 624,172 400,172" fill="#a8f1f8"/>
+    <path d="M400 172 L624 172 M472 172 L512 292 L552 172" stroke="#1d1b2e" stroke-width="14" fill="none" stroke-linejoin="round"/>
+    <path d="M236 392 l64 -18 l28 34 l-40 30 l-58 -8 z" fill="#f7ede2"/>
+    <path d="M742 726 l48 -30 l22 40 l-36 28 z" fill="#f7ede2"/>
+    <rect x="258" y="398" width="508" height="318" rx="70" fill="#1d1b2e"/>
+    <path d="M340 540 Q398 452 456 540" stroke="#ffd9ec" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <path d="M568 540 Q626 452 684 540" stroke="#ffd9ec" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <rect x="312" y="606" width="66" height="18" rx="9" fill="#ff8fab"/>
+    <rect x="646" y="606" width="66" height="18" rx="9" fill="#ff8fab"/>
+    <path d="M446 600 Q512 690 578 600 Z" fill="#ff8fab"/>
+  </g>
+</svg>
