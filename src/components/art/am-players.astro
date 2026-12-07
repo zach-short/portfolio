@@ -1,0 +1,35 @@
+---
+// The two ways to play together: four views on one screen, or one screen each on a local network.
+---
+
+<div class="players">
+  <div class="mode">
+    <div class="split"><span>P1</span><span>P2</span><span>P3</span><span>P4</span></div>
+    <small>One computer</small>
+  </div>
+  <div class="mode">
+    <div class="lan">
+      <span>P1</span><i /><span>P2</span><i /><span>P3</span>
+    </div>
+    <small>Local network</small>
+  </div>
+</div>
+
+<style>
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(100%, 320px); align-self: center; }
+  .mode { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .mode small { font-size: 12px; color: var(--faint); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 120px; aspect-ratio: 16 / 10; padding: 2px; border: 1px solid var(--cream); border-radius: 8px; background: var(--edge-strong); }
+  .split span, .lan span { display: grid; place-items: center; font: 500 11px/1 var(--mono); color: var(--cream); background: var(--raised); border-radius: 4px; }
+  .lan { display: flex; flex-direction: column; align-items: center; width: 120px; }
+  .lan span { width: 56px; height: 24px; border: 1px solid var(--edge-strong); }
+  .lan i { width: 1.5px; height: 10px; background: var(--edge-strong); }
+  :global(.in) .split span { animation: on 4s var(--ease) infinite; }
+  :global(.in) .split span:nth-child(2) { animation-delay: 1s; }
+  :global(.in) .split span:nth-child(3) { animation-delay: 2s; }
+  :global(.in) .split span:nth-child(4) { animation-delay: 3s; }
+  @keyframes on { 0%, 20% { background: var(--edge-strong); } 30%, 100% { background: var(--raised); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .split span { animation: none; }
+  }
+</style>

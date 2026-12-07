@@ -1,0 +1,73 @@
+---
+import type { Overview } from '@/src/lib/projects';
+
+interface Props {
+  overview: Overview;
+}
+
+// The picture at the top of every project page: what goes in, the product in the middle with its
+// parts, and what comes out. It replaced the hero screenshots on 2026-12-07 at Zach's request
+// ("the images look tacky"), and it is its own drawing so the head never repeats a card's.
+const { from, core, to } = Astro.props.overview;
+---
+
+<div class="overview">
+  <div class="side">
+    <p class="title">{from.title}</p>
+    {from.items.map((item) => <span class="node">{item}</span>)}
+  </div>
+  <span class="link" style="--n: 0"><i /></span>
+  <div class="core">
+    <p class="core-label">{core.label}</p>
+    <ul>{core.parts.map((part) => <li>{part}</li>)}</ul>
+  </div>
+  <span class="link" style="--n: 1"><i /></span>
+  <div class="side">
+    <p class="title">{to.title}</p>
+    {to.items.map((item) => <span class="node strong">{item}</span>)}
+  </div>
+</div>
+
+<style>
+  .overview {
+    display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, auto) 56px minmax(0, 1fr); align-items: center;
+    width: min(100% - 48px, 860px); margin: 0 auto; padding: 40px 0;
+  }
+  .side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+  .title { margin: 0 0 2px; font-size: 13px; font-weight: 500; color: var(--faint); }
+  .node {
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--raised);
+    color: var(--muted); font-size: 14px; line-height: 1.35;
+  }
+  .node.strong { color: var(--cream); }
+  .core { border: 1px solid var(--cream); border-radius: 16px; background: var(--raised); padding: 20px 22px; min-width: 200px; }
+  .core-label { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--cream); }
+  .core ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .core li { font: 500 12.5px/1.3 var(--mono); color: var(--muted); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--edge); background: var(--ground); }
+  .link { position: relative; height: 1.5px; background: var(--edge-strong); }
+  .link i { position: absolute; top: 50%; left: 0; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--cream); opacity: 0; }
+  :global(.in) .link i { animation: run 3.6s linear infinite; animation-delay: calc(var(--n) * 1.8s); }
+  @keyframes run {
+    0% { left: -4px; opacity: 0; }
+    5% { opacity: 1; }
+    45% { left: calc(100% - 3px); opacity: 1; }
+    50%, 100% { left: calc(100% - 3px); opacity: 0; }
+  }
+
+  /* On a phone the three parts stack, and the lines run down between them. */
+  @media (max-width: 720px) {
+    .overview { grid-template-columns: minmax(0, 1fr); width: min(100% - 32px, 360px); padding: 28px 0; }
+    .link { width: 1.5px; height: 28px; justify-self: center; }
+    .link i { top: 0; left: 50%; margin: 0 0 0 -3.5px; }
+    :global(.in) .link i { animation-name: drop; }
+    @keyframes drop {
+      0% { top: -4px; opacity: 0; }
+      5% { opacity: 1; }
+      45% { top: calc(100% - 3px); opacity: 1; }
+      50%, 100% { top: calc(100% - 3px); opacity: 0; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .link i { animation: none; }
+  }
+</style>

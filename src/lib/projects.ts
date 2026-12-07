@@ -75,7 +75,31 @@ export type ArtId =
   | 'as-next'
   | 'as-notify'
   | 'as-picker'
-  | 'as-flow';
+  | 'as-flow'
+  | 'ezh-loop'
+  | 'ezh-radius'
+  | 'ezh-listing'
+  | 'ezh-sell'
+  | 'em-room'
+  | 'em-pay'
+  | 'em-buy'
+  | 'em-offer'
+  | 'em-kick'
+  | 'am-round'
+  | 'am-board'
+  | 'am-minigames'
+  | 'am-players';
+
+/**
+ * The diagram at the top of a project page (`src/components/art/overview.astro`): what goes in,
+ * the product with its parts, and what comes out. Every fact in it comes from the same sources as
+ * the project's copy below it.
+ */
+export interface Overview {
+  from: { title: string; items: string[] };
+  core: { label: string; parts: string[] };
+  to: { title: string; items: string[] };
+}
 
 /** One panel of a story: the copy on the left, the screen that proves it on the phone. */
 export interface Frame {
@@ -134,11 +158,10 @@ export interface Project {
   /** The picture on the home card and the share image, for a story that has no `screen`s. */
   cover?: ImageMetadata;
   /**
-   * A drawing for the top of the project page, for a project with no captures (Buy-In and US
-   * DEED: headless Chrome photographs both sites before their fade-in, so a capture comes out
-   * dark). Such a project's share image has no picture.
+   * The diagram at the top of the project page. Since 2026-12-07 every page heads with one in
+   * place of its captures, and it is never the same drawing as one of the cards (Zach).
    */
-  heroArt?: ArtId;
+  overview: Overview;
   /**
    * How the page lays out its frames, so pages next to each other do not look the same. `grid`
    * (the default) is two columns of cards. `rows` is one full-width row for each frame, with the
@@ -167,6 +190,11 @@ const furlough: Project = {
   tech: ['Swift', 'iOS', 'macOS'],
   link: 'https://apps.apple.com/app/id6810006594',
   linkLabel: 'On the App Store',
+  overview: {
+    from: { title: 'Your rules', items: ['A schedule', 'A daily time limit for each app', 'A paired NFC tag'] },
+    core: { label: 'Furlough', parts: ['iOS', 'macOS'] },
+    to: { title: 'What happens', items: ['The apps you picked are blocked', 'The block screen names the rule', 'Loosening a rule waits a day'] },
+  },
   frames: [
     {
       eyebrow: 'Blocking',
@@ -227,39 +255,48 @@ const ezhomesteading: Project = {
   tech: ['Next.js', 'Expo', 'Go'],
   link: 'https://ezhomesteading.com',
   linkLabel: 'Go to site',
+  overview: {
+    from: { title: 'Growers', items: ['List extra produce', 'A photo, a price and a pickup place'] },
+    core: { label: 'EZHomesteading', parts: ['Next.js web app', 'Expo mobile app', 'Go backend'] },
+    to: { title: 'Buyers', items: ['See the stands near them first', 'Pick up close to home'] },
+  },
   frames: [
     {
       eyebrow: 'Overview',
       headline: 'Produce from local growers',
+      art: 'ezh-loop',
       sub: 'People who grow food at home sell their extra produce, and you pick it up nearby.',
       screen: ezh01,
     },
     {
       eyebrow: 'Market',
       headline: 'Browse stands near you',
+      art: 'ezh-radius',
       sub: 'Set your location and how far you will travel. The feed shows the stands inside that area first.',
       screen: ezh02,
     },
     {
       eyebrow: 'Listings',
       headline: 'Every listing shows the grower',
+      art: 'ezh-listing',
       sub: 'Each listing names who grew it and where to pick it up.',
       screen: ezh03,
     },
     {
       eyebrow: 'Selling',
       headline: 'List your extra produce',
+      art: 'ezh-sell',
       sub: 'Add a photo, a price and a pickup place to put it up for sale.',
       screen: ezh04,
     },
   ],
 };
 
-// E-Money's story is owed: P2 stopped short of its captures (HANDOFF step 19), and Zach is
-// adding them himself. Until then it is a card with no frames, so the home page still shows
-// all three the hero promises, and no half-built story page is published under a slug that
-// becomes permanent on the first deploy (BD-2). Adding its five frames here is the whole
-// change that turns the card into a full one and builds `/projects/emoney`.
+// E-Money's story was added 2026-12-07 at Zach's request, drawn instead of captured: every real
+// screen needs a live room (DESIGN G13). The facts are from DESIGN G14 (the frontend's component
+// tree and the backend README, read 2026-09-16) and the emoney archive's kick-player notes (the
+// banker's BANK, FREEZE and AUCTION choices, on `main` and deployed 2026-09-25). This builds
+// `/projects/emoney`, whose slug is permanent from its first deploy (BD-2).
 const emoney: Project = {
   layout: 'staggered',
   slug: 'emoney',
@@ -270,7 +307,43 @@ const emoney: Project = {
   tech: ['Go', 'WebSocket', 'Next.js'],
   link: 'https://emoney.club',
   linkLabel: 'Go to site',
-  frames: [],
+  overview: {
+    from: { title: "Each player's phone", items: ['Join with a room code', 'Pay, request rent, buy and make offers'] },
+    core: { label: 'The room', parts: ['Go and Gin', 'One WebSocket per room'] },
+    to: { title: 'Every phone in the room', items: ['Balances update at once', 'Properties show on each player card'] },
+  },
+  frames: [
+    {
+      eyebrow: 'Rooms',
+      headline: 'Join a game with a room code',
+      art: 'em-room',
+      sub: 'One player creates a room. Everyone else joins it on their own phone with the code, a name and a colour.',
+    },
+    {
+      eyebrow: 'Payments',
+      headline: 'Pay anyone in the room',
+      art: 'em-pay',
+      sub: 'Pay rent, request it, or send any amount to another player. Every phone in the room updates at once.',
+    },
+    {
+      eyebrow: 'Properties',
+      headline: 'Buy properties from the bank',
+      art: 'em-buy',
+      sub: 'Buy a property from the bank and it shows on your player card, with the rest of your properties.',
+    },
+    {
+      eyebrow: 'Offers',
+      headline: 'Make offers to other players',
+      art: 'em-offer',
+      sub: 'Offer to trade with another player. They accept the offer or turn it down.',
+    },
+    {
+      eyebrow: 'The banker',
+      headline: 'The banker can remove a player',
+      art: 'em-kick',
+      sub: "The player's properties go back to the bank, stay frozen, or go up for an auction that the banker closes.",
+    },
+  ],
 };
 
 // PDF Mailer was added 2026-10-05 and is the one project here whose copy was picked in chat, not
@@ -290,6 +363,11 @@ const pdfmailer: Project = {
   linkLabel: 'Go to site',
   display: 'desktop',
   cover: pdfmailerCover,
+  overview: {
+    from: { title: 'You bring', items: ['A PDF', 'A saved contact list'] },
+    core: { label: 'PDF Mailer', parts: ['Each page becomes an image', 'Email preview'] },
+    to: { title: 'Opens in', items: ['Gmail', 'Outlook', 'Yahoo', 'Your mail app'] },
+  },
   frames: [
     {
       eyebrow: 'Overview',
@@ -351,6 +429,11 @@ const wk: Project = {
   page: '/wk',
   display: 'terminal',
   cover: wk01,
+  overview: {
+    from: { title: 'You run', items: ['wk new 21'] },
+    core: { label: 'wk', parts: ['A template with node_modules', 'Copied, not installed again'] },
+    to: { title: 'You get', items: ['A worktree on branch wk/21', 'One for each coding agent'] },
+  },
   frames: [
     {
       eyebrow: 'New worktree',
@@ -462,6 +545,11 @@ const personalConfig: Project = {
   page: '/personal-config',
   display: 'terminal',
   cover: pc01,
+  overview: {
+    from: { title: 'Your answers', items: ['A Light, Medium, Heavy or Writing preset', 'Saved as a profile'] },
+    core: { label: 'personal-config', parts: ['A CLI on npm'] },
+    to: { title: 'In each repo', items: ['The docs and rules that coding agents read'] },
+  },
   frames: [
     {
       eyebrow: 'Profiles',
@@ -598,6 +686,11 @@ const kessik: Project = {
   link: 'https://kessik.com',
   linkLabel: 'Go to site',
   source: 'https://github.com/zach-short/kessik',
+  overview: {
+    from: { title: 'iPhone', items: ['Kessik'] },
+    core: { label: 'Your Mac', parts: ['SSH', 'tmux sessions', 'Claude Code'] },
+    to: { title: 'Back on the phone', items: ['Sessions that keep running when it locks', 'A preview of your dev server'] },
+  },
   frames: [
     {
       eyebrow: 'Sessions',
@@ -659,28 +752,37 @@ const automachy: Project = {
   page: '/projects/automachy',
   display: 'desktop',
   cover: automachyCover,
+  overview: {
+    from: { title: '2 to 8 players', items: ['Keyboards and gamepads', 'CPU players fill empty places'] },
+    core: { label: 'Automachy', parts: ['A turn on the board', 'A minigame for everyone'] },
+    to: { title: 'Play on', items: ['One computer, in split screen', 'Several computers on a local network'] },
+  },
   frames: [
     {
       eyebrow: 'Overview',
       headline: 'A party board game for 2 to 8 players',
+      art: 'am-round',
       sub: 'Each round, every player takes a turn on the board, then everyone plays a minigame.',
       screen: automachy01,
     },
     {
       eyebrow: 'Board',
       headline: 'Collect coins, buy gems',
+      art: 'am-board',
       sub: 'Roll the die to land on spaces for coins, items and events. The player with the most gems wins.',
       screen: automachy02,
     },
     {
       eyebrow: 'Minigames',
       headline: 'More than 40 minigames',
+      art: 'am-minigames',
       sub: 'Shooters, races, arenas and skill games. CPU players fill empty places at three levels.',
       screen: automachy03,
     },
     {
       eyebrow: 'Multiplayer',
       headline: 'Split screen or local network',
+      art: 'am-players',
       sub: 'Play on one computer with keyboards and gamepads, or on several computers over a local network.',
       screen: automachy04,
     },
@@ -688,7 +790,7 @@ const automachy: Project = {
 };
 
 // Added 2026-12-06 at Zach's request. Neither has captures, so every card draws its picture
-// (`art`) and the page head does too (`heroArt`). Every fact here is from the repo's README.
+// (`art`). Every fact here is from the repo's README.
 const buyIn: Project = {
   layout: 'staggered',
   slug: 'buy-in',
@@ -700,7 +802,11 @@ const buyIn: Project = {
   link: 'https://buy-in.win',
   linkLabel: 'Go to site',
   source: 'https://github.com/zach-short/buy-in',
-  heroArt: 'buyin-table',
+  overview: {
+    from: { title: 'During the night', items: ['Buy-ins', 'Cash-outs', 'Drink orders'] },
+    core: { label: 'Buy-In', parts: ['Next.js', 'Supabase, live for everyone'] },
+    to: { title: 'At the end', items: ['Who owes whom, with Venmo links', 'Each player\'s history'] },
+  },
   frames: [
     {
       eyebrow: 'Live table',
@@ -739,7 +845,11 @@ const usDeed: Project = {
   tech: ['Astro', 'Next.js', 'Postgres', 'D3'],
   link: 'https://us-deed.org',
   linkLabel: 'Go to site',
-  heroArt: 'deed-map',
+  overview: {
+    from: { title: 'Research team', items: ['Adds and edits events in the internal tool'] },
+    core: { label: 'DEED', parts: ['Postgres', 'Releases'] },
+    to: { title: 'Public site', items: ['Every figure computed at build time', 'A map of events by state'] },
+  },
   frames: [
     {
       eyebrow: 'Map',
@@ -781,7 +891,11 @@ const agentStatus: Project = {
     'A Neovim plugin that shows the state of each Claude Code session. See which one is working and which one waits for you, and go to it with one key.',
   tech: ['Lua', 'Neovim', 'Claude Code hooks', 'Shell'],
   source: 'https://github.com/zach-short/agent-status.nvim',
-  heroArt: 'as-tabline',
+  overview: {
+    from: { title: 'Claude Code sessions', items: ['Working', 'Waiting for you', 'Done'] },
+    core: { label: 'agent-status.nvim', parts: ['One status file for each session', 'Neovim watches the folder'] },
+    to: { title: 'In Neovim', items: ['The tabline', 'A notification', 'A picker of every session'] },
+  },
   frames: [
     {
       eyebrow: 'Tabline',

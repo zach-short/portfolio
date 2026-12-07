@@ -1,0 +1,27 @@
+---
+// One listing, with the grower and the pickup place under the item. The listing is an example.
+---
+
+<div class="listing">
+  <div class="top">
+    <span class="item">Cherry tomatoes</span>
+    <b>$4 a pint</b>
+  </div>
+  <div class="row grower"><small>Grown by</small><span>Hill Lane Garden</span></div>
+  <div class="row"><small>Pick up at</small><span>Front porch, 2 miles away</span></div>
+</div>
+
+<style>
+  .listing { width: min(100%, 290px); align-self: center; border: 1px solid var(--edge-strong); border-radius: 12px; background: var(--raised); padding: 6px 0; font-size: 13.5px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--edge); }
+  .item { color: var(--cream); font-weight: 600; font-size: 15px; }
+  .top b { font: 500 13px/1 var(--mono); color: var(--muted); }
+  .row { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 11px 16px; color: var(--muted); }
+  .row small { color: var(--faint); font-size: 12px; }
+  .grower span { color: var(--cream); border-radius: 6px; }
+  :global(.in) .grower span { animation: mark 6s var(--ease) infinite; }
+  @keyframes mark { 0%, 20% { box-shadow: 0 0 0 0 transparent; } 30%, 80% { box-shadow: 0 0 0 4px var(--edge-strong); background: var(--edge-strong); } 95%, 100% { box-shadow: 0 0 0 0 transparent; background: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .grower span { animation: none; }
+  }
+</style>

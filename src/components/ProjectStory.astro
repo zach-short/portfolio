@@ -2,7 +2,8 @@
 import { Image } from 'astro:assets';
 
 import Art from '@/src/components/art/art.astro';
-import { hasStory, projects, storyPath, type Frame, type Project } from '@/src/lib/projects';
+import Overview from '@/src/components/art/overview.astro';
+import { hasStory, projects, storyPath, type Project } from '@/src/lib/projects';
 
 interface Props {
   project: Project;
@@ -14,7 +15,6 @@ interface Props {
 const { project } = Astro.props;
 const { frames } = project;
 const desktop = project.display === 'desktop';
-const terminal = project.display === 'terminal';
 const layout = project.layout ?? 'grid';
 const tabs = layout === 'tabs';
 // In the grid, an odd count leaves one card alone on its row, so the first card takes the full
@@ -43,9 +43,6 @@ const transcript = (body: string) =>
     )
     .join('\n')}</code>`;
 
-// The hero shows up to three phone screens with the first one in the middle and raised.
-const heroPhones = [frames[1], frames[0], frames[2]].filter((f): f is Frame => Boolean(f?.screen));
-const host = project.link?.replace(/^https?:\/\//, '');
 ---
 
 <article class="story-page wrap">
@@ -74,29 +71,7 @@ const host = project.link?.replace(/^https?:\/\//, '');
   </header>
 
   <div class="hero-visual" data-reveal>
-    {
-      project.heroArt ? (
-        <div class="hero-art" aria-hidden="true">
-          <Art id={project.heroArt} />
-        </div>
-      ) : desktop && frames[0]?.screen ? (
-        <div class="window">
-          <div class="bar"><i /><i /><i /><span>{host}</span></div>
-          <Image class="window-shot" src={frames[0].screen} alt={frames[0].headline} width={1200} widths={[600, 1200, 1800]} sizes="(min-width: 1280px) 1000px, 90vw" loading="eager" />
-        </div>
-      ) : terminal ? (
-        <div class="window term">
-          <div class="bar"><i /><i /><i /><span>{frames[0]?.terminal?.title}</span></div>
-          <pre class="transcript" aria-label={frames[0]?.headline} set:html={transcript(frames[0]?.terminal?.body ?? '')} />
-        </div>
-      ) : (
-        <div class="phones">
-          {heroPhones.map((frame, i) => (
-            <Image class:list={['hero-phone', { center: heroPhones.length > 1 && i === 1 }]} src={frame.screen!} alt={frame.headline} width={320} widths={[320, 640]} sizes="260px" loading="eager" />
-          ))}
-        </div>
-      )
-    }
+    <Overview overview={project.overview} />
   </div>
 
   <section class="how" aria-labelledby="how-heading">
@@ -154,25 +129,6 @@ const host = project.link?.replace(/^https?:\/\//, '');
     border-radius: 28px; border: 1px solid var(--edge); background: var(--surface);
     overflow: hidden;
   }
-  .phones { display: flex; justify-content: center; align-items: flex-end; gap: clamp(12px, 3vw, 36px); height: clamp(320px, 42vw, 500px); padding-top: 56px; }
-  .hero-phone {
-    height: 100%; width: auto; aspect-ratio: 1206 / 2622; object-fit: cover; object-position: top;
-    border-radius: 30px 30px 0 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
-    transition: transform 0.6s var(--ease);
-  }
-  .hero-phone.center { height: 110%; }
-  .hero-visual:hover .hero-phone { transform: translateY(-8px); }
-
-  /* A drawing at the top of the page: the same component as its card, scaled up and centred. */
-  .hero-art { display: flex; align-items: center; justify-content: center; height: clamp(320px, 38vw, 460px); }
-  .hero-art > :global(*) { transform: scale(1.35); }
-  @media (max-width: 640px) { .hero-art > :global(*) { transform: none; } }
-  .window { margin: clamp(20px, 4vw, 48px); margin-bottom: 0; border-radius: 12px 12px 0 0; border: 1px solid var(--edge-strong); border-bottom: 0; overflow: hidden; background: var(--ground); }
-  .bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--edge); }
-  .bar > i { width: 10px; height: 10px; border-radius: 50%; background: var(--edge-strong); flex: none; }
-  .bar > span { margin-left: 8px; font: 500 12px/1.2 var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .window-shot { display: block; width: 100%; height: auto; }
-  .transcript { margin: 0; padding: 18px 20px 28px; max-height: 420px; overflow: hidden; font: 500 13px/1.6 var(--mono); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 
   .how { padding-top: clamp(96px, 16vh, 160px); }
   .how > .display { margin-bottom: 48px; }
@@ -203,8 +159,8 @@ const host = project.link?.replace(/^https?:\/\//, '');
     font: 500 11.5px/1.55 var(--mono); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden;
     -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent);
   }
-  .transcript :global(.ln.cmd), .crop-term :global(.ln.cmd) { color: var(--cream); }
-  .transcript :global(.ln.cmd b), .crop-term :global(.ln.cmd b) { color: var(--faint); font-weight: 600; margin-right: 2px; }
+  .crop-term :global(.ln.cmd) { color: var(--cream); }
+  .crop-term :global(.ln.cmd b) { color: var(--faint); font-weight: 600; margin-right: 2px; }
 
   @media (min-width: 860px) {
     .feat.wide { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
@@ -241,7 +197,15 @@ const host = project.link?.replace(/^https?:\/\//, '');
    * the grid itself; every picture sits in the same cell and only the chosen one shows.
    */
   @media (min-width: 860px) {
-    .layout-tabs { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px 40px; align-items: start; }
+    /*
+     * The last row takes the space left under the headlines, so the picture can span every row and
+     * the script can hold the grid at its tallest. Without that, a frame with a longer sub makes
+     * the section taller and the page below it moves on each change.
+     */
+    .layout-tabs {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-rows: repeat(var(--count), auto) 1fr;
+      gap: 8px 40px; align-items: start; align-content: start;
+    }
     .layout-tabs .feat { display: contents; }
     .layout-tabs .copy {
       grid-column: 1; padding: 20px 24px; border-radius: 16px; border: 1px solid transparent; cursor: pointer;
@@ -254,7 +218,7 @@ const host = project.link?.replace(/^https?:\/\//, '');
     .layout-tabs .feat.on .copy .feat-title { color: var(--cream); }
     .layout-tabs .feat.on .copy .feat-sub { display: block; }
     .layout-tabs .crop {
-      grid-column: 2; grid-row: 1 / span var(--count); align-self: stretch; height: auto; min-height: 420px; margin: 0;
+      grid-column: 2; grid-row: 1 / -1; align-self: stretch; height: auto; min-height: 420px; margin: 0;
       border: 1px solid var(--edge); border-radius: 24px; background: var(--surface);
       opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease), visibility 0.4s;
     }
@@ -278,7 +242,7 @@ const host = project.link?.replace(/^https?:\/\//, '');
   .next:hover .next-title { transform: translateX(8px); }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-phone, .crop-shot, .feat, .next-title { transition: none; }
+    .crop-shot, .feat, .next-title { transition: none; }
   }
 </style>
 
@@ -303,6 +267,21 @@ const host = project.link?.replace(/^https?:\/\//, '');
         });
         current = next;
       };
+      // Hold the grid at the height of its tallest frame, so a change of frame never moves the page.
+      const holdHeight = () => {
+        const chosen = current;
+        root.style.minHeight = '';
+        let tallest = 0;
+        cards.forEach((_, i) => {
+          show(i);
+          tallest = Math.max(tallest, root.offsetHeight);
+        });
+        show(chosen);
+        root.style.minHeight = `${tallest}px`;
+      };
+      holdHeight();
+      addEventListener('resize', holdHeight);
+      document.addEventListener('astro:before-swap', () => removeEventListener('resize', holdHeight), { once: true });
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const timer = reduce ? undefined : setInterval(() => show((current + 1) % cards.length), 7000);
       const stop = () => clearInterval(timer);

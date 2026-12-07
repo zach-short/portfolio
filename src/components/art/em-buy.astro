@@ -1,0 +1,32 @@
+---
+// A property bought from the bank lands on the buyer's player card. The names and price are examples.
+const owned = ['Elm Street', 'River Road'];
+---
+
+<div class="buy">
+  <div class="deed"><small>From the bank</small><b>Harbor Avenue</b><span class="price">$280</span><span class="btn">Buy</span></div>
+  <div class="card">
+    <small>Your player card</small>
+    <ul>
+      {owned.map((name) => <li>{name}</li>)}
+      <li class="new">Harbor Avenue</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .buy { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(100%, 320px); align-self: center; align-items: start; }
+  .deed, .card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--edge-strong); border-radius: 12px; background: var(--raised); }
+  small { font-size: 11.5px; color: var(--faint); }
+  .deed b { font-size: 14px; color: var(--cream); }
+  .price { font: 500 13px/1 var(--mono); color: var(--muted); }
+  .btn { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 5px 12px; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  li { font-size: 12.5px; color: var(--muted); padding: 6px 8px; border-radius: 6px; background: var(--ground); border: 1px solid var(--edge); }
+  li.new { color: var(--cream); border-color: var(--cream); }
+  :global(.in) li.new { animation: land 6s var(--ease) infinite; }
+  @keyframes land { 0%, 25% { opacity: 0; transform: translateX(-10px); } 35%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) li.new { animation: none; }
+  }
+</style>

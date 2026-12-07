@@ -19,7 +19,7 @@ function screenFile(project: Project): string {
   throw new Error(`og cards: no file path on the first screen of "${project.slug}"`);
 }
 
-// A project drawn with `heroArt` has no capture, and its card goes without a picture.
+// A project with no capture and no cover gets a share card without a picture.
 function hasCapture(project: Project): boolean {
   return Boolean(project.cover ?? project.frames[0]?.screen);
 }

@@ -1,6 +1,19 @@
 ---
 import type { ArtId } from '@/src/lib/projects';
 
+import EzhLoop from './ezh-loop.astro';
+import EzhRadius from './ezh-radius.astro';
+import EzhListing from './ezh-listing.astro';
+import EzhSell from './ezh-sell.astro';
+import EmRoom from './em-room.astro';
+import EmPay from './em-pay.astro';
+import EmBuy from './em-buy.astro';
+import EmOffer from './em-offer.astro';
+import EmKick from './em-kick.astro';
+import AmRound from './am-round.astro';
+import AmBoard from './am-board.astro';
+import AmMinigames from './am-minigames.astro';
+import AmPlayers from './am-players.astro';
 import AsFlow from './as-flow.astro';
 import AsNext from './as-next.astro';
 import AsNotify from './as-notify.astro';
@@ -86,6 +99,19 @@ const byId = {
   'as-notify': AsNotify,
   'as-picker': AsPicker,
   'as-flow': AsFlow,
+  'ezh-loop': EzhLoop,
+  'ezh-radius': EzhRadius,
+  'ezh-listing': EzhListing,
+  'ezh-sell': EzhSell,
+  'em-room': EmRoom,
+  'em-pay': EmPay,
+  'em-buy': EmBuy,
+  'em-offer': EmOffer,
+  'em-kick': EmKick,
+  'am-round': AmRound,
+  'am-board': AmBoard,
+  'am-minigames': AmMinigames,
+  'am-players': AmPlayers,
 } satisfies Record<ArtId, unknown>;
 
 const Component = byId[Astro.props.id];
