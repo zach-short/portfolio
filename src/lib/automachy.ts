@@ -52,10 +52,23 @@ const VERSION = /^[0-9]{1,9}(\.[0-9]{1,9}){0,5}$/;
 export type System = 'macos' | 'windows';
 export const SYSTEMS: System[] = ['macos', 'windows'];
 
+/**
+ * How a download is packed. Since 2026.12.7 the Mac download is a notarized disk image (the game
+ * repository's `tools/notarize.sh`); the releases before it, and every Windows release, are a zip.
+ * The install steps differ, so the page picks them by this.
+ */
+export type Package = 'dmg' | 'zip';
+
 export interface Download {
   system: System;
   url: string;
   size: number;
+  package: Package;
+}
+
+/** The package of a download address, read from the end of its path. */
+export function packageOf(url: string): Package {
+  return new URL(url).pathname.toLowerCase().endsWith('.dmg') ? 'dmg' : 'zip';
 }
 
 export interface Release {
@@ -92,7 +105,7 @@ function downloadOf(platforms: Record<string, unknown>, system: System): Downloa
   const { url, size } = download;
   if (typeof url !== 'string' || !allowedDownload(url)) return null;
   if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) return null;
-  return { system, url, size };
+  return { system, url, size, package: packageOf(url) };
 }
 
 /** The version and the downloads of a parsed manifest, or null for anything else. */

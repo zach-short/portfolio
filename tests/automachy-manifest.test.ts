@@ -219,8 +219,8 @@ describe('readRelease', () => {
     expect(readRelease(manifest)).toEqual({
       version: '2026.12.3',
       downloads: [
-        { system: 'macos', url: manifest.platforms.macos.download.url, size: 412_000_000 },
-        { system: 'windows', url: manifest.platforms.windows.download.url, size: 98_500_000 },
+        { system: 'macos', url: manifest.platforms.macos.download.url, size: 412_000_000, package: 'zip' },
+        { system: 'windows', url: manifest.platforms.windows.download.url, size: 98_500_000, package: 'zip' },
       ],
     });
   });

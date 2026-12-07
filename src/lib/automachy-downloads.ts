@@ -75,6 +75,13 @@ function fillLink(link: HTMLAnchorElement, download: Download, version: string):
   if (meta) meta.textContent = `Version ${version} · ${formatSize(download.size)}`;
 }
 
+/** The install steps of the card that match the package of its download. */
+function showSteps(card: HTMLElement, download: Download): void {
+  card.querySelectorAll<HTMLElement>('[data-steps]').forEach((list) => {
+    list.hidden = list.dataset.steps !== download.package;
+  });
+}
+
 /** Each card of the plan, moved to the front in reverse so they end in plan order. */
 function fillCards(root: HTMLElement, plan: Plan, version: string): void {
   const list = root.querySelector<HTMLElement>('[data-cards]');
@@ -83,6 +90,7 @@ function fillCards(root: HTMLElement, plan: Plan, version: string): void {
     const link = card?.querySelector<HTMLAnchorElement>('[data-link]');
     if (!card || !link) continue;
     fillLink(link, download, version);
+    showSteps(card, download);
     card.hidden = false;
     list?.prepend(card);
   }

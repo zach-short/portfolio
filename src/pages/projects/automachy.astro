@@ -17,13 +17,20 @@ import { findProject } from '@/src/lib/projects';
 const project = findProject('automachy');
 if (!project) throw new Error('automachy.astro: no project with slug "automachy" in src/lib/projects.ts');
 
+// The install steps for each package (`Package` in `src/lib/automachy.ts`). The script shows the
+// list that matches the download of the newest release and hides the other.
 const steps = {
-  macos: ['Open the zip file you downloaded.', 'Move Automachy to the Applications folder.', 'Open Automachy.'],
-  windows: [
-    'Right-click the zip file and choose Extract All.',
-    'Open Automachy.exe in the new folder.',
-    'If Windows says it protected your PC, choose More info, then Run anyway.',
-  ],
+  macos: {
+    dmg: ['Open the disk image you downloaded.', 'Drag Automachy onto the Applications folder.', 'Open Automachy from the Applications folder.'],
+    zip: ['Open the zip file you downloaded.', 'Move Automachy to the Applications folder.', 'Open Automachy.'],
+  },
+  windows: {
+    zip: [
+      'Right-click the zip file and choose Extract All.',
+      'Open Automachy.exe in the new folder.',
+      'If Windows says it protected your PC, choose More info, then Run anyway.',
+    ],
+  },
 };
 const cards = [
   { system: 'macos', name: 'Mac', steps: steps.macos },
@@ -85,9 +92,11 @@ const cards = [
                     </a>
                     <span class="dl-meta faint" data-meta />
                   </div>
-                  <ol class="dl-steps muted">
-                    {card.steps.map((step) => <li>{step}</li>)}
-                  </ol>
+                  {Object.entries(card.steps).map(([kind, list]) => (
+                    <ol class="dl-steps muted" data-steps={kind} hidden>
+                      {list.map((step) => <li>{step}</li>)}
+                    </ol>
+                  ))}
                 </div>
               </li>
             ))
@@ -137,5 +146,7 @@ const cards = [
   .dl-card { display: flex; flex-direction: column; gap: 18px; height: 100%; padding: 26px 28px; }
   .dl-name { margin: 0; font: 600 22px/1.2 var(--display-mid); }
   .dl-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+  /* The flex display above would beat the hidden attribute of the list that does not match. */
+  .dl-steps[hidden] { display: none; }
   .dl-update { margin: 22px 0 0; }
 </style>
