@@ -2,15 +2,29 @@
 import Base from '@/src/layouts/Base.astro';
 
 // D9: the Economics link is cut (it was dead — app/blog/page.tsx:9 pointed at a route that
-// was never built) and nothing replaces it (DESIGN.md §2). One card survives.
+// was never built) and nothing replaces it (DESIGN.md §2). One entry survives, drawn as a row of
+// the same list the home page uses since the mono redesign.
 ---
 
 <Base title="Blog" description="LeetCode solutions and write-ups by Zachary Short">
   <div class="wrap page">
-    <a class="glass large prominent" href="/blog/leetcode">Programming</a>
+    <h1 class="display">Blog</h1>
+    <a class="row" href="/blog/leetcode">
+      <span class="title">Programming</span>
+      <span class="tag">LeetCode solutions &#8594;</span>
+    </a>
   </div>
 </Base>
 
 <style>
-  .page { min-height: 60vh; display: flex; align-items: center; justify-content: center; padding: 48px 0; }
+  .page { min-height: 50vh; padding: clamp(48px, 10vh, 96px) 0 0; }
+  .page .display { margin-bottom: 48px; }
+  .row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 22px 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); color: var(--cream);
+    transition: padding 0.35s var(--ease);
+  }
+  .row:hover { text-decoration: none; padding-left: 12px; }
+  .title { font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; letter-spacing: -0.03em; }
+  .tag { font-size: 14px; color: var(--muted); }
 </style>

@@ -44,7 +44,7 @@ const cardTitle = ogTitle ?? fullTitle;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {/* A meta content attribute cannot read a custom property, so --ground is spelled out here. */}
-    <meta name="theme-color" content="#0F0D0B" />
+    <meta name="theme-color" content="#0B0B0C" />
     <meta name="color-scheme" content="dark" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -61,8 +61,8 @@ const cardTitle = ogTitle ?? fullTitle;
     <meta name="twitter:image" content={image} />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/BricolageGrotesque_72pt-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Onest-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Onest-Bold.woff2" as="font" type="font/woff2" crossorigin />
     {/* The reveal starts every section at opacity 0 and JS adds .in. Without this, a visitor
         or crawler with JS off gets a server-rendered page it cannot see. */}
     <noscript><style>[data-reveal] { opacity: 1; transform: none; }</style></noscript>
@@ -70,11 +70,6 @@ const cardTitle = ogTitle ?? fullTitle;
     <slot name="head" />
   </head>
   <body>
-    <div class="wall" aria-hidden="true" data-wall transition:persist>
-      <div class="wall-ember"></div>
-      <div class="wall-amber"></div>
-      <div class="wall-grain"></div>
-    </div>
     <Nav />
     <main>
       <slot />
@@ -82,20 +77,10 @@ const cardTitle = ogTitle ?? fullTitle;
     <Footer />
     <script>
       import { startReveal } from '@/src/lib/reveal';
-      import { startWall } from '@/src/lib/wall';
 
       // astro:page-load fires on the first load and after every ClientRouter navigation, so
-      // the reveal is re-armed for content the router swapped in. The wall survives the swap
-      // (transition:persist), which is why it is started once per element rather than per
-      // page: a second call would leave a second requestAnimationFrame loop running forever.
-      document.addEventListener('astro:page-load', () => {
-        const wall = document.querySelector<HTMLElement>('[data-wall]');
-        if (wall && !wall.dataset.wallStarted) {
-          wall.dataset.wallStarted = 'true';
-          startWall(wall);
-        }
-        startReveal();
-      });
+      // the reveal is re-armed for content the router swapped in.
+      document.addEventListener('astro:page-load', startReveal);
     </script>
   </body>
 </html>

@@ -1,120 +1,112 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '@/src/layouts/Base.astro';
-import { coverOf, projects, storyPath } from '@/src/lib/projects';
+import { projects, storyPath } from '@/src/lib/projects';
+
+const rows = projects.map((project, i) => {
+  const story = storyPath(project);
+  return {
+    project,
+    num: String(i + 1).padStart(2, '0'),
+    href: story ?? project.link ?? '#',
+    external: !story && Boolean(project.link),
+  };
+});
 ---
 
 <Base>
-  <section class="hero wrap">
-    <div class="hero-text" data-reveal>
-      <h1 class="display">Hi, I'm Zach. I build things people actually use.</h1>
-      <p class="lede">
-        An app blocker with no unblock button. A marketplace for backyard growers. A Monopoly bank
-        that never runs dry. A tool that turns a PDF into an email. Warm git workspaces for
-        parallel coding agents, a wizard that writes the rules those agents read, and an iPhone app
-        that opens Claude Code on a Mac. All seven are below.
-      </p>
-      <div class="actions">
-        <a class="glass large prominent" href="#projects">Explore Projects</a>
-        <a class="glass large" href="/blog">Blog</a>
-      </div>
-    </div>
-  </section>
+  <div class="wrap home" id="projects" data-index>
+    <section class="list">
+      <h1 class="intro" data-reveal>Apps and developer tools I built and ship.</h1>
+      <ol class="rows">
+        {
+          rows.map((row, i) => (
+            <li>
+              <a
+                class:list={['row', { 'is-active': i === 0 }]}
+                href={row.href}
+                data-row={i}
+                {...(row.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                <span class="num">{row.num}</span>
+                <span class="title" transition:name={`project-${row.project.slug}`}>{row.project.title}</span>
+                <span class="tag">{row.project.tag}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
 
-  <section class="work wrap" id="projects">
-    <h2 class="display heading" data-reveal>Featured Works</h2>
-    <div class="grid">
+    {/* The panel explains the row under the pointer in the project's own blurb. It only repeats
+        what the project page says, so it is hidden from assistive technology. */}
+    <aside class="panel" aria-hidden="true">
       {
-        projects.map((project, i) => {
-          const story = storyPath(project);
-          return (
-            <article class:list={['card', 'project', { 'has-thumb': story }]} data-reveal style={`--d: ${i * 0.08}s`}>
-              {/* The title carries the story link for keyboards and screen readers; the
-                  thumbnail repeats it for the pointer only, so the card is one tab stop, not two
-                  to the same place. Two sibling links rather than one wrapping the card, because
-                  a link inside a link is invalid HTML. */}
-              {story && (
-                <a class="thumb" href={story} tabindex="-1" aria-hidden="true">
-                  <Image
-                    class="thumb-screen"
-                    src={coverOf(project)}
-                    alt={project.frames[0].headline}
-                    width={180}
-                    widths={[180, 360]}
-                    sizes="(max-width: 640px) 88px, 120px"
-                  />
-                </a>
-              )}
-              <div class="body">
-                {/* The same name as the story's h1, so the title morphs across the navigation. */}
-                <h3 class="display" transition:name={`project-${project.slug}`}>
-                  {story ? <a href={story}>{project.title}</a> : project.title}
-                </h3>
-                <p class="muted blurb">{project.blurb}</p>
-                <div class="tech">
-                  {project.tech.map((t) => (
-                    <span class="chip">{t}</span>
-                  ))}
-                </div>
-                {project.link && (
-                  <a class="go" href={project.link} target="_blank" rel="noopener noreferrer">
-                    {project.linkLabel} &#8599;
-                  </a>
-                )}
-              </div>
-            </article>
-          );
-        })
+        rows.map((row, i) => (
+          <div class:list={['pv', { 'is-active': i === 0 }]} data-pv={i}>
+            <p class="pv-title">{row.project.title}</p>
+            <p class="pv-blurb">{row.project.blurb}</p>
+            <p class="pv-tech">{row.project.tech.join(' · ')}</p>
+          </div>
+        ))
       }
-    </div>
-  </section>
+    </aside>
+  </div>
 </Base>
 
+<script>
+  // Hover or focus on a row shows its explanation. Without the script the first project's stays
+  // up, which the markup already marks active.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-index]');
+    if (!root) return;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-row]'));
+    const previews = Array.from(root.querySelectorAll<HTMLElement>('[data-pv]'));
+    const show = (index: number) => {
+      rows.forEach((row, i) => row.classList.toggle('is-active', i === index));
+      previews.forEach((pv, i) => pv.classList.toggle('is-active', i === index));
+    };
+    rows.forEach((row, i) => {
+      row.addEventListener('mouseenter', () => show(i));
+      row.addEventListener('focus', () => show(i));
+    });
+  });
+</script>
+
 <style>
-  .hero { display: flex; justify-content: center; padding: clamp(72px, 14vh, 150px) 0 clamp(64px, 11vh, 120px); }
-  .hero-text { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
-  .hero-text .lede { max-width: 44ch; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
-
-  .work { padding-bottom: 24px; }
-  .heading { text-align: center; margin-bottom: clamp(36px, 6vh, 64px); }
-  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .project { display: grid; grid-template-columns: 1fr; gap: 22px; padding: 26px 28px 24px; }
-  .project.has-thumb { grid-template-columns: var(--thumb-w) 1fr; }
-  .body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
-  .body h3 a { color: inherit; }
-  .blurb { font-size: 15px; line-height: 1.6; }
-  .tech { display: flex; flex-wrap: wrap; gap: 8px; }
-  /* The link sits on the card's bottom edge however tall the blurb runs. */
-  .go { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; }
-
-  /* D7: the story's first screen in a small phone at a fixed tilt — the story page's bezel scaled
-     down, without its ember glow, which S-6 already withholds from EZHomesteading's light screens.
-     The aspect is the captures' own (BD-9), so nothing is cropped. */
-  .project { --thumb-w: 120px; }
-  .thumb {
-    display: block;
-    align-self: start;
-    width: var(--thumb-w);
-    aspect-ratio: 1206 / 2622;
-    overflow: hidden;
-    border-radius: 18px;
-    border: 1px solid var(--edge);
-    background: var(--ground);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-    transform: perspective(700px) rotateY(8deg);
-    transition: transform 0.4s var(--ease);
+  .home { display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; padding: clamp(48px, 10vh, 96px) 0 0; }
+  .list { flex: 999 1 560px; min-width: 0; }
+  .intro { margin: 0 0 48px; font-size: clamp(20px, 2vw, 24px); font-weight: 400; line-height: 1.4; color: var(--muted); max-width: 30ch; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge); }
+  .row {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
+    padding: 22px 0; border-bottom: 1px solid var(--edge); color: var(--faint);
+    transition: color 0.2s var(--ease), padding 0.35s var(--ease);
   }
-  .thumb:hover { transform: perspective(700px) rotateY(0deg); }
-  .thumb-screen { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .row:hover, .row:focus-visible { text-decoration: none; padding-left: 12px; }
+  .row.is-active { color: var(--cream); }
+  .num { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .title { font-size: clamp(26px, 3.2vw, 36px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+  .tag { font-size: 14px; color: var(--muted); text-align: right; }
 
-  @media (max-width: 640px) {
-    .project { --thumb-w: 88px; gap: 18px; padding: 22px 20px 20px; }
+  .panel { flex: 1 1 360px; min-width: 0; position: sticky; top: 104px; display: grid; padding-top: 104px; }
+  /* Every explanation sits in the same grid cell, so the panel is as tall as the longest one and
+     the list beside it does not jump when the text changes. */
+  .pv {
+    grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px;
+    opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.4s var(--ease);
   }
-  @media (min-width: 860px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
+  .pv.is-active { opacity: 1; transform: none; }
+  .pv-title { font-size: 14px; font-weight: 500; color: var(--faint); }
+  .pv-blurb { font-size: 20px; line-height: 1.5; color: var(--cream); max-width: 34ch; text-wrap: pretty; }
+  .pv-tech { font-size: 13px; color: var(--faint); }
+
+  /* Below the two columns the list stands alone: an explanation under eight rows helps no one. */
+  @media (max-width: 1023px) {
+    .panel { display: none; }
+    .row { grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px; color: var(--cream); }
+    .tag { grid-column: 2; text-align: left; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .thumb, .thumb:hover { transition: none; }
+    .row, .pv { transition: none; }
   }
 </style>

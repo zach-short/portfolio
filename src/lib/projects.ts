@@ -1,7 +1,9 @@
 // The one description of a project on this site (PLAN.md BD-3). The home page and the story
-// page both read it; nothing else describes a project. Every string here is verbatim from
-// docs/incomplete/project-stories/DESIGN.md §7.2 and §7.3 — R7: the copy is final, and a word
-// that reads wrong is asked about rather than re-picked here.
+// page both read it; nothing else describes a project. The eight blurbs were rewritten plainly
+// on 2026-12-06 at Zach's request ("An iOS and Mac app to block apps on a schedule and with an
+// NFC tag" was his model), and every frame's eyebrow, headline and sub after them, so none of
+// this copy comes from docs/incomplete/project-stories/DESIGN.md any more. The terminal
+// transcripts are unchanged: they are real output.
 import furlough01 from '@/src/assets/projects/furlough/01.png';
 import furlough02 from '@/src/assets/projects/furlough/02.png';
 import furlough03 from '@/src/assets/projects/furlough/03.png';
@@ -48,6 +50,12 @@ export interface Project {
   /** Published at `/projects/<slug>` the moment Zach deploys, and only redirectable after — BD-2. */
   slug: string;
   title: string;
+  /**
+   * Two or three words for the home page's index row and the project page's label. Added
+   * 2026-12-06 with the mono redesign, whose home page lists titles only; Zach saw these on the
+   * "Portfolio redesign directions" canvas before they went in.
+   */
+  tag: string;
   blurb: string;
   tech: string[];
   /**
@@ -92,40 +100,41 @@ export function coverOf(project: Project): ImageMetadata {
 const furlough: Project = {
   slug: 'furlough',
   title: 'Furlough',
+  tag: 'iOS app blocker',
   blurb:
-    'The app blocker with no unblock button. Loosening a rule waits a day; the Anchor waits for a tag you left at home. On the App Store since September 2026, with a Mac app that locks with it.',
+    'An iOS and Mac app that blocks apps on a schedule or with an NFC tag. Set a daily time limit for each app, and any change that loosens a rule waits a day.',
   tech: ['Swift', 'iOS', 'macOS'],
   link: 'https://apps.apple.com/app/id6810006594',
   linkLabel: 'On the App Store',
   frames: [
     {
-      eyebrow: 'The rule',
-      headline: 'No unblock button.',
-      sub: 'Pick the apps that eat your time. Furlough shields them when the time is gone.',
+      eyebrow: 'Blocking',
+      headline: 'Block the apps you pick',
+      sub: 'Choose the apps to block. Furlough blocks them when their time runs out or their schedule starts.',
       screen: furlough01,
     },
     {
-      eyebrow: 'The Anchor',
-      headline: 'Locked till you tap the tag.',
-      sub: 'One tap locks. Only the NFC tag you paired releases it. Leave the tag at home.',
+      eyebrow: 'NFC tag',
+      headline: 'Lock and unlock with an NFC tag',
+      sub: 'Tap to lock. Only the NFC tag you paired can unlock it, so you can leave the tag at home.',
       screen: furlough02,
     },
     {
-      eyebrow: 'Budgets',
-      headline: "Sixty minutes. Then it's gone.",
-      sub: 'Give every app a daily budget. Spend it whenever you like.',
+      eyebrow: 'Time limits',
+      headline: 'Daily time limits for each app',
+      sub: 'Give each app a set amount of time per day and use it whenever you want.',
       screen: furlough03,
     },
     {
-      eyebrow: 'The delay',
-      headline: 'Loosening waits a day.',
-      sub: 'Tightening is instant. Loosening waits out the delay you set. You can cancel it while it waits.',
+      eyebrow: 'Rule changes',
+      headline: 'Loosening a rule takes a day',
+      sub: 'Making a rule stricter applies right away. Making it looser waits for the delay you set, and you can cancel it while it waits.',
       screen: furlough04,
     },
     {
-      eyebrow: 'The shield',
-      headline: 'Nothing to tap but Close.',
-      sub: 'The block screen says which app is closed and what would open it. That is the whole conversation.',
+      eyebrow: 'Block screen',
+      headline: 'The block screen',
+      sub: 'A blocked app shows which rule closed it and what would open it, with one button to close it.',
       screen: furlough05,
     },
   ],
@@ -143,8 +152,9 @@ const furlough: Project = {
 const ezhomesteading: Project = {
   slug: 'ezhomesteading',
   title: 'EZHomesteading',
+  tag: 'Local food marketplace',
   blurb:
-    'Food from down the road: a backyard grower drops off surplus, a neighborhood stand sells it, you pick it up on your route. Web and native, on a Go backend.',
+    'A marketplace for buying produce from people who grow food nearby. A web and mobile app with a Go backend.',
   // DESIGN §7.2's table, which the blurb's "on a Go backend" agrees with. Its note calls these
   // "the existing ones (src/pages/index.astro:12,18)" and that note is wrong about line 12,
   // which still reads MongoDB — the table is the copy, so the table wins. Raised, not fixed.
@@ -153,27 +163,27 @@ const ezhomesteading: Project = {
   linkLabel: 'Go to site',
   frames: [
     {
-      eyebrow: 'The idea',
-      headline: 'Sold by the hands that grew it.',
-      sub: 'Someone near you has more tomatoes than they can eat. A stand down the road sells them. You pick them up on the way home.',
+      eyebrow: 'Overview',
+      headline: 'Produce from local growers',
+      sub: 'People who grow food at home sell their extra produce, and you pick it up nearby.',
       screen: ezh01,
     },
     {
-      eyebrow: 'The market',
-      headline: "Set your area. See what's ripe.",
-      sub: "A home base and how far you'll go; the feed shows the stands inside it before anything outside.",
+      eyebrow: 'Market',
+      headline: 'Browse stands near you',
+      sub: 'Set your location and how far you will travel. The feed shows the stands inside that area first.',
       screen: ezh02,
     },
     {
-      eyebrow: 'The listing',
-      headline: 'It says who grew it.',
-      sub: 'Every listing names the grower and the place. No warehouse, no truck, no distributor between you.',
+      eyebrow: 'Listings',
+      headline: 'Every listing shows the grower',
+      sub: 'Each listing names who grew it and where to pick it up.',
       screen: ezh03,
     },
     {
-      eyebrow: 'The surplus',
-      headline: 'Got more than you can eat?',
-      sub: 'List it in a minute — a photo, a price, a pickup place — and let the stand do the selling.',
+      eyebrow: 'Selling',
+      headline: 'List your extra produce',
+      sub: 'Add a photo, a price and a pickup place to put it up for sale.',
       screen: ezh04,
     },
   ],
@@ -187,8 +197,9 @@ const ezhomesteading: Project = {
 const emoney: Project = {
   slug: 'emoney',
   title: 'E-Money',
+  tag: 'Multiplayer bank',
   blurb:
-    'A Monopoly bank that never runs out of bills — built after a real bank run five hours into a game. One room code, every phone at the table, every payment live.',
+    "A Monopoly bank that runs on everyone's phone. Join with a room code and pay other players in real time.",
   tech: ['Go', 'WebSocket', 'Next.js'],
   link: 'https://emoney.club',
   linkLabel: 'Go to site',
@@ -203,8 +214,9 @@ const emoney: Project = {
 const pdfmailer: Project = {
   slug: 'pdfmailer',
   title: 'PDF Mailer',
+  tag: 'Web app',
   blurb:
-    'Turns a PDF into the body of an email. Drop in a PDF and each page becomes an image. One click opens a message in Gmail, Outlook, Yahoo or your mail app, with the recipients filled in.',
+    'A web app that turns a PDF into an email. Each page becomes an image in a new message in Gmail, Outlook, Yahoo or your mail app.',
   tech: ['Next.js', 'Supabase', 'PDF.js'],
   link: 'https://pdfmailer.app',
   linkLabel: 'Go to site',
@@ -212,33 +224,33 @@ const pdfmailer: Project = {
   cover: pdfmailerCover,
   frames: [
     {
-      eyebrow: 'The idea',
-      headline: 'A PDF becomes an email.',
-      sub: 'No attachment. Each page shows in the message itself.',
+      eyebrow: 'Overview',
+      headline: 'Turn a PDF into an email',
+      sub: 'Each page shows in the body of the email instead of as an attachment.',
       screen: pdfmailer01,
     },
     {
-      eyebrow: 'The preview',
-      headline: 'Every page, as an image.',
-      sub: 'See the finished email, with the pages in the body, before anything is saved.',
+      eyebrow: 'Preview',
+      headline: 'Preview the email',
+      sub: 'See the finished email with every page in the body before you save it.',
       screen: pdfmailer02,
     },
     {
-      eyebrow: 'The lists',
-      headline: 'Lists with To, Cc and Bcc.',
-      sub: 'Save the people you write to. Each list keeps its own To, Cc and Bcc addresses.',
+      eyebrow: 'Contact lists',
+      headline: 'Save contact lists',
+      sub: 'Each list keeps its own To, Cc and Bcc addresses.',
       screen: pdfmailer03,
     },
     {
-      eyebrow: 'The send',
-      headline: 'One click opens your mail app.',
-      sub: 'Gmail, Outlook, Yahoo or the mail app on your computer opens with the recipients and subject filled in. Paste the email, then send.',
+      eyebrow: 'Sending',
+      headline: 'Open it in your mail app',
+      sub: 'Gmail, Outlook, Yahoo or your desktop mail app opens with the recipients and subject filled in. Paste the email and send.',
       screen: pdfmailer04,
     },
     {
-      eyebrow: 'The sender',
-      headline: 'It sends from your account.',
-      sub: 'No sending service sits in between, so replies go straight to you.',
+      eyebrow: 'Your account',
+      headline: 'Sends from your own email',
+      sub: 'No sending service is in between, so replies come straight to you.',
       screen: pdfmailer05,
     },
   ],
@@ -258,17 +270,18 @@ const pdfmailer: Project = {
 const wk: Project = {
   slug: 'wk',
   title: 'wk',
+  tag: 'Git worktree CLI',
   blurb:
-    'Makes git worktrees for parallel coding agents with the dependencies already in place, cloned copy-on-write from a template instead of installed again. It also lands their work through a gated queue and removes the worktrees that are finished.',
+    'A CLI that makes git worktrees for running several coding agents at once, with the dependencies already installed.',
   tech: ['Go', 'Bubble Tea', 'APFS'],
   page: '/wk',
   display: 'terminal',
   cover: wk01,
   frames: [
     {
-      eyebrow: 'The workspace',
-      headline: 'One command, a warm workspace.',
-      sub: 'wk new 21 adds a worktree on branch wk/21 and clones node_modules from the template copy-on-write, so nothing is installed again. It prints only the path on stdout, so cd "$(wk new 21)" lands inside.',
+      eyebrow: 'New worktree',
+      headline: 'Create a worktree with one command',
+      sub: 'wk new 21 makes a worktree on branch wk/21 and copies node_modules from a template, so nothing is installed again.',
       terminal: {
         title: '~/code/demo · wk new',
         body: `$ cd "$(wk new 21)"
@@ -282,8 +295,8 @@ $ pwd
     },
     {
       eyebrow: 'Setup',
-      headline: 'It reads the repo, or takes the defaults.',
-      sub: 'Run wk in a repository and a guided setup finds the manifests, lockfiles and .env files, then asks which to use. It reads file names only. An agent with no terminal runs wk setup --yes, which writes the same config from the defaults and builds nothing.',
+      headline: 'Guided setup or defaults',
+      sub: 'wk finds the manifests, lockfiles and .env files in a repo and asks which to use. wk setup --yes uses the defaults with no questions.',
       terminal: {
         title: '~/code/demo · wk setup --yes',
         body: `$ wk setup --yes
@@ -300,9 +313,9 @@ $ wk config show | head -6
       },
     },
     {
-      eyebrow: 'The verdicts',
-      headline: 'Every worktree gets a verdict.',
-      sub: 'Removable, kept, skipped or prunable, with every reason behind it. A worktree goes only when it is unlocked, idle and clean and the base already holds its commits. wk hive draws the verdicts in the terminal and wk viz in a browser.',
+      eyebrow: 'Cleanup',
+      headline: 'Removes finished worktrees',
+      sub: 'wk removes a worktree only when it is clean, idle and already merged into the base branch, and it shows the reason for each one.',
       terminal: {
         title: '~/code/demo · wk gc',
         body: `$ wk gc
@@ -313,9 +326,9 @@ skip                       .claude/worktrees/wk-trial     the wk gate trial; the
       },
     },
     {
-      eyebrow: 'The landing queue',
-      headline: 'Agents submit. wk gates, then lands.',
-      sub: 'With landing on, an agent runs wk submit and never git commit. One worker predicts the merge, runs the gates once over the final tree and lands the batch only on green. A red gate names itself and the changeset waits for a fix.',
+      eyebrow: 'Landing',
+      headline: 'A queue for merging agent work',
+      sub: 'Agents run wk submit instead of git commit. wk runs the checks once on the final result and merges only if they pass.',
       terminal: {
         title: '~/code/demo · wk submit',
         body: `$ wk submit -m "add the page"
@@ -334,9 +347,9 @@ c526dfb init`,
       },
     },
     {
-      eyebrow: 'The hooks',
-      headline: 'Claude Code asks wk for its worktrees.',
-      sub: 'wk hooks install adds four hooks to the repo local settings. Every worktree a session or subagent makes then comes from the warm template, a finished subagent is marked for cleanup, and heavy gate commands take turns. It never writes ~/.claude/settings.json.',
+      eyebrow: 'Claude Code',
+      headline: 'Claude Code hooks',
+      sub: 'wk hooks install makes every Claude Code worktree come from the template and marks finished subagent worktrees for cleanup.',
       terminal: {
         title: '~/code/demo · wk hooks install',
         body: `$ wk hooks install
@@ -359,8 +372,9 @@ $ jq '.hooks | keys' .claude/settings.local.json
 const personalConfig: Project = {
   slug: 'personal-config',
   title: 'personal-config',
+  tag: 'Agent setup CLI',
   blurb:
-    'A terminal wizard on npm that writes an agent-driven working standard into your repos: a ledger, a board, code conventions and the rules a coding agent reads before it touches anything. Save your answers as a profile, apply it to many folders at once, and see every file before any is written.',
+    'A CLI on npm that sets up the docs and rules that coding agents read in your repos.',
   tech: ['TypeScript', 'Node', 'Bun'],
   link: 'https://www.npmjs.com/package/personal-config',
   linkLabel: 'On npm',
@@ -371,8 +385,8 @@ const personalConfig: Project = {
   frames: [
     {
       eyebrow: 'Profiles',
-      headline: 'Answer once, apply to many folders.',
-      sub: 'A profile is a named set of folder answers, started from Light, Medium, Heavy or Writing. Each preset sets the folder model ceiling first: Light allows Sonnet at most, and Haiku is allowed under all three.',
+      headline: 'Save your answers as a profile',
+      sub: 'Start from the Light, Medium, Heavy or Writing preset and apply the same answers to many folders.',
       terminal: {
         title: '~/code · personal-config profile',
         body: `$ personal-config profile new light light
@@ -389,9 +403,9 @@ light                light — up to sonnet, 0 folders`,
       },
     },
     {
-      eyebrow: 'The preview',
-      headline: 'Every file, before any is written.',
-      sub: 'profile apply plans every folder and the profile record into one preview and asks once for the batch. With --dry-run it writes nothing at all.',
+      eyebrow: 'Preview',
+      headline: 'Preview every file first',
+      sub: 'See every file it will write before anything changes. With --dry-run it writes nothing.',
       terminal: {
         title: '~/code · personal-config profile apply',
         body: `$ personal-config profile apply light ~/code/api --dry-run
@@ -418,9 +432,9 @@ This run would write:
       },
     },
     {
-      eyebrow: 'No terminal',
-      headline: 'The same run, with no one at the keyboard.',
-      sub: 'setup --yes and profile apply --yes ask nothing, for an agent or a script. Setup lists the repos one level under your projects folder, with the languages and package manager it found, and sets up every one.',
+      eyebrow: 'Automation',
+      headline: 'Runs without questions',
+      sub: 'setup --yes and profile apply --yes ask nothing, so an agent or a script can run them.',
       terminal: {
         title: '~/code/notes · personal-config setup --yes --dry-run',
         body: `$ personal-config setup --yes --dry-run
@@ -447,8 +461,8 @@ This run would write:
     },
     {
       eyebrow: 'Undo',
-      headline: 'Backed up first, undone once.',
-      sub: 'Anything a run overwrites is copied aside first. personal-config undo lists what it would put back, asks, then restores it. With no terminal to ask in, it restores nothing and says how to.',
+      headline: 'Undo a run',
+      sub: 'It backs up every file it overwrites, and personal-config undo puts them back.',
       terminal: {
         title: '~/code/api · personal-config undo',
         body: `$ personal-config profile apply light ~/code/api --yes
@@ -467,8 +481,8 @@ back: run \`personal-config undo --yes\` to restore it.`,
     },
     {
       eyebrow: 'Checks and updates',
-      headline: 'It checks its own work and knows when it is behind.',
-      sub: 'doctor checks what was written against the rules it follows. update asks the npm registry for the latest release and, on a yes, installs it. A profile that lands work through wk also gets a check that its gate list matches wk.',
+      headline: 'Checks and updates',
+      sub: 'doctor checks the files it wrote. update installs the latest release from npm.',
       terminal: {
         title: '~/code/api · personal-config doctor',
         body: `$ personal-config doctor
@@ -491,41 +505,42 @@ personal-config 0.9.0 is up to date.`,
 const kessik: Project = {
   slug: 'kessik',
   title: 'Kessik',
+  tag: 'Claude Code on iPhone',
   blurb:
-    'An iPhone app that opens Claude Code on your Mac over SSH. Every session runs inside tmux, so it keeps going when the phone locks and you attach to it again later. There is no server part: the Mac needs only Remote Login, tmux and Claude Code.',
+    'An iPhone app to use Claude Code on your Mac over SSH. Sessions run in tmux, so they keep going when your phone locks.',
   tech: ['Swift', 'SwiftUI', 'SSH'],
   link: 'https://kessik.com',
   linkLabel: 'Go to site',
   source: 'https://github.com/zach-short/kessik',
   frames: [
     {
-      eyebrow: 'The sessions',
-      headline: 'Lock the phone. The work goes on.',
-      sub: 'The Sessions tab lists the tmux sessions on your Mac with the folder each one runs in. They keep running when the phone locks or loses signal.',
+      eyebrow: 'Sessions',
+      headline: 'Sessions that keep running',
+      sub: 'See the tmux sessions on your Mac. They keep running when your phone locks or loses signal.',
       screen: kessik01,
     },
     {
-      eyebrow: 'The keys',
-      headline: 'The keys a phone forgot.',
-      sub: 'Esc, ctrl, tab, shift+tab and the arrow keys sit above the keyboard, with copy and paste. Ctrl is a toggle, so ctrl and then c stops a command.',
+      eyebrow: 'Keys',
+      headline: 'Extra terminal keys',
+      sub: 'Esc, ctrl, tab, shift+tab, the arrow keys, copy and paste sit above the keyboard.',
       screen: kessik02,
     },
     {
-      eyebrow: 'The prompt box',
-      headline: 'Write it. Send it once.',
-      sub: 'A long or dictated prompt goes into the terminal as one paste, so a new line in it does not send it early. Send adds the Return.',
+      eyebrow: 'Prompt box',
+      headline: 'Write long prompts',
+      sub: 'A long or dictated prompt is sent as one paste, so a new line does not send it early.',
       screen: kessik03,
     },
     {
-      eyebrow: 'The preview',
-      headline: 'See the dev server on the phone.',
-      sub: 'Preview a port forwards a port on the phone to the same port on the Mac over SSH, so a server that listens only on the Mac opens in the app.',
+      eyebrow: 'Port preview',
+      headline: 'Preview your dev server',
+      sub: 'Forward a port from your Mac over SSH to open a local server in the app.',
       screen: kessik04,
     },
     {
-      eyebrow: 'The search',
-      headline: 'Search the last 10,000 lines.',
-      sub: 'Type a word and Kessik shows only the lines that hold it, with a count and each match highlighted. It reads the tmux history on the Mac.',
+      eyebrow: 'Search',
+      headline: 'Search terminal history',
+      sub: 'Search the last 10,000 lines of tmux history, with each match highlighted.',
       screen: kessik05,
     },
   ],
@@ -540,35 +555,36 @@ const kessik: Project = {
 const automachy: Project = {
   slug: 'automachy',
   title: 'Automachy',
+  tag: 'Party game',
   blurb:
-    'An original party board game for 2 to 8 players. Each round every robot takes a turn on the board, then everyone plays one of more than 40 minigames. CPU players, split screen and play over a local network. For Mac and Windows.',
+    'A party board game for 2 to 8 players on Mac and Windows, with more than 40 minigames.',
   tech: ['Godot', 'GDScript', 'macOS', 'Windows'],
   page: '/projects/automachy',
   display: 'desktop',
   cover: automachyCover,
   frames: [
     {
-      eyebrow: 'The game',
-      headline: 'A party board game for 2 to 8 robots.',
-      sub: 'Each round, every player takes one turn on the board. Then all of them play one minigame together.',
+      eyebrow: 'Overview',
+      headline: 'A party board game for 2 to 8 players',
+      sub: 'Each round, every player takes a turn on the board, then everyone plays a minigame.',
       screen: automachy01,
     },
     {
-      eyebrow: 'The board',
-      headline: 'Coins buy gems. Most gems wins.',
-      sub: 'Roll the die and land on a space: coins, an item, a chance event, a swap. Reach the Trader with enough coins and buy a gem.',
+      eyebrow: 'Board',
+      headline: 'Collect coins, buy gems',
+      sub: 'Roll the die to land on spaces for coins, items and events. The player with the most gems wins.',
       screen: automachy02,
     },
     {
-      eyebrow: 'The minigames',
-      headline: 'More than 40 minigames.',
-      sub: 'Shooters, races, arenas and games of skill, seen from above, from behind or through the eyes of the robot. CPU players take the empty places, at three levels.',
+      eyebrow: 'Minigames',
+      headline: 'More than 40 minigames',
+      sub: 'Shooters, races, arenas and skill games. CPU players fill empty places at three levels.',
       screen: automachy03,
     },
     {
-      eyebrow: 'Together',
-      headline: 'One screen, or one network.',
-      sub: 'Share one computer in split screen with keyboards and gamepads, or play on a computer each over a local network.',
+      eyebrow: 'Multiplayer',
+      headline: 'Split screen or local network',
+      sub: 'Play on one computer with keyboards and gamepads, or on several computers over a local network.',
       screen: automachy04,
     },
   ],

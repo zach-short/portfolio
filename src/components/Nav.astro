@@ -1,41 +1,33 @@
 ---
-// The three links are the ones the site already had (app/page.tsx:20-30). "About" has pointed
-// at #contact since before the rebuild and there is no About section — left exactly as it was.
+import { site } from '@/src/site';
 ---
 
 <header class="nav">
   <div class="wrap bar">
-    <a class="wordmark" href="/" aria-label="Zachary Short, home">zs</a>
+    <a class="wordmark" href="/">Zach Short</a>
     <nav class="links" aria-label="Site">
-      <a class="glass" href="#contact">About</a>
-      <a class="glass" href="#projects">Projects</a>
-      <a class="glass" href="#contact">Contact</a>
+      <a href="/#projects">Work</a>
+      <a href="/blog">Blog</a>
+      <a href={site.githubURL} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`mailto:${site.email}`}>Email</a>
     </nav>
   </div>
 </header>
 
 <style>
-  .nav { position: sticky; top: 0; z-index: 20; padding: 14px 0; }
-  .nav::before {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--ground) 85%, transparent),
-      color-mix(in srgb, var(--ground) 55%, transparent) 70%,
-      transparent
-    );
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent);
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--ground) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .wordmark {
-    display: inline-flex; align-items: center; color: var(--cream); text-decoration: none;
-    font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: -0.03em;
-  }
-  .wordmark:hover { text-decoration: none; color: var(--amber); }
-  .links { display: flex; align-items: center; gap: 8px; }
-  .links .glass { min-height: 36px; padding: 0 14px; font-size: 13px; }
-  @media (max-width: 420px) {
-    .links .glass { padding: 0 11px; font-size: 12px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
+  .wordmark { color: var(--cream); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .wordmark:hover { text-decoration: none; color: var(--accent-2); }
+  .links { display: flex; align-items: center; gap: 28px; }
+  .links a { color: var(--muted); font-size: 14px; transition: color 0.2s var(--ease); }
+  .links a:hover { color: var(--cream); text-decoration: none; }
+  @media (max-width: 480px) {
+    .links { gap: 18px; }
+    .links a { font-size: 13px; }
   }
 </style>

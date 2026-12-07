@@ -4,7 +4,7 @@ import { site } from '@/src/site';
 
 <footer class="foot" id="contact">
   <div class="wrap inner">
-    <p class="line">Let's build something that meets your needs on a timeline you deserve.</p>
+    <span>Zach Short</span>
     <nav class="links" aria-label="Contact">
       <a href={`mailto:${site.email}`}>Email</a>
       <a href={site.githubURL} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -14,10 +14,9 @@ import { site } from '@/src/site';
 </footer>
 
 <style>
-  .foot { position: relative; z-index: 1; margin-top: 96px; padding: 48px 0 56px; border-top: 1px solid var(--edge); }
-  .inner { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
-  .line { color: var(--muted); font-size: 15px; max-width: 46ch; }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
-  .links a { color: var(--muted); font-size: 14px; }
-  .links a:hover { color: var(--cream); }
+  .foot { position: relative; z-index: 1; margin-top: 120px; border-top: 1px solid var(--edge); }
+  .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 40px 0 56px; color: var(--faint); font-size: 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .links a { color: var(--faint); }
+  .links a:hover { color: var(--cream); text-decoration: none; }
 </style>
