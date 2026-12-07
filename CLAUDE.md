@@ -186,12 +186,18 @@ open worry from 2026-09-15 and it is now closed.
 
 A deploy is a person running `bun run deploy`, which is now `wrangler deploy`. `bunx wrangler
 whoami` returns an authenticated OAuth token with `workers (write)`, so that command from this
-machine publishes for real.
+machine publishes for real. **The token must belong to the account that owns the Worker,
+`29c95ba6869e6c4cf5e070ff6979b795`.** On 2026-12-07 wrangler was logged in to the US DEED account
+(`cdcf93b3…`), and `bun run deploy` failed with `Authentication error [code: 10000]` after the
+build. `bunx wrangler whoami` shows the account; `wrangler logout` and `wrangler login` switch it.
 
-The site serves from **`www.zacharyshort.com`**. The apex `zacharyshort.com` has no DNS record —
-verified 2026-09-16, `dig` returns only an SOA and `curl` fails to resolve it — so `site` in
-`astro.config.mjs` names the `www` host. Do not "fix" it to the apex; that would point every
-canonical link on the site at a hostname that does not exist.
+The site's canonical host is **`www.zacharyshort.com`**: `site` in `astro.config.mjs` names it,
+so every canonical link and share image URL points there. The apex `zacharyshort.com` had no DNS
+record when this was first written (2026-09-16). Since then it has become a custom domain of the
+Worker: verified 2026-12-07, `wrangler deploy` lists both domains, `dig` returns Cloudflare
+addresses for both, and the apex answers 200 with the same pages, not a redirect. Their canonical
+link still names `www`, so search engines get one URL. Keep `site` on `www`: changing it to the
+apex would move the canonical URL of every indexed page.
 
 ## Where work is written down
 
