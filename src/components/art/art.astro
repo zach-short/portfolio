@@ -1,0 +1,94 @@
+---
+import type { ArtId } from '@/src/lib/projects';
+
+import AsFlow from './as-flow.astro';
+import AsNext from './as-next.astro';
+import AsNotify from './as-notify.astro';
+import AsPicker from './as-picker.astro';
+import AsTabline from './as-tabline.astro';
+import BuyinBar from './buyin-bar.astro';
+import BuyinResults from './buyin-results.astro';
+import BuyinSettle from './buyin-settle.astro';
+import BuyinTable from './buyin-table.astro';
+import DeedAdmin from './deed-admin.astro';
+import DeedBuild from './deed-build.astro';
+import DeedMap from './deed-map.astro';
+import DeedRelease from './deed-release.astro';
+import FurloughBlock from './furlough-block.astro';
+import FurloughDelay from './furlough-delay.astro';
+import FurloughLimits from './furlough-limits.astro';
+import FurloughNfc from './furlough-nfc.astro';
+import FurloughShield from './furlough-shield.astro';
+import KessikKeys from './kessik-keys.astro';
+import KessikPreview from './kessik-preview.astro';
+import KessikPrompt from './kessik-prompt.astro';
+import KessikRemote from './kessik-remote.astro';
+import KessikSearch from './kessik-search.astro';
+import KessikSessions from './kessik-sessions.astro';
+import PcAuto from './pc-auto.astro';
+import PdfConvert from './pdf-convert.astro';
+import PdfLists from './pdf-lists.astro';
+import PdfOpen from './pdf-open.astro';
+import PdfOwn from './pdf-own.astro';
+import PdfPreview from './pdf-preview.astro';
+import PcDoctor from './pc-doctor.astro';
+import PcPreview from './pc-preview.astro';
+import PcProfile from './pc-profile.astro';
+import PcUndo from './pc-undo.astro';
+import WkGc from './wk-gc.astro';
+import WkHooks from './wk-hooks.astro';
+import WkLand from './wk-land.astro';
+import WkNew from './wk-new.astro';
+import WkSetup from './wk-setup.astro';
+
+interface Props {
+  id: ArtId;
+}
+
+// `satisfies` makes a new ArtId without a component here a type error, not a blank card.
+const byId = {
+  'furlough-block': FurloughBlock,
+  'furlough-nfc': FurloughNfc,
+  'furlough-limits': FurloughLimits,
+  'furlough-delay': FurloughDelay,
+  'furlough-shield': FurloughShield,
+  'wk-new': WkNew,
+  'wk-setup': WkSetup,
+  'wk-gc': WkGc,
+  'wk-land': WkLand,
+  'wk-hooks': WkHooks,
+  'buyin-table': BuyinTable,
+  'buyin-settle': BuyinSettle,
+  'buyin-bar': BuyinBar,
+  'buyin-results': BuyinResults,
+  'deed-map': DeedMap,
+  'deed-build': DeedBuild,
+  'deed-admin': DeedAdmin,
+  'deed-release': DeedRelease,
+  'pc-profile': PcProfile,
+  'pc-preview': PcPreview,
+  'pc-auto': PcAuto,
+  'pc-undo': PcUndo,
+  'pc-doctor': PcDoctor,
+  'kessik-sessions': KessikSessions,
+  'kessik-remote': KessikRemote,
+  'kessik-keys': KessikKeys,
+  'kessik-prompt': KessikPrompt,
+  'kessik-preview': KessikPreview,
+  'kessik-search': KessikSearch,
+  'pdf-convert': PdfConvert,
+  'pdf-preview': PdfPreview,
+  'pdf-lists': PdfLists,
+  'pdf-open': PdfOpen,
+  'pdf-own': PdfOwn,
+  'as-tabline': AsTabline,
+  'as-next': AsNext,
+  'as-notify': AsNotify,
+  'as-picker': AsPicker,
+  'as-flow': AsFlow,
+} satisfies Record<ArtId, unknown>;
+
+const Component = byId[Astro.props.id];
+---
+
+<Component />

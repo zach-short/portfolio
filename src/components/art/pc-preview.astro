@@ -1,0 +1,40 @@
+---
+// The plan for one run: every file it would write, marked new or changed, then one question.
+const files = [
+  { mark: '+', path: 'CLAUDE.md' },
+  { mark: '+', path: 'docs/conventions-typescript.md' },
+  { mark: '~', path: '.gitignore' },
+  { mark: '+', path: 'docs/board.md' },
+];
+---
+
+<div class="plan">
+  <ul>
+    {
+      files.map((f, i) => (
+        <li style={`--n: ${i}`}>
+          <b class:list={{ changed: f.mark === '~' }}>{f.mark}</b>
+          {f.path}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="ask">Write 4 files? <span class="caret">y/N</span></p>
+</div>
+
+<style>
+  .plan { align-self: center; width: min(100%, 320px); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--edge-strong); background: var(--raised); font: 500 12.5px/1 var(--mono); }
+  ul { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+  li { display: flex; gap: 10px; }
+  b { color: var(--cream); font-weight: 500; width: 10px; }
+  b.changed { color: var(--faint); }
+  .ask { color: var(--cream); padding-top: 12px; border-top: 1px solid var(--edge); }
+  .caret { color: var(--faint); }
+  :global(.in) li { animation: list 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.3s); }
+  :global(.in) .caret { animation: blink 1.1s step-end infinite; }
+  @keyframes list { 0% { opacity: 0.1; } 8%, 88% { opacity: 1; } 100% { opacity: 0.1; } }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) li, :global(.in) .caret { animation: none; }
+  }
+</style>

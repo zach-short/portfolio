@@ -1,0 +1,49 @@
+---
+// A table seen from above: players around it, buy-ins landing on their seats one after another.
+const seats = [
+  { who: 'A', angle: -90, amount: '+$20' },
+  { who: 'S', angle: -18, amount: '+$40' },
+  { who: 'J', angle: 54, amount: '+$20' },
+  { who: 'M', angle: 126, amount: '+$60' },
+  { who: 'K', angle: 198, amount: '+$20' },
+];
+---
+
+<div class="table">
+  <div class="felt">
+    <span class="pot">$160</span>
+    <span class="live"><i />live</span>
+  </div>
+  {
+    seats.map((seat, i) => (
+      <span class="seat" style={`--a: ${seat.angle}deg; --n: ${i}`}>
+        <b>{seat.who}</b>
+        <em>{seat.amount}</em>
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .table { position: relative; width: 220px; height: 220px; align-self: center; }
+  .felt {
+    position: absolute; inset: 40px; border-radius: 50%; border: 1.5px solid var(--edge-strong); background: var(--raised);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pot { font: 600 22px/1 var(--body); color: var(--cream); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .live { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--faint); }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--cream); }
+  .seat {
+    position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    transform: rotate(var(--a)) translate(98px) rotate(calc(-1 * var(--a)));
+  }
+  .seat b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 1px solid var(--edge-strong); background: var(--ground); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .seat em { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); font: 500 11px/1 var(--mono); font-style: normal; color: var(--cream); opacity: 0; white-space: nowrap; }
+  :global(.in) .seat em { animation: chip 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.7s); }
+  :global(.in) .live i { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes chip { 0% { opacity: 0; transform: translate(-50%, 6px); } 6%, 14% { opacity: 1; transform: translate(-50%, -4px); } 22%, 100% { opacity: 0; transform: translate(-50%, -10px); } }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .seat em, :global(.in) .live i { animation: none; }
+  }
+</style>

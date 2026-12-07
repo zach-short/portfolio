@@ -1,0 +1,37 @@
+{/* A file before a run, its backup copy, and the same file put back by undo. */}
+<div class="undo">
+  <div class="col">
+    <span class="file">CLAUDE.md</span>
+    <span class="cap">before</span>
+  </div>
+  <div class="arrows">
+    <span class="arrow a1">copy aside →</span>
+    <span class="arrow a2">← undo</span>
+  </div>
+  <div class="col">
+    <span class="file backup">CLAUDE.md</span>
+    <span class="cap">backup</span>
+  </div>
+</div>
+
+<style>
+  .undo { display: flex; align-items: center; gap: 18px; align-self: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .file {
+    width: 92px; height: 112px; padding: 12px 10px; box-sizing: border-box; border-radius: 6px 18px 6px 6px;
+    border: 1px solid var(--edge-strong); background: var(--raised); color: var(--cream); font: 500 11px/1 var(--mono);
+    background-image: repeating-linear-gradient(transparent 0 26px, var(--edge-strong) 26px 28px, transparent 28px 38px);
+    background-position: 0 6px;
+  }
+  .backup { border-style: dashed; color: var(--muted); }
+  .cap { font-size: 11px; color: var(--faint); }
+  .arrows { display: flex; flex-direction: column; gap: 18px; font: 500 11.5px/1 var(--mono); }
+  .arrow { color: var(--faint); }
+  :global(.in) .a1 { animation: a1 6s var(--ease) infinite; }
+  :global(.in) .a2 { animation: a2 6s var(--ease) infinite; }
+  @keyframes a1 { 0%, 10% { color: var(--faint); } 18%, 40% { color: var(--cream); } 48%, 100% { color: var(--faint); } }
+  @keyframes a2 { 0%, 55% { color: var(--faint); } 63%, 88% { color: var(--cream); } 96%, 100% { color: var(--faint); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .a1, :global(.in) .a2 { animation: none; }
+  }
+</style>

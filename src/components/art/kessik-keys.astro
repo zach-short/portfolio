@@ -1,0 +1,33 @@
+---
+// The key bar above the phone keyboard. ctrl lights and stays lit, then c: that is how ctrl-c is typed.
+const keys = ['esc', 'ctrl', 'tab', '⇧tab', '←', '↑', '↓', '→'];
+---
+
+<div class="scene">
+  <div class="bar">
+    {keys.map((k) => <span class:list={['key', { ctrl: k === 'ctrl' }]}>{k}</span>)}
+  </div>
+  <div class="keyboard">
+    {Array.from({ length: 10 }, (_, i) => <span class:list={['k', { c: i === 3 }]}>{i === 3 ? 'c' : ''}</span>)}
+  </div>
+  <p class="out"><span>^C</span> stopped</p>
+</div>
+
+<style>
+  .scene { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: center; }
+  .bar { display: flex; gap: 5px; padding: 8px; border-radius: 12px; background: var(--raised); border: 1px solid var(--edge-strong); }
+  .key { min-width: 26px; padding: 7px 6px; border-radius: 7px; background: var(--ground); border: 1px solid var(--edge); color: var(--muted); font: 500 11px/1 var(--mono); text-align: center; }
+  .keyboard { display: grid; grid-template-columns: repeat(10, 22px); gap: 5px; }
+  .k { height: 28px; border-radius: 5px; background: var(--raised); border: 1px solid var(--edge); display: grid; place-items: center; font: 500 12px/1 var(--body); color: var(--muted); }
+  .out { font: 500 12px/1 var(--mono); color: var(--faint); opacity: 0; }
+  .out span { color: var(--cream); }
+  :global(.in) .ctrl { animation: ctrl 5s var(--ease) infinite; }
+  :global(.in) .c { animation: c 5s var(--ease) infinite; }
+  :global(.in) .out { animation: out 5s var(--ease) infinite; }
+  @keyframes ctrl { 0%, 15% { background: var(--ground); color: var(--muted); } 20%, 52% { background: var(--cream); color: var(--ground); } 58%, 100% { background: var(--ground); color: var(--muted); } }
+  @keyframes c { 0%, 45% { background: var(--raised); color: var(--muted); } 50%, 58% { background: var(--cream); color: var(--ground); } 64%, 100% { background: var(--raised); color: var(--muted); } }
+  @keyframes out { 0%, 55% { opacity: 0; } 62%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .ctrl, :global(.in) .c, :global(.in) .out { animation: none; }
+  }
+</style>

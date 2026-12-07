@@ -1,0 +1,42 @@
+---
+// Three apps spend their daily time. The last one runs out and is blocked.
+const rows = [
+  { name: 'Social', used: 32, limit: 60 },
+  { name: 'Video', used: 18, limit: 45 },
+  { name: 'Games', used: 30, limit: 30 },
+];
+---
+
+<div class="limits">
+  {
+    rows.map((row, i) => (
+      <div class:list={['row', { out: row.used >= row.limit }]} style={`--w: ${(row.used / row.limit) * 100}%; --n: ${i}`}>
+        <div class="top">
+          <span class="name">{row.name}</span>
+          <span class="mins">{row.used} of {row.limit} min</span>
+          {row.used >= row.limit && <span class="blocked">Blocked</span>}
+        </div>
+        <div class="bar"><span /></div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .limits { display: flex; flex-direction: column; gap: 22px; width: min(100%, 320px); align-self: center; padding: 0 24px; box-sizing: content-box; }
+  .top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+  .name { color: var(--cream); font-weight: 500; }
+  .mins { color: var(--faint); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .bar { height: 8px; border-radius: 99px; background: var(--raised); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--muted); transform-origin: left; }
+  .out .bar span { background: var(--cream); }
+  .blocked { font-size: 12px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 2px 8px; opacity: 0; }
+  :global(.in) .bar span { animation: fill 7s var(--ease) infinite; animation-delay: calc(var(--n) * 0.15s); }
+  :global(.in) .blocked { animation: pop 7s var(--ease) infinite; }
+  @keyframes fill { 0% { transform: scaleX(0); } 35%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  @keyframes pop { 0%, 36% { opacity: 0; transform: scale(0.8); } 42%, 84% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .bar span, :global(.in) .blocked { animation: none; }
+    .blocked { opacity: 1; }
+  }
+</style>

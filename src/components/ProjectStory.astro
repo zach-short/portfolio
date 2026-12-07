@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 
+import Art from '@/src/components/art/art.astro';
 import { hasStory, projects, storyPath, type Frame, type Project } from '@/src/lib/projects';
 
 interface Props {
@@ -14,8 +15,13 @@ const { project } = Astro.props;
 const { frames } = project;
 const desktop = project.display === 'desktop';
 const terminal = project.display === 'terminal';
-// An odd count leaves one card alone on its row, so the first card takes the full width instead.
-const wideFirst = frames.length % 2 === 1;
+const layout = project.layout ?? 'grid';
+const tabs = layout === 'tabs';
+// In the grid, an odd count leaves one card alone on its row, so the first card takes the full
+// width instead. Staggered rows hold two cards, so there an odd count widens the last card.
+const wide = (i: number) =>
+  (layout === 'grid' && frames.length % 2 === 1 && i === 0) ||
+  (layout === 'staggered' && frames.length % 2 === 1 && i === frames.length - 1);
 
 const withStory = projects.filter(hasStory);
 const next = withStory[(withStory.indexOf(project) + 1) % withStory.length];
@@ -69,7 +75,11 @@ const host = project.link?.replace(/^https?:\/\//, '');
 
   <div class="hero-visual" data-reveal>
     {
-      desktop && frames[0]?.screen ? (
+      project.heroArt ? (
+        <div class="hero-art" aria-hidden="true">
+          <Art id={project.heroArt} />
+        </div>
+      ) : desktop && frames[0]?.screen ? (
         <div class="window">
           <div class="bar"><i /><i /><i /><span>{host}</span></div>
           <Image class="window-shot" src={frames[0].screen} alt={frames[0].headline} width={1200} widths={[600, 1200, 1800]} sizes="(min-width: 1280px) 1000px, 90vw" loading="eager" />
@@ -91,17 +101,23 @@ const host = project.link?.replace(/^https?:\/\//, '');
 
   <section class="how" aria-labelledby="how-heading">
     <h2 class="display" id="how-heading" data-reveal>How it works</h2>
-    <div class="grid">
+    <div class:list={['grid', `layout-${layout}`]} data-tabs={tabs ? '' : undefined} style={`--count: ${frames.length}`}>
       {
         frames.map((frame, i) => (
-          <section class:list={['feat', { wide: wideFirst && i === 0, 'is-desktop': desktop }]} data-reveal style={`--d: ${(i % 2) * 0.08}s`}>
+          <section
+            class:list={['feat', { wide: wide(i), flip: i % 2 === 1, 'is-desktop': desktop, on: tabs && i === 0, in: tabs && i === 0 }]}
+            data-reveal={tabs ? undefined : ''}
+            style={`--d: ${(i % 2) * 0.08}s; --i: ${i}`}
+          >
             {/* The frame's eyebrow is left out: since the plain rewrite it mostly repeats the heading. */}
-            <div class="copy">
+            <div class="copy" role={tabs ? 'button' : undefined} tabindex={tabs ? 0 : undefined} aria-pressed={tabs ? String(i === 0) : undefined}>
               <h3 class="feat-title">{frame.headline}</h3>
               <p class="feat-sub">{frame.sub}</p>
             </div>
-            <div class="crop" aria-hidden="true">
-              {frame.screen ? (
+            <div class:list={['crop', { 'is-art': frame.art }]} aria-hidden="true">
+              {frame.art ? (
+                <Art id={frame.art} />
+              ) : frame.screen ? (
                 <Image class="crop-shot" src={frame.screen} alt="" width={desktop ? 960 : 280} widths={desktop ? [480, 960] : [280, 560]} sizes={desktop ? '480px' : '220px'} />
               ) : frame.terminal ? (
                 <pre class="crop-term" set:html={transcript(frame.terminal.body)} />
@@ -147,6 +163,10 @@ const host = project.link?.replace(/^https?:\/\//, '');
   .hero-phone.center { height: 110%; }
   .hero-visual:hover .hero-phone { transform: translateY(-8px); }
 
+  /* A drawing at the top of the page: the same component as its card, scaled up and centred. */
+  .hero-art { display: flex; align-items: center; justify-content: center; height: clamp(320px, 38vw, 460px); }
+  .hero-art > :global(*) { transform: scale(1.35); }
+  @media (max-width: 640px) { .hero-art > :global(*) { transform: none; } }
   .window { margin: clamp(20px, 4vw, 48px); margin-bottom: 0; border-radius: 12px 12px 0 0; border: 1px solid var(--edge-strong); border-bottom: 0; overflow: hidden; background: var(--ground); }
   .bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--edge); }
   .bar > i { width: 10px; height: 10px; border-radius: 50%; background: var(--edge-strong); flex: none; }
@@ -173,6 +193,8 @@ const host = project.link?.replace(/^https?:\/\//, '');
     transition: transform 0.6s var(--ease);
   }
   .feat:hover .crop-shot { transform: translateY(-10px); }
+  /* A drawing is centred in its box and needs no bottom bleed, unlike a cropped capture. */
+  .crop.is-art { align-items: center; margin-top: 12px; padding-bottom: 24px; box-sizing: border-box; }
   .feat.is-desktop .crop { padding: 0 32px; }
   .feat.is-desktop .crop-shot { width: 100%; border-radius: 10px 10px 0 0; }
   .crop-term {
@@ -189,6 +211,62 @@ const host = project.link?.replace(/^https?:\/\//, '');
     .feat.wide .copy { flex: 1 1 0; justify-content: center; padding: 48px; }
     .feat.wide .copy .feat-title { font-size: 34px; }
     .feat.wide .crop { flex: 1 1 0; height: 340px; margin-top: 48px; align-self: flex-end; }
+    .feat.wide .crop.is-art { align-self: center; margin-top: 0; padding-bottom: 0; }
+  }
+
+  /* Rows: each frame takes the full width, with its picture on alternate sides. */
+  .layout-rows { grid-template-columns: 1fr; }
+  @media (min-width: 860px) {
+    .layout-rows .feat { flex-direction: row; align-items: stretch; }
+    .layout-rows .feat.flip { flex-direction: row-reverse; }
+    .layout-rows .copy { flex: 1 1 0; justify-content: center; padding: 48px; }
+    .layout-rows .crop { flex: 1.2 1 0; height: 320px; margin-top: 40px; align-self: flex-end; }
+    .layout-rows .crop.is-art { align-self: center; margin-top: 0; padding-bottom: 0; }
+  }
+
+  /* Staggered: three columns, each row one wide card and one narrow one, the wide card switching sides. */
+  @media (min-width: 1024px) {
+    .layout-staggered { grid-template-columns: repeat(3, 1fr); }
+    .layout-staggered .feat { grid-column: span 1; }
+    .layout-staggered .feat:nth-child(4n + 1), .layout-staggered .feat:nth-child(4n + 4) { grid-column: span 2; }
+    .layout-staggered .feat.wide { grid-column: 1 / -1; flex-direction: row; }
+    .layout-staggered .feat.wide .copy { flex: 1 1 0; justify-content: center; padding: 48px; }
+    .layout-staggered .feat.wide .crop { flex: 1 1 0; height: 300px; margin-top: 0; align-self: center; }
+    .layout-staggered .feat:not(.wide) .copy .feat-title { font-size: 22px; }
+  }
+
+  /*
+   * Tabs: the headlines in a column on the left, and one large picture on the right that shows the
+   * chosen frame. Each card is `display: contents`, so its copy and its picture become items of
+   * the grid itself; every picture sits in the same cell and only the chosen one shows.
+   */
+  @media (min-width: 860px) {
+    .layout-tabs { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px 40px; align-items: start; }
+    .layout-tabs .feat { display: contents; }
+    .layout-tabs .copy {
+      grid-column: 1; padding: 20px 24px; border-radius: 16px; border: 1px solid transparent; cursor: pointer;
+      transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+    .layout-tabs .copy .feat-title { font-size: 20px; color: var(--faint); transition: color 0.3s var(--ease); }
+    .layout-tabs .copy .feat-sub { display: none; }
+    .layout-tabs .copy:hover .feat-title { color: var(--muted); }
+    .layout-tabs .feat.on .copy { background: var(--surface); border-color: var(--edge); }
+    .layout-tabs .feat.on .copy .feat-title { color: var(--cream); }
+    .layout-tabs .feat.on .copy .feat-sub { display: block; }
+    .layout-tabs .crop {
+      grid-column: 2; grid-row: 1 / span var(--count); align-self: stretch; height: auto; min-height: 420px; margin: 0;
+      border: 1px solid var(--edge); border-radius: 24px; background: var(--surface);
+      opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease), visibility 0.4s;
+    }
+    .layout-tabs .crop.is-art { padding: 0; }
+    .layout-tabs .crop.is-art > :global(*) { transform: scale(1.2); }
+    .layout-tabs .feat.on .crop { opacity: 1; visibility: visible; }
+    .layout-tabs .crop-shot { align-self: flex-end; width: 240px; }
+    .layout-tabs .feat.is-desktop .crop { padding: 40px 32px 0; }
+  }
+  /* Below that width the tabs read as plain stacked cards, all open. */
+  @media (max-width: 859px) {
+    .layout-tabs .feat { opacity: 1; transform: none; }
   }
 
   .next {
@@ -203,3 +281,43 @@ const host = project.link?.replace(/^https?:\/\//, '');
     .hero-phone, .crop-shot, .feat, .next-title { transition: none; }
   }
 </style>
+
+<script>
+  // The tabs layout: a click or a key picks a frame, and until then the frames change on a timer.
+  // The chosen card gets `.in` again on each change, so its drawing starts its animation over.
+  function startTabs() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('.feat'));
+      // Below 860px the tabs are plain stacked cards, all open, so every drawing runs.
+      if (!matchMedia('(min-width: 860px)').matches) {
+        for (const card of cards) card.classList.add('in');
+        continue;
+      }
+      let current = 0;
+      const show = (next: number) => {
+        cards.forEach((card, i) => {
+          const on = i === next;
+          card.classList.toggle('on', on);
+          card.classList.toggle('in', on);
+          card.querySelector('.copy')?.setAttribute('aria-pressed', String(on));
+        });
+        current = next;
+      };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const timer = reduce ? undefined : setInterval(() => show((current + 1) % cards.length), 7000);
+      const stop = () => clearInterval(timer);
+      document.addEventListener('astro:before-swap', stop, { once: true });
+      cards.forEach((card, i) => {
+        const copy = card.querySelector<HTMLElement>('.copy');
+        copy?.addEventListener('click', () => { stop(); show(i); });
+        copy?.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          stop();
+          show(i);
+        });
+      });
+    }
+  }
+  document.addEventListener('astro:page-load', startTabs);
+</script>

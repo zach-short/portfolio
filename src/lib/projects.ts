@@ -32,6 +32,51 @@ import automachy03 from '@/src/assets/projects/automachy/03.png';
 import automachy04 from '@/src/assets/projects/automachy/04.png';
 import automachyCover from '@/src/assets/projects/automachy/cover.png';
 
+/**
+ * A drawn picture for a card, in place of its capture: a simplified screen or a diagram that shows
+ * only the part the card talks about. Each id is one component in `src/components/art/`.
+ */
+export type ArtId =
+  | 'furlough-block'
+  | 'furlough-nfc'
+  | 'furlough-limits'
+  | 'furlough-delay'
+  | 'furlough-shield'
+  | 'wk-new'
+  | 'wk-setup'
+  | 'wk-gc'
+  | 'wk-land'
+  | 'wk-hooks'
+  | 'buyin-table'
+  | 'buyin-settle'
+  | 'buyin-bar'
+  | 'buyin-results'
+  | 'deed-map'
+  | 'deed-build'
+  | 'deed-admin'
+  | 'deed-release'
+  | 'pc-profile'
+  | 'pc-preview'
+  | 'pc-auto'
+  | 'pc-undo'
+  | 'pc-doctor'
+  | 'kessik-sessions'
+  | 'kessik-remote'
+  | 'kessik-keys'
+  | 'kessik-prompt'
+  | 'kessik-preview'
+  | 'kessik-search'
+  | 'pdf-convert'
+  | 'pdf-preview'
+  | 'pdf-lists'
+  | 'pdf-open'
+  | 'pdf-own'
+  | 'as-tabline'
+  | 'as-next'
+  | 'as-notify'
+  | 'as-picker'
+  | 'as-flow';
+
 /** One panel of a story: the copy on the left, the screen that proves it on the phone. */
 export interface Frame {
   eyebrow: string;
@@ -44,6 +89,8 @@ export interface Frame {
    * stand-in home folder. A line that starts with `$ ` is a command the reader types.
    */
   terminal?: { title: string; body: string };
+  /** When set, the card draws this in place of `screen` or `terminal`. The hero still uses them. */
+  art?: ArtId;
 }
 
 export interface Project {
@@ -86,6 +133,19 @@ export interface Project {
   display?: 'phone' | 'terminal' | 'desktop';
   /** The picture on the home card and the share image, for a story that has no `screen`s. */
   cover?: ImageMetadata;
+  /**
+   * A drawing for the top of the project page, for a project with no captures (Buy-In and US
+   * DEED: headless Chrome photographs both sites before their fade-in, so a capture comes out
+   * dark). Such a project's share image has no picture.
+   */
+  heroArt?: ArtId;
+  /**
+   * How the page lays out its frames, so pages next to each other do not look the same. `grid`
+   * (the default) is two columns of cards. `rows` is one full-width row for each frame, with the
+   * picture on alternate sides. `staggered` is rows of one wide and one narrow card, the wide one
+   * on alternate sides. `tabs` lists the headlines beside one large picture of the chosen frame.
+   */
+  layout?: 'grid' | 'rows' | 'staggered' | 'tabs';
 }
 
 /** The home card's and the share image's picture of a project. */
@@ -98,6 +158,7 @@ export function coverOf(project: Project): ImageMetadata {
 // Furlough's five are frames 1, 2, 6, 8 and 10 of its ten (D8), renumbered 01–05 in source
 // order.
 const furlough: Project = {
+  layout: 'rows',
   slug: 'furlough',
   title: 'Furlough',
   tag: 'iOS app blocker',
@@ -110,30 +171,35 @@ const furlough: Project = {
     {
       eyebrow: 'Blocking',
       headline: 'Block the apps you pick',
+      art: 'furlough-block',
       sub: 'Choose the apps to block. Furlough blocks them when their time runs out or their schedule starts.',
       screen: furlough01,
     },
     {
       eyebrow: 'NFC tag',
       headline: 'Lock and unlock with an NFC tag',
+      art: 'furlough-nfc',
       sub: 'Tap to lock. Only the NFC tag you paired can unlock it, so you can leave the tag at home.',
       screen: furlough02,
     },
     {
       eyebrow: 'Time limits',
       headline: 'Daily time limits for each app',
+      art: 'furlough-limits',
       sub: 'Give each app a set amount of time per day and use it whenever you want.',
       screen: furlough03,
     },
     {
       eyebrow: 'Rule changes',
       headline: 'Loosening a rule takes a day',
+      art: 'furlough-delay',
       sub: 'Making a rule stricter applies right away. Making it looser waits for the delay you set, and you can cancel it while it waits.',
       screen: furlough04,
     },
     {
       eyebrow: 'Block screen',
       headline: 'The block screen',
+      art: 'furlough-shield',
       sub: 'A blocked app shows which rule closed it and what would open it, with one button to close it.',
       screen: furlough05,
     },
@@ -195,6 +261,7 @@ const ezhomesteading: Project = {
 // becomes permanent on the first deploy (BD-2). Adding its five frames here is the whole
 // change that turns the card into a full one and builds `/projects/emoney`.
 const emoney: Project = {
+  layout: 'staggered',
   slug: 'emoney',
   title: 'E-Money',
   tag: 'Multiplayer bank',
@@ -212,6 +279,7 @@ const emoney: Project = {
 // account with made-up addresses and a generated PDF — nothing in them is a real person's data.
 // The slug has no hyphen, like the other three, and is permanent from the first deploy (BD-2).
 const pdfmailer: Project = {
+  layout: 'tabs',
   slug: 'pdfmailer',
   title: 'PDF Mailer',
   tag: 'Web app',
@@ -226,30 +294,35 @@ const pdfmailer: Project = {
     {
       eyebrow: 'Overview',
       headline: 'Turn a PDF into an email',
+      art: 'pdf-convert',
       sub: 'Each page shows in the body of the email instead of as an attachment.',
       screen: pdfmailer01,
     },
     {
       eyebrow: 'Preview',
       headline: 'Preview the email',
+      art: 'pdf-preview',
       sub: 'See the finished email with every page in the body before you save it.',
       screen: pdfmailer02,
     },
     {
       eyebrow: 'Contact lists',
       headline: 'Save contact lists',
+      art: 'pdf-lists',
       sub: 'Each list keeps its own To, Cc and Bcc addresses.',
       screen: pdfmailer03,
     },
     {
       eyebrow: 'Sending',
       headline: 'Open it in your mail app',
+      art: 'pdf-open',
       sub: 'Gmail, Outlook, Yahoo or your desktop mail app opens with the recipients and subject filled in. Paste the email and send.',
       screen: pdfmailer04,
     },
     {
       eyebrow: 'Your account',
       headline: 'Sends from your own email',
+      art: 'pdf-own',
       sub: 'No sending service is in between, so replies come straight to you.',
       screen: pdfmailer05,
     },
@@ -268,6 +341,7 @@ const pdfmailer: Project = {
 // one line here: `source: 'https://github.com/zach-short/wk'` (and a `link` if the CTA should
 // show too).
 const wk: Project = {
+  layout: 'rows',
   slug: 'wk',
   title: 'wk',
   tag: 'Git worktree CLI',
@@ -281,6 +355,7 @@ const wk: Project = {
     {
       eyebrow: 'New worktree',
       headline: 'Create a worktree with one command',
+      art: 'wk-new',
       sub: 'wk new 21 makes a worktree on branch wk/21 and copies node_modules from a template, so nothing is installed again.',
       terminal: {
         title: '~/code/demo · wk new',
@@ -296,6 +371,7 @@ $ pwd
     {
       eyebrow: 'Setup',
       headline: 'Guided setup or defaults',
+      art: 'wk-setup',
       sub: 'wk finds the manifests, lockfiles and .env files in a repo and asks which to use. wk setup --yes uses the defaults with no questions.',
       terminal: {
         title: '~/code/demo · wk setup --yes',
@@ -315,6 +391,7 @@ $ wk config show | head -6
     {
       eyebrow: 'Cleanup',
       headline: 'Removes finished worktrees',
+      art: 'wk-gc',
       sub: 'wk removes a worktree only when it is clean, idle and already merged into the base branch, and it shows the reason for each one.',
       terminal: {
         title: '~/code/demo · wk gc',
@@ -328,6 +405,7 @@ skip                       .claude/worktrees/wk-trial     the wk gate trial; the
     {
       eyebrow: 'Landing',
       headline: 'A queue for merging agent work',
+      art: 'wk-land',
       sub: 'Agents run wk submit instead of git commit. wk runs the checks once on the final result and merges only if they pass.',
       terminal: {
         title: '~/code/demo · wk submit',
@@ -349,6 +427,7 @@ c526dfb init`,
     {
       eyebrow: 'Claude Code',
       headline: 'Claude Code hooks',
+      art: 'wk-hooks',
       sub: 'wk hooks install makes every Claude Code worktree come from the template and marks finished subagent worktrees for cleanup.',
       terminal: {
         title: '~/code/demo · wk hooks install',
@@ -370,6 +449,7 @@ $ jq '.hooks | keys' .claude/settings.local.json
 // The page at `/personal-config` was the survey at `/setup` until 2026-10-16; `/setup` now
 // redirects to it (astro.config.mjs). The story heads that page and the survey follows it.
 const personalConfig: Project = {
+  layout: 'staggered',
   slug: 'personal-config',
   title: 'personal-config',
   tag: 'Agent setup CLI',
@@ -386,6 +466,7 @@ const personalConfig: Project = {
     {
       eyebrow: 'Profiles',
       headline: 'Save your answers as a profile',
+      art: 'pc-profile',
       sub: 'Start from the Light, Medium, Heavy or Writing preset and apply the same answers to many folders.',
       terminal: {
         title: '~/code · personal-config profile',
@@ -405,6 +486,7 @@ light                light — up to sonnet, 0 folders`,
     {
       eyebrow: 'Preview',
       headline: 'Preview every file first',
+      art: 'pc-preview',
       sub: 'See every file it will write before anything changes. With --dry-run it writes nothing.',
       terminal: {
         title: '~/code · personal-config profile apply',
@@ -434,6 +516,7 @@ This run would write:
     {
       eyebrow: 'Automation',
       headline: 'Runs without questions',
+      art: 'pc-auto',
       sub: 'setup --yes and profile apply --yes ask nothing, so an agent or a script can run them.',
       terminal: {
         title: '~/code/notes · personal-config setup --yes --dry-run',
@@ -462,6 +545,7 @@ This run would write:
     {
       eyebrow: 'Undo',
       headline: 'Undo a run',
+      art: 'pc-undo',
       sub: 'It backs up every file it overwrites, and personal-config undo puts them back.',
       terminal: {
         title: '~/code/api · personal-config undo',
@@ -482,6 +566,7 @@ back: run \`personal-config undo --yes\` to restore it.`,
     {
       eyebrow: 'Checks and updates',
       headline: 'Checks and updates',
+      art: 'pc-doctor',
       sub: 'doctor checks the files it wrote. update installs the latest release from npm.',
       terminal: {
         title: '~/code/api · personal-config doctor',
@@ -503,6 +588,7 @@ personal-config 0.9.0 is up to date.`,
 // build output. The sentences below are checked against Kessik's README. None of the five shows
 // Claude Code itself: the demo sessions are plain shells, so no caption claims a Claude screen.
 const kessik: Project = {
+  layout: 'tabs',
   slug: 'kessik',
   title: 'Kessik',
   tag: 'Claude Code on iPhone',
@@ -516,30 +602,41 @@ const kessik: Project = {
     {
       eyebrow: 'Sessions',
       headline: 'Sessions that keep running',
+      art: 'kessik-sessions',
       sub: 'See the tmux sessions on your Mac. They keep running when your phone locks or loses signal.',
       screen: kessik01,
     },
     {
+      eyebrow: 'Remote',
+      headline: 'Use the phone as a remote',
+      art: 'kessik-remote',
+      sub: 'For a Mac on a TV or a monitor, the Remote tab is a trackpad and arrow keys, with buttons for volume, playback and Spotlight. It works over the same SSH connection.',
+    },
+    {
       eyebrow: 'Keys',
       headline: 'Extra terminal keys',
+      art: 'kessik-keys',
       sub: 'Esc, ctrl, tab, shift+tab, the arrow keys, copy and paste sit above the keyboard.',
       screen: kessik02,
     },
     {
       eyebrow: 'Prompt box',
       headline: 'Write long prompts',
+      art: 'kessik-prompt',
       sub: 'A long or dictated prompt is sent as one paste, so a new line does not send it early.',
       screen: kessik03,
     },
     {
       eyebrow: 'Port preview',
       headline: 'Preview your dev server',
+      art: 'kessik-preview',
       sub: 'Forward a port from your Mac over SSH to open a local server in the app.',
       screen: kessik04,
     },
     {
       eyebrow: 'Search',
       headline: 'Search terminal history',
+      art: 'kessik-search',
       sub: 'Search the last 10,000 lines of tmux history, with each match highlighted.',
       screen: kessik05,
     },
@@ -590,9 +687,136 @@ const automachy: Project = {
   ],
 };
 
+// Added 2026-12-06 at Zach's request. Neither has captures, so every card draws its picture
+// (`art`) and the page head does too (`heroArt`). Every fact here is from the repo's README.
+const buyIn: Project = {
+  layout: 'staggered',
+  slug: 'buy-in',
+  title: 'Buy-In',
+  tag: 'Poker night app',
+  blurb:
+    'A web app for running a home poker night. It tracks buy-ins, cash-outs and drink orders, then shows who owes whom.',
+  tech: ['Next.js', 'Supabase', 'TypeScript'],
+  link: 'https://buy-in.win',
+  linkLabel: 'Go to site',
+  source: 'https://github.com/zach-short/buy-in',
+  heroArt: 'buyin-table',
+  frames: [
+    {
+      eyebrow: 'Live table',
+      headline: 'Run the table live',
+      art: 'buyin-table',
+      sub: 'Seat players and record buy-ins, cash-outs and drinks during the night. The table updates for everyone in real time.',
+    },
+    {
+      eyebrow: 'Settle-up',
+      headline: 'Settle up at the end',
+      art: 'buyin-settle',
+      sub: 'Each player gets a balance and a Venmo link. The app records who owes whom but never moves money.',
+    },
+    {
+      eyebrow: 'The bar',
+      headline: 'Track the bar',
+      art: 'buyin-bar',
+      sub: 'Keep a drink menu with recipes and prices, and an inventory that shows when to reorder.',
+    },
+    {
+      eyebrow: 'Results',
+      headline: 'See how you have done',
+      art: 'buyin-results',
+      sub: 'Every player has a page with their full history, and the Results page charts it over time.',
+    },
+  ],
+};
+
+const usDeed: Project = {
+  layout: 'rows',
+  slug: 'us-deed',
+  title: 'US DEED',
+  tag: 'Research database',
+  blurb:
+    'The public website and internal tool for DEED, a William & Mary database of democratic erosion events across all 50 U.S. states. Both run on sample data for now.',
+  tech: ['Astro', 'Next.js', 'Postgres', 'D3'],
+  link: 'https://us-deed.org',
+  linkLabel: 'Go to site',
+  heroArt: 'deed-map',
+  frames: [
+    {
+      eyebrow: 'Map',
+      headline: 'Events on a map',
+      art: 'deed-map',
+      sub: 'A map shows how many events each state has, from 2008 to 2024.',
+    },
+    {
+      eyebrow: 'Data',
+      headline: 'Every number comes from the data',
+      art: 'deed-build',
+      sub: 'The public site computes every figure from the dataset at build time, so no number is typed by hand.',
+    },
+    {
+      eyebrow: 'Admin',
+      headline: 'A tool for the research team',
+      art: 'deed-admin',
+      sub: 'The database and GIS teams add and edit events, review load issues and see the history of every change.',
+    },
+    {
+      eyebrow: 'Releases',
+      headline: 'Releases to the public site',
+      art: 'deed-release',
+      sub: 'The team publishes a release from the internal tool, and the public site reads it.',
+    },
+  ],
+};
+
 // Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise,
 // and Automachy goes after them on the same terms.
-export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik, automachy];
+// agent-status.nvim, added 2026-12-07. Drawings only: it is a plugin with no screen of its own
+// to capture, and its share image has no picture, like Buy-In and US DEED.
+const agentStatus: Project = {
+  layout: 'rows',
+  slug: 'agent-status',
+  title: 'agent-status.nvim',
+  tag: 'Neovim plugin',
+  blurb:
+    'A Neovim plugin that shows the state of each Claude Code session. See which one is working and which one waits for you, and go to it with one key.',
+  tech: ['Lua', 'Neovim', 'Claude Code hooks', 'Shell'],
+  source: 'https://github.com/zach-short/agent-status.nvim',
+  heroArt: 'as-tabline',
+  frames: [
+    {
+      eyebrow: 'Tabline',
+      headline: 'Every session in the tabline',
+      art: 'as-tabline',
+      sub: 'Each tab shows whether its Claude Code session is working, waiting for you or done, with the repository and branch as its name.',
+    },
+    {
+      eyebrow: 'Next',
+      headline: 'Go to the one that waits',
+      art: 'as-next',
+      sub: 'One key goes to the session that has waited longest. Press it again for the next one.',
+    },
+    {
+      eyebrow: 'Notifications',
+      headline: 'Know when one needs you',
+      art: 'as-notify',
+      sub: 'A notification says when a session starts to wait, and one reminder follows two minutes later.',
+    },
+    {
+      eyebrow: 'Picker',
+      headline: 'A list of every session',
+      art: 'as-picker',
+      sub: 'Pick from every session on the machine, waiting ones first, including ones that run outside Neovim.',
+    },
+    {
+      eyebrow: 'How it works',
+      headline: 'Hooks write a file, Neovim reads it',
+      art: 'as-flow',
+      sub: 'A Claude Code plugin writes one small file for each session on every event. Neovim watches the folder and links each session to its terminal.',
+    },
+  ],
+};
+
+export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik, agentStatus, automachy, buyIn, usDeed];
 
 export function hasStory(project: Project): boolean {
   return project.frames.length > 0;

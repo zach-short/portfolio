@@ -1,0 +1,11 @@
+---
+import Flow from './flow.astro';
+---
+
+<Flow
+  nodes={[
+    { label: 'PDF Mailer', note: 'builds the email' },
+    { label: 'your mail app', note: 'sends from your address', strong: true },
+    { label: 'recipients', note: 'replies come to you' },
+  ]}
+/>

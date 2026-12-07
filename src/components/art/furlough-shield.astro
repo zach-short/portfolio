@@ -1,0 +1,31 @@
+---
+import LockIcon from './lock-icon.astro';
+---
+
+{/* The block screen with the text reduced to grey bars, so the one button is what you see. */}
+<div class="phone">
+  <span class="icon"><LockIcon size={26} /></span>
+  <span class="bar wide" />
+  <span class="bar" />
+  <span class="close">Close</span>
+</div>
+
+<style>
+  .phone {
+    align-self: center; width: 160px; height: 220px; padding: 28px 20px 0; box-sizing: border-box;
+    border: 1.5px solid var(--edge-strong); border-radius: 28px; background: var(--raised);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--cream); border: 1px solid var(--edge-strong); margin-bottom: 8px; }
+  .bar { width: 70%; height: 8px; border-radius: 99px; background: var(--edge-strong); }
+  .bar.wide { width: 90%; height: 10px; background: var(--faint); }
+  .close { margin-top: auto; margin-bottom: 20px; width: 100%; text-align: center; padding: 11px 0; border-radius: 99px; background: var(--cream); color: var(--ground); font-size: 14px; font-weight: 600; }
+  :global(.in) .close { animation: pulse 2.4s var(--ease) infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cream) 35%, transparent); }
+    60% { box-shadow: 0 0 0 12px transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .close { animation: none; }
+  }
+</style>

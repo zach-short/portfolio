@@ -1,0 +1,12 @@
+---
+import Flow from './flow.astro';
+---
+
+<Flow
+  nodes={[
+    { label: 'agents', note: 'wk submit' },
+    { label: 'queue' },
+    { label: 'gates', note: 'once, on the final tree', strong: true },
+    { label: 'main', note: 'only if green' },
+  ]}
+/>

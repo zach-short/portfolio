@@ -1,0 +1,43 @@
+---
+// A tile map of the states: one square each, placed roughly where the state is, shaded by a
+// made-up event count. Drawn this way so the picture is about the shading, not the borders.
+const rows: number[][] = [
+  [0, 10],
+  [5, 9, 10],
+  [0, 1, 2, 3, 4, 5, 6, 8, 9],
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  [1, 2, 3, 4, 5, 6, 7],
+  [3, 4, 5, 6, 7],
+  [0, 3, 8],
+];
+// A fixed shade per tile (0 to 3), so the build is the same every time.
+const tiles = rows.flatMap((cols, row) =>
+  cols.map((col) => ({ col, row, shade: (col * 7 + row * 3 + col * row) % 4 })),
+);
+---
+
+<div class="wrap-map">
+<div class="map">
+  {tiles.map((t) => <span class={`t s${t.shade}`} style={`grid-column: ${t.col + 1}; grid-row: ${t.row + 1}; --x: ${t.col}`} />)}
+</div>
+<div class="key"><span>fewer</span><i class="s0" /><i class="s1" /><i class="s2" /><i class="s3" /><span>more events</span></div>
+</div>
+
+<style>
+  .wrap-map { display: flex; flex-direction: column; align-items: center; gap: 14px; align-self: center; }
+  .map { display: grid; grid-template-columns: repeat(11, 20px); grid-auto-rows: 20px; gap: 3px; align-self: center; }
+  .t { border-radius: 4px; }
+  .s0 { background: var(--raised); border: 1px solid var(--edge); }
+  .s1 { background: var(--edge-strong); }
+  .s2 { background: var(--faint); }
+  .s3 { background: var(--cream); }
+  .key { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--faint); }
+  .key i { width: 12px; height: 12px; border-radius: 3px; display: block; }
+  .key span { margin: 0 4px; }
+  :global(.in) .t { animation: sweep 6s var(--ease) infinite; animation-delay: calc(var(--x) * 0.08s); }
+  @keyframes sweep { 0% { opacity: 0.2; transform: scale(0.85); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.85); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .t { animation: none; }
+  }
+</style>

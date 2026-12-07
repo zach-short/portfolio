@@ -19,6 +19,11 @@ function screenFile(project: Project): string {
   throw new Error(`og cards: no file path on the first screen of "${project.slug}"`);
 }
 
+// A project drawn with `heroArt` has no capture, and its card goes without a picture.
+function hasCapture(project: Project): boolean {
+  return Boolean(project.cover ?? project.frames[0]?.screen);
+}
+
 const titleCase = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
 function homeCard(): Card {
@@ -27,9 +32,9 @@ function homeCard(): Card {
     path: '/',
     eyebrow: site.name,
     // The h1 in `pages/index.astro`. Kept in step by hand: the page's copy is not importable.
-    title: "Hi, I'm Zach. I build things people actually use.",
+    title: 'Apps and developer tools I built and ship.',
     chips: projects.map((project) => project.title),
-    screens: withStory.slice(0, 2).map(screenFile),
+    screens: withStory.filter(hasCapture).slice(0, 2).map(screenFile),
   };
 }
 
@@ -40,7 +45,7 @@ function projectCard(project: Project): Card {
     title: project.title,
     blurb: firstSentence(project.blurb),
     chips: project.tech,
-    screens: [screenFile(project)],
+    screens: hasCapture(project) ? [screenFile(project)] : [],
   };
 }
 

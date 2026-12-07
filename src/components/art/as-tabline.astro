@@ -1,0 +1,62 @@
+---
+// A Neovim window with three Claude Code terminals in tabs. The second tab finishes its work and
+// starts to wait: its marker changes from "*" (busy) to "!" (waiting) and the tab lights up.
+const tabs = [
+  { label: 'api · login', state: 'busy' },
+  { label: 'api · billing', state: 'flip' },
+  { label: 'web · main', state: 'done' },
+];
+const lines = [72, 48, 86, 34, 60];
+---
+
+<div class="win">
+  <div class="tabs">
+    {
+      tabs.map((t, i) => (
+        <span class:list={['tab', t.state]}>
+          <b>{i + 1}</b>
+          {t.state === 'flip' ? (
+            <span class="mark">
+              <i class="busy">*</i>
+              <i class="wait">!</i>
+            </span>
+          ) : (
+            <span class="mark">{t.state === 'busy' ? '*' : 'ok'}</span>
+          )}
+          {t.label}
+        </span>
+      ))
+    }
+  </div>
+  <div class="term">
+    {lines.map((w) => <span style={`width: ${w}%`} />)}
+    <span class="prompt">Allow edit to src/auth.ts?</span>
+  </div>
+</div>
+
+<style>
+  .win { align-self: center; width: min(100%, 400px); border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--ground); overflow: hidden; }
+  .tabs { display: flex; overflow: hidden; background: var(--raised); border-bottom: 1px solid var(--edge); }
+  .tab { display: flex; align-items: center; gap: 5px; padding: 8px 9px; font: 500 11px/1 var(--mono); color: var(--faint); white-space: nowrap; border-right: 1px solid var(--edge); }
+  .tab b { font-weight: 500; color: var(--faint); }
+  .tab.busy { color: var(--muted); }
+  .mark { position: relative; display: inline-grid; min-width: 10px; }
+  .mark i { grid-area: 1 / 1; font-style: normal; }
+  .flip { color: var(--muted); }
+  .flip .wait { opacity: 0; color: var(--ground); background: var(--cream); border-radius: 3px; padding: 0 3px; }
+  .term { display: flex; flex-direction: column; gap: 9px; padding: 16px 14px 18px; }
+  .term > span { height: 6px; border-radius: 99px; background: var(--edge-strong); }
+  .term .prompt { height: auto; width: fit-content; background: none; font: 500 11px/1 var(--mono); color: var(--cream); opacity: 0; }
+  :global(.in) .flip { animation: tab 6s var(--ease) infinite; }
+  :global(.in) .flip .busy { animation: out 6s var(--ease) infinite; }
+  :global(.in) .flip .wait { animation: on 6s var(--ease) infinite; }
+  :global(.in) .term .prompt { animation: on 6s var(--ease) infinite; }
+  @keyframes tab { 0%, 38% { color: var(--muted); background: transparent; } 45%, 92% { color: var(--cream); background: var(--surface); } 100% { color: var(--muted); } }
+  @keyframes out { 0%, 38% { opacity: 1; } 45%, 92% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes on { 0%, 38% { opacity: 0; } 45%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .flip, :global(.in) .flip .busy, :global(.in) .flip .wait, :global(.in) .term .prompt { animation: none; }
+    .flip .busy { opacity: 0; }
+    .flip .wait, .term .prompt { opacity: 1; }
+  }
+</style>

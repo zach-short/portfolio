@@ -1,0 +1,39 @@
+{/* The Remote tab beside the screen it drives: a finger moves on the pad, the pointer moves on the TV. */}
+<div class="scene">
+  <div class="phone">
+    <div class="pad"><i class="finger" /></div>
+    <div class="row"><span>Back</span><span>Home</span><span>Search</span></div>
+    <div class="row media"><span>−</span><span>⏯</span><span>+</span></div>
+  </div>
+  <div class="tv">
+    <div class="screen">
+      <svg class="pointer" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1 L1 15 L5 11 L8 17 L10 16 L7 10 L12 10 Z" /></svg>
+    </div>
+    <span class="stand" />
+  </div>
+</div>
+
+<style>
+  .scene { display: flex; align-items: center; gap: 28px; align-self: center; }
+  .phone { width: 120px; padding: 12px; border-radius: 22px; border: 1.5px solid var(--edge-strong); background: var(--raised); display: flex; flex-direction: column; gap: 8px; }
+  .pad { position: relative; height: 104px; border-radius: 12px; background: var(--ground); border: 1px solid var(--edge); }
+  .finger { position: absolute; left: 30%; top: 40%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: color-mix(in srgb, var(--cream) 30%, transparent); border: 1.5px solid var(--cream); }
+  .row { display: flex; justify-content: space-between; gap: 4px; }
+  .row span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; border: 1px solid var(--edge); font-size: 9.5px; color: var(--muted); }
+  .media span { font-size: 11px; }
+  .tv { display: flex; flex-direction: column; align-items: center; }
+  .screen { position: relative; width: 190px; height: 112px; border-radius: 8px; border: 1.5px solid var(--edge-strong); background: var(--raised); overflow: hidden; }
+  .stand { width: 46px; height: 12px; border: 1.5px solid var(--edge-strong); border-top: 0; border-radius: 0 0 6px 6px; }
+  .pointer { position: absolute; left: 30%; top: 40%; fill: var(--cream); stroke: var(--ground); stroke-width: 1; }
+  :global(.in) .finger, :global(.in) .pointer { animation: move 6s var(--ease) infinite; }
+  @keyframes move {
+    0%, 8% { left: 30%; top: 40%; }
+    30% { left: 70%; top: 25%; }
+    50% { left: 62%; top: 70%; }
+    70% { left: 22%; top: 62%; }
+    92%, 100% { left: 30%; top: 40%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .finger, :global(.in) .pointer { animation: none; }
+  }
+</style>

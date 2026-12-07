@@ -27,6 +27,8 @@
 
   --ground: #0B0B0C;
   --surface: #111113;
+  /* One step above --surface: the fill of boxes drawn inside a card (src/components/art/). */
+  --raised: #1A1A1D;
   --cream: #EDEDED;
   /* 7.4:1 and 4.9:1 on --ground: both pass 4.5:1 for small text. */
   --muted: #A1A1A6;

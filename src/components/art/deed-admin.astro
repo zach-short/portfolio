@@ -1,0 +1,45 @@
+---
+// An events table with the text as grey bars. One row is edited and its history grows.
+const rows = [
+  { state: 'VA', w: 70 },
+  { state: 'OH', w: 55, edited: true },
+  { state: 'TX', w: 80 },
+  { state: 'WI', w: 62 },
+];
+---
+
+<div class="admin">
+  <ul class="rows">
+    {
+      rows.map((row) => (
+        <li class:list={{ edited: row.edited }}>
+          <span class="state">{row.state}</span>
+          <span class="bar" style={`width: ${row.w}%`} />
+          {row.edited && <span class="pen">edited</span>}
+        </li>
+      ))
+    }
+  </ul>
+  <ol class="history">
+    <li>v1 created</li>
+    <li>v2 category</li>
+    <li class="new">v3 date</li>
+  </ol>
+</div>
+
+<style>
+  .admin { display: flex; gap: 16px; align-items: center; width: min(100%, 380px); align-self: center; padding: 0 24px; box-sizing: content-box; }
+  .rows { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .rows li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--edge); background: var(--raised); }
+  .state { font: 500 11.5px/1 var(--mono); color: var(--muted); width: 20px; }
+  .bar { height: 7px; border-radius: 99px; background: var(--edge-strong); }
+  .pen { margin-left: auto; font-size: 10.5px; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 2px 7px; }
+  .rows li.edited { border-color: var(--cream); }
+  .history { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1.5px solid var(--edge-strong); display: flex; flex-direction: column; gap: 10px; font: 500 11px/1 var(--mono); color: var(--faint); }
+  .history .new { color: var(--cream); }
+  :global(.in) .history .new, :global(.in) .pen { animation: edit 5s var(--ease) infinite; }
+  @keyframes edit { 0%, 20% { opacity: 0; transform: translateY(4px); } 28%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .history .new, :global(.in) .pen { animation: none; }
+  }
+</style>

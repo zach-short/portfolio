@@ -1,0 +1,41 @@
+---
+// Scrollback search: grey lines with the matches lit, and the count.
+const lines = [
+  { before: 34, match: true, after: 40 },
+  { before: 70 },
+  { before: 18, match: true, after: 55 },
+  { before: 62 },
+  { before: 46, match: true, after: 20 },
+];
+---
+
+<div class="search">
+  <div class="field"><span class="q">error</span><span class="count">3 matches</span></div>
+  <ul>
+    {
+      lines.map((l, i) => (
+        <li style={`--n: ${i}`}>
+          <span class="bar" style={`width: ${l.before}%`} />
+          {l.match && <span class="hit">error</span>}
+          {l.after && <span class="bar" style={`width: ${l.after}%`} />}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .search { align-self: center; width: min(100%, 300px); display: flex; flex-direction: column; gap: 12px; }
+  .field { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--edge-strong); background: var(--raised); font: 500 12.5px/1 var(--mono); }
+  .q { color: var(--cream); }
+  .count { color: var(--faint); font-family: var(--body); font-size: 11.5px; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li { display: flex; align-items: center; gap: 6px; height: 14px; }
+  .bar { height: 7px; border-radius: 99px; background: var(--edge-strong); flex: 0 1 auto; }
+  .hit { font: 500 11px/1 var(--mono); color: var(--ground); background: var(--cream); border-radius: 4px; padding: 2px 4px; }
+  :global(.in) .hit { animation: hit 5s var(--ease) infinite; animation-delay: calc(var(--n) * 0.25s); }
+  @keyframes hit { 0%, 10% { opacity: 0.2; } 20%, 88% { opacity: 1; } 100% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .hit { animation: none; }
+  }
+</style>

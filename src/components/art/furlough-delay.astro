@@ -1,0 +1,42 @@
+{/* Two lanes on one timeline: a stricter rule lands at once, a looser one waits out the day. */}
+<div class="lanes">
+  <div class="lane">
+    <span class="label">Stricter</span>
+    <div class="track">
+      <span class="dot fast" />
+    </div>
+    <span class="when">Now</span>
+  </div>
+  <div class="lane">
+    <span class="label">Looser</span>
+    <div class="track">
+      <span class="fill" />
+      <span class="dot slow" />
+    </div>
+    <span class="when">24 h</span>
+  </div>
+  <div class="cancel">Cancel</div>
+</div>
+
+<style>
+  .lanes { display: grid; grid-template-columns: auto 1fr auto; gap: 26px 16px; align-items: center; width: min(100%, 360px); align-self: center; padding: 0 24px; box-sizing: content-box; font-size: 14px; }
+  .lane { display: contents; }
+  .label { color: var(--cream); font-weight: 500; }
+  .when { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 2px; background: var(--edge-strong); }
+  .fill { position: absolute; inset: 0; background: var(--muted); transform-origin: left; transform: scaleX(0); }
+  .dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--cream); }
+  .cancel { grid-column: 2; justify-self: end; font-size: 12px; color: var(--muted); border: 1px solid var(--edge-strong); border-radius: 99px; padding: 4px 12px; }
+  :global(.in) .fast { animation: fast 6s var(--ease) infinite; }
+  :global(.in) .slow { animation: slow 6s linear infinite; }
+  :global(.in) .fill { animation: grow 6s linear infinite; }
+  @keyframes fast { 0%, 5% { left: 0; } 12%, 100% { left: 100%; } }
+  @keyframes slow { 0%, 5% { left: 0; } 95%, 100% { left: 100%; } }
+  @keyframes grow { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .fast, :global(.in) .slow, :global(.in) .fill { animation: none; }
+    .fast { left: 100%; }
+    .slow { left: 40%; }
+    .fill { transform: scaleX(0.4); }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import Flow from './flow.astro';
+---
+
+<Flow
+  nodes={[
+    { label: 'internal tool', note: 'the team edits' },
+    { label: 'release', strong: true },
+    { label: 'public site', note: 'reads the release' },
+  ]}
+/>

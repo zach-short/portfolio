@@ -1,0 +1,26 @@
+{/* A running total over a season of games, drawn left to right. */}
+<div class="chart">
+  <svg viewBox="0 0 300 150" fill="none" aria-hidden="true">
+    <line x1="0" y1="100" x2="300" y2="100" class="zero" />
+    <polyline class="run" pathLength="1" points="0,100 30,92 60,104 90,80 120,86 150,62 180,70 210,48 240,56 270,34 300,26" />
+    <circle class="end" cx="300" cy="26" r="4" />
+  </svg>
+  <div class="labels"><span>Games</span><span class="total">+$185</span></div>
+</div>
+
+<style>
+  .chart { width: min(100%, 320px); align-self: center; padding: 0 24px; box-sizing: content-box; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .zero { stroke: var(--edge-strong); stroke-dasharray: 4 4; }
+  .run { stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .end { fill: var(--cream); }
+  .labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--faint); }
+  .total { font: 500 13px/1 var(--mono); color: var(--cream); }
+  :global(.in) .run { animation: draw 6s var(--ease) infinite; }
+  :global(.in) .end { animation: dot 6s var(--ease) infinite; }
+  @keyframes draw { 0% { stroke-dashoffset: 1; } 45%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes dot { 0%, 42% { opacity: 0; } 48%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .run, :global(.in) .end { animation: none; }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+// One saved contact list, with its own To, Cc and Bcc rows. The addresses are examples.
+const rows = [
+  { field: 'To', people: ['board@example.org'] },
+  { field: 'Cc', people: ['dana@example.org', 'lee@example.org'] },
+  { field: 'Bcc', people: ['me@example.org'] },
+];
+---
+
+<div class="list">
+  <div class="head">
+    <span>Board members</span>
+    <small>4 people</small>
+  </div>
+  {rows.map((row, i) => (
+    <div class="row" style={`--n: ${i}`}>
+      <b>{row.field}</b>
+      <span class="chips">{row.people.map((p) => <span class="chip">{p}</span>)}</span>
+    </div>
+  ))}
+</div>
+
+<style>
+  .list { width: min(100%, 300px); align-self: center; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); padding: 6px 0; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 12px; border-bottom: 1px solid var(--edge); }
+  .head span { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .head small { font-size: 11.5px; color: var(--faint); }
+  .row { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--edge); }
+  .row:last-child { border-bottom: 0; }
+  .row b { font-size: 12px; font-weight: 500; color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 500 11px/1 var(--mono); color: var(--cream); background: var(--ground); border: 1px solid var(--edge); border-radius: 99px; padding: 5px 9px; }
+  :global(.in) .row .chip { animation: add 7s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.4s); }
+  @keyframes add { 0% { opacity: 0; transform: scale(0.92); } 8%, 86% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .row .chip { animation: none; }
+  }
+</style>

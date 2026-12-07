@@ -1,0 +1,36 @@
+---
+// The files a guided setup finds, ticked one by one, then the config it writes.
+const found = ['package.json', 'bun.lock', '.env.local', 'apps/web/package.json'];
+---
+
+<div class="panel">
+  <p class="head">wk setup</p>
+  <ul>
+    {
+      found.map((file, i) => (
+        <li style={`--n: ${i}`}>
+          <span class="tick">✓</span>
+          {file}
+        </li>
+      ))
+    }
+    <li class="done" style={`--n: ${found.length}`}>
+      <span class="tick">→</span>
+      config written
+    </li>
+  </ul>
+</div>
+
+<style>
+  .panel { align-self: center; width: min(100%, 300px); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--edge-strong); background: var(--raised); font: 500 13px/1 var(--mono); }
+  .head { color: var(--faint); margin-bottom: 14px; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; color: var(--muted); }
+  li { display: flex; gap: 10px; }
+  .tick { color: var(--cream); width: 12px; }
+  .done { color: var(--cream); padding-top: 4px; }
+  :global(.in) li { animation: tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
+  @keyframes tick { 0% { opacity: 0.15; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.15; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) li { animation: none; }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+// Each worktree gets a verdict and the reason for it. Only the removable one goes.
+const rows = [
+  { name: 'wk/12', why: 'merged, clean', verdict: 'removable', goes: true },
+  { name: 'wk/14', why: 'uncommitted changes', verdict: 'kept' },
+  { name: 'wk/15', why: 'session running', verdict: 'skipped' },
+  { name: 'wk/9', why: 'merged, clean', verdict: 'removable', goes: true },
+];
+---
+
+<ul class="rows">
+  {
+    rows.map((row) => (
+      <li class:list={{ goes: row.goes }}>
+        <span class="name">{row.name}</span>
+        <span class="why">{row.why}</span>
+        <span class:list={['verdict', row.verdict]}>{row.verdict}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rows { list-style: none; margin: 0; padding: 0 24px; align-self: center; width: min(100%, 380px); box-sizing: content-box; display: flex; flex-direction: column; gap: 8px; }
+  li {
+    display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--raised);
+    font: 500 12.5px/1 var(--mono);
+  }
+  .name { color: var(--cream); }
+  .why { color: var(--faint); font-family: var(--body); font-size: 13px; }
+  .verdict { font-size: 11px; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--edge-strong); color: var(--muted); }
+  .verdict.removable { border-color: var(--cream); color: var(--cream); }
+  :global(.in) .goes { animation: remove 6s var(--ease) infinite; }
+  @keyframes remove {
+    0%, 35% { opacity: 1; transform: none; }
+    50%, 80% { opacity: 0.12; transform: translateX(14px); }
+    95%, 100% { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .goes { animation: none; }
+  }
+</style>

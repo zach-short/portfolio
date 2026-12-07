@@ -1,0 +1,51 @@
+---
+// End-of-night balances, then who pays whom. The app makes the links; the money moves in Venmo.
+const balances = [
+  { who: 'Alex', amount: '+$45', up: true },
+  { who: 'Sam', amount: '−$20' },
+  { who: 'Jordan', amount: '−$25' },
+];
+const payments = [
+  { line: 'Sam → Alex', amount: '$20' },
+  { line: 'Jordan → Alex', amount: '$25' },
+];
+---
+
+<div class="settle">
+  <ul class="balances">
+    {
+      balances.map((b) => (
+        <li>
+          <span>{b.who}</span>
+          <b class:list={{ up: b.up }}>{b.amount}</b>
+        </li>
+      ))
+    }
+  </ul>
+  <ul class="pays">
+    {
+      payments.map((p, i) => (
+        <li style={`--n: ${i}`}>
+          <span>{p.line}</span>
+          <span class="venmo">Pay {p.amount}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .settle { display: flex; flex-direction: column; gap: 16px; width: min(100%, 300px); align-self: center; padding: 0 24px; box-sizing: content-box; font-size: 13.5px; }
+  .balances { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .balances li { display: flex; justify-content: space-between; color: var(--muted); }
+  .balances b { font: 500 13px/1 var(--mono); color: var(--faint); }
+  .balances b.up { color: var(--cream); }
+  .pays { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--edge); display: flex; flex-direction: column; gap: 10px; }
+  .pays li { display: flex; justify-content: space-between; align-items: center; color: var(--cream); }
+  .venmo { font-size: 12px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 5px 11px; }
+  :global(.in) .pays li { animation: pay 6s var(--ease) infinite; animation-delay: calc(0.6s + var(--n) * 0.5s); }
+  @keyframes pay { 0% { opacity: 0; transform: translateY(6px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.in) .pays li { animation: none; }
+  }
+</style>
