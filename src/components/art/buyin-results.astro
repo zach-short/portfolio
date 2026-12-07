@@ -11,15 +11,15 @@
 <style>
   .chart { width: min(100%, 320px); align-self: center; padding: 0 24px; box-sizing: content-box; }
   svg { width: 100%; height: auto; overflow: visible; }
-  .zero { stroke: var(--edge-strong); stroke-dasharray: 4 4; }
-  .run { stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .end { fill: var(--cream); }
+  .zero { stroke: var(--line); stroke-dasharray: 4 4; }
+  .run { stroke: var(--ok); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .end { fill: var(--ok); }
   .labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--faint); }
-  .total { font: 500 13px/1 var(--mono); color: var(--cream); }
-  :global(.in) .run { animation: draw 6s var(--ease) infinite; }
-  :global(.in) .end { animation: dot 6s var(--ease) infinite; }
-  @keyframes draw { 0% { stroke-dashoffset: 1; } 45%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
-  @keyframes dot { 0%, 42% { opacity: 0; } 48%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  .total { font: 500 13px/1 var(--mono); color: var(--ok); }
+  :global(.in) .run { animation: buyin-results-draw 6s var(--ease) infinite; }
+  :global(.in) .end { animation: buyin-results-dot 6s var(--ease) infinite; }
+  @keyframes buyin-results-draw { 0% { stroke-dashoffset: 1; } 45%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes buyin-results-dot { 0%, 42% { opacity: 0; } 48%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .run, :global(.in) .end { animation: none; }
   }

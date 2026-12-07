@@ -27,22 +27,22 @@ const seats = [
 <style>
   .table { position: relative; width: 220px; height: 220px; align-self: center; }
   .felt {
-    position: absolute; inset: 40px; border-radius: 50%; border: 1.5px solid var(--edge-strong); background: var(--raised);
+    position: absolute; inset: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--raised);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   }
   .pot { font: 600 22px/1 var(--body); color: var(--cream); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .live { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--faint); }
-  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--cream); }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
   .seat {
     position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
     transform: rotate(var(--a)) translate(98px) rotate(calc(-1 * var(--a)));
   }
-  .seat b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 1px solid var(--edge-strong); background: var(--ground); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .seat b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 1px solid var(--line); background: var(--ground); color: var(--muted); font-size: 12px; font-weight: 600; }
   .seat em { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); font: 500 11px/1 var(--mono); font-style: normal; color: var(--cream); opacity: 0; white-space: nowrap; }
-  :global(.in) .seat em { animation: chip 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.7s); }
-  :global(.in) .live i { animation: blink 1.6s ease-in-out infinite; }
-  @keyframes chip { 0% { opacity: 0; transform: translate(-50%, 6px); } 6%, 14% { opacity: 1; transform: translate(-50%, -4px); } 22%, 100% { opacity: 0; transform: translate(-50%, -10px); } }
-  @keyframes blink { 50% { opacity: 0.25; } }
+  :global(.in) .seat em { animation: buyin-table-chip 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.7s); }
+  :global(.in) .live i { animation: buyin-table-blink 1.6s ease-in-out infinite; }
+  @keyframes buyin-table-chip { 0% { opacity: 0; transform: translate(-50%, 6px); } 6%, 14% { opacity: 1; transform: translate(-50%, -4px); } 22%, 100% { opacity: 0; transform: translate(-50%, -10px); } }
+  @keyframes buyin-table-blink { 50% { opacity: 0.25; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .seat em, :global(.in) .live i { animation: none; }
   }

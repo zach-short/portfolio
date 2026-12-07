@@ -30,15 +30,15 @@ const rows = [
 <style>
   .admin { display: flex; gap: 16px; align-items: center; width: min(100%, 380px); align-self: center; padding: 0 24px; box-sizing: content-box; }
   .rows { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-  .rows li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--edge); background: var(--raised); }
+  .rows li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r-3); border: 1px solid var(--edge); background: var(--raised); }
   .state { font: 500 11.5px/1 var(--mono); color: var(--muted); width: 20px; }
   .bar { height: 7px; border-radius: 99px; background: var(--edge-strong); }
-  .pen { margin-left: auto; font-size: 10.5px; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 2px 7px; }
-  .rows li.edited { border-color: var(--cream); }
-  .history { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1.5px solid var(--edge-strong); display: flex; flex-direction: column; gap: 10px; font: 500 11px/1 var(--mono); color: var(--faint); }
+  .pen { margin-left: auto; font-size: 11px; color: var(--signal); background: color-mix(in srgb, var(--signal) 16%, transparent); border-radius: 99px; padding: 2px 7px; }
+  .rows li.edited { border-color: var(--signal); }
+  .history { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; font: 500 11px/1 var(--mono); color: var(--faint); }
   .history .new { color: var(--cream); }
-  :global(.in) .history .new, :global(.in) .pen { animation: edit 5s var(--ease) infinite; }
-  @keyframes edit { 0%, 20% { opacity: 0; transform: translateY(4px); } 28%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  :global(.in) .history .new, :global(.in) .pen { animation: deed-admin-edit 5s var(--ease) infinite; }
+  @keyframes deed-admin-edit { 0%, 20% { opacity: 0; transform: translateY(4px); } 28%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .history .new, :global(.in) .pen { animation: none; }
   }

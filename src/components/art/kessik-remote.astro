@@ -15,24 +15,25 @@
 
 <style>
   .scene { display: flex; align-items: center; gap: 28px; align-self: center; }
-  .phone { width: 120px; padding: 12px; border-radius: 22px; border: 1.5px solid var(--edge-strong); background: var(--raised); display: flex; flex-direction: column; gap: 8px; }
-  .pad { position: relative; height: 104px; border-radius: 12px; background: var(--ground); border: 1px solid var(--edge); }
-  .finger { position: absolute; left: 30%; top: 40%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: color-mix(in srgb, var(--cream) 30%, transparent); border: 1.5px solid var(--cream); }
+  .phone { width: 120px; padding: 12px; border-radius: var(--r-device); border: 1px solid var(--line); background: var(--raised); display: flex; flex-direction: column; gap: 8px; }
+  .pad { position: relative; height: 104px; border-radius: var(--r-3); background: var(--ground); border: 1px solid var(--edge); }
+  .finger { position: absolute; left: 30%; top: 40%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: color-mix(in srgb, var(--signal) 30%, transparent); border: 1px solid var(--signal); }
   .row { display: flex; justify-content: space-between; gap: 4px; }
-  .row span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; border: 1px solid var(--edge); font-size: 9.5px; color: var(--muted); }
+  .row span { flex: 1; text-align: center; padding: 5px 0; border-radius: var(--r-2); border: 1px solid var(--edge); font-size: 9.5px; color: var(--muted); }
   .media span { font-size: 11px; }
   .tv { display: flex; flex-direction: column; align-items: center; }
-  .screen { position: relative; width: 190px; height: 112px; border-radius: 8px; border: 1.5px solid var(--edge-strong); background: var(--raised); overflow: hidden; }
-  .stand { width: 46px; height: 12px; border: 1.5px solid var(--edge-strong); border-top: 0; border-radius: 0 0 6px 6px; }
-  .pointer { position: absolute; left: 30%; top: 40%; fill: var(--cream); stroke: var(--ground); stroke-width: 1; }
-  :global(.in) .finger, :global(.in) .pointer { animation: move 6s var(--ease) infinite; }
-  @keyframes move {
+  .screen { position: relative; width: 190px; height: 112px; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--raised); overflow: hidden; }
+  .stand { width: 46px; height: 12px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; }
+  .pointer { position: absolute; left: 30%; top: 40%; fill: var(--signal); stroke: var(--ground); stroke-width: 1; }
+  :global(.in) .finger, :global(.in) .pointer { animation: kessik-remote-move 6s var(--ease) infinite; }
+  @keyframes kessik-remote-move {
     0%, 8% { left: 30%; top: 40%; }
     30% { left: 70%; top: 25%; }
     50% { left: 62%; top: 70%; }
     70% { left: 22%; top: 62%; }
     92%, 100% { left: 30%; top: 40%; }
   }
+  @media (max-width: 520px) { .scene { gap: 14px; } .screen { width: 150px; height: 90px; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .finger, :global(.in) .pointer { animation: none; }
   }

@@ -14,15 +14,16 @@
   .pay { display: flex; flex-direction: column; gap: 18px; width: min(100%, 290px); align-self: center; }
   .move { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
   .move span:last-child { text-align: right; }
-  .move b { font: 500 12px/1 var(--mono); color: var(--ground); background: var(--cream); border-radius: 99px; padding: 6px 11px; }
+  .move b { font: 500 12px/1 var(--mono); color: var(--signal); background: color-mix(in srgb, var(--signal) 16%, transparent); border-radius: 99px; padding: 6px 11px; }
   .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .phone { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--edge-strong); border-radius: 14px; background: var(--raised); }
+  .phone { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
   .phone small { font-size: 12px; color: var(--faint); }
   .phone span { font: 600 20px/1 var(--mono); color: var(--cream); font-variant-numeric: tabular-nums; }
-  :global(.in) .move b { animation: slide 6s var(--ease) infinite; }
-  :global(.in) .phone span { animation: tick 6s var(--ease) infinite; }
-  @keyframes slide { 0% { transform: translateX(-24px); opacity: 0; } 15% { opacity: 1; } 30%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
-  @keyframes tick { 0%, 28% { opacity: 0.35; } 36%, 90% { opacity: 1; } 100% { opacity: 0.35; } }
+  .phone .to { color: var(--ok); }
+  :global(.in) .move b { animation: em-pay-slide 6s var(--ease) infinite; }
+  :global(.in) .phone span { animation: em-pay-tick 6s var(--ease) infinite; }
+  @keyframes em-pay-slide { 0% { transform: translateX(-24px); opacity: 0; } 15% { opacity: 1; } 30%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+  @keyframes em-pay-tick { 0%, 28% { opacity: 0.35; } 36%, 90% { opacity: 1; } 100% { opacity: 0.35; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .move b, :global(.in) .phone span { animation: none; }
   }

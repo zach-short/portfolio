@@ -22,14 +22,15 @@ const found = ['package.json', 'bun.lock', '.env.local', 'apps/web/package.json'
 </div>
 
 <style>
-  .panel { align-self: center; width: min(100%, 300px); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--edge-strong); background: var(--raised); font: 500 13px/1 var(--mono); }
+  .panel { align-self: center; width: min(100%, 300px); padding: 18px 20px; border-radius: var(--r-4); border: 1px solid var(--line); background: var(--raised); font: 500 13px/1 var(--mono); }
   .head { color: var(--faint); margin-bottom: 14px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; color: var(--muted); }
   li { display: flex; gap: 10px; }
-  .tick { color: var(--cream); width: 12px; }
+  .tick { color: var(--ok); width: 12px; }
   .done { color: var(--cream); padding-top: 4px; }
-  :global(.in) li { animation: tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
-  @keyframes tick { 0% { opacity: 0.15; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.15; } }
+  .done .tick { color: var(--cream); }
+  :global(.in) li { animation: wk-setup-tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
+  @keyframes wk-setup-tick { 0% { opacity: 0.15; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.15; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) li { animation: none; }
   }

@@ -26,22 +26,22 @@ const sessions = [
 <style>
   .phone {
     position: relative; align-self: center; width: 220px; height: 220px; padding: 22px 18px 0; box-sizing: border-box;
-    border: 1.5px solid var(--edge-strong); border-radius: 28px; background: var(--raised); overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--r-device); background: var(--raised); overflow: hidden;
   }
   .title { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 14px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: grid; grid-template-columns: 8px auto; column-gap: 9px; row-gap: 4px; align-items: center; padding: 9px 10px; border-radius: 10px; background: var(--ground); border: 1px solid var(--edge); }
-  li i { grid-row: span 2; width: 7px; height: 7px; border-radius: 50%; background: var(--cream); }
+  li { display: grid; grid-template-columns: 8px auto; column-gap: 9px; row-gap: 4px; align-items: center; padding: 9px 10px; border-radius: var(--r-3); background: var(--ground); border: 1px solid var(--edge); }
+  li i { grid-row: span 2; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
   .name { font: 500 12.5px/1 var(--mono); color: var(--cream); }
   .folder { font: 500 10.5px/1 var(--mono); color: var(--faint); }
   .locked {
     position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px;
     background: color-mix(in srgb, var(--ground) 70%, transparent); color: var(--muted); font-size: 12px; opacity: 0;
   }
-  :global(.in) li i { animation: beat 1.6s ease-in-out infinite; animation-delay: calc(var(--n) * 0.3s); }
-  :global(.in) .locked { animation: lock 7s var(--ease) infinite; }
-  @keyframes beat { 50% { opacity: 0.25; } }
-  @keyframes lock { 0%, 35% { opacity: 0; } 42%, 85% { opacity: 1; } 92%, 100% { opacity: 0; } }
+  :global(.in) li i { animation: kessik-sessions-beat 1.6s ease-in-out infinite; animation-delay: calc(var(--n) * 0.3s); }
+  :global(.in) .locked { animation: kessik-sessions-lock 7s var(--ease) infinite; }
+  @keyframes kessik-sessions-beat { 50% { opacity: 0.25; } }
+  @keyframes kessik-sessions-lock { 0%, 35% { opacity: 0; } 42%, 85% { opacity: 1; } 92%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) li i, :global(.in) .locked { animation: none; }
   }

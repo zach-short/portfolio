@@ -18,21 +18,22 @@ const code = [40, 64, 28, 72, 52, 36];
 </div>
 
 <style>
-  .screen { position: relative; align-self: center; width: min(100%, 330px); height: 190px; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--ground); overflow: hidden; }
+  .screen { position: relative; align-self: center; width: min(100%, 330px); height: 190px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--ground); overflow: hidden; }
   .code { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; }
   .code span { height: 6px; border-radius: 99px; background: var(--edge); }
   .toast {
     position: absolute; right: 12px; width: 220px; padding: 10px 12px; box-sizing: border-box;
-    border: 1px solid var(--edge-strong); border-radius: 8px; background: var(--raised);
+    border: 1px solid var(--line); border-radius: var(--r-2); background: var(--raised);
     font-size: 12px; color: var(--cream); display: flex; flex-direction: column; gap: 4px;
   }
-  .toast small { font-size: 10.5px; color: var(--faint); }
+  .toast small { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--faint); }
+  .toast small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--wait); }
   .first { top: 12px; }
   .second { top: 72px; opacity: 0; }
-  :global(.in) .first { animation: first 8s var(--ease) infinite; }
-  :global(.in) .second { animation: second 8s var(--ease) infinite; }
-  @keyframes first { 0%, 8% { opacity: 0; transform: translateX(24px); } 16%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-  @keyframes second { 0%, 50% { opacity: 0; transform: translateX(24px); } 58%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  :global(.in) .first { animation: as-notify-first 8s var(--ease) infinite; }
+  :global(.in) .second { animation: as-notify-second 8s var(--ease) infinite; }
+  @keyframes as-notify-first { 0%, 8% { opacity: 0; transform: translateX(24px); } 16%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  @keyframes as-notify-second { 0%, 50% { opacity: 0; transform: translateX(24px); } 58%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .first, :global(.in) .second { animation: none; }
     .second { opacity: 1; }

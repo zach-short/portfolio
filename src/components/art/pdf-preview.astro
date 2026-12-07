@@ -18,19 +18,19 @@ const pages = [1, 2, 3, 4];
 </div>
 
 <style>
-  .win { width: min(100%, 260px); align-self: center; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); overflow: hidden; }
+  .win { width: min(100%, 260px); align-self: center; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); overflow: hidden; }
   .bar { display: flex; align-items: center; gap: 5px; padding: 9px 11px; border-bottom: 1px solid var(--edge); }
   .bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--edge-strong); }
   .bar span { margin-left: 8px; font-size: 11.5px; color: var(--faint); }
   .view { height: 170px; overflow: hidden; padding: 0 14px; }
   .scroll { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
-  .shot { display: flex; flex-direction: column; gap: 6px; height: 72px; padding: 10px 12px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 5px; background: var(--ground); }
+  .shot { display: flex; flex-direction: column; gap: 6px; height: 72px; padding: 10px 12px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--ground); }
   .shot small { font: 500 10.5px/1 var(--mono); color: var(--faint); margin-bottom: 2px; }
-  .shot i { display: block; height: 5px; border-radius: 3px; background: var(--edge-strong); }
+  .shot i { display: block; height: 5px; border-radius: var(--r-1); background: var(--edge-strong); }
   .shot i:nth-child(3) { width: 75%; }
   .shot i:nth-child(4) { width: 60%; }
-  :global(.in) .scroll { animation: read 8s var(--ease) infinite; }
-  @keyframes read { 0%, 12% { transform: none; } 45%, 60% { transform: translateY(-164px); } 90%, 100% { transform: none; } }
+  :global(.in) .scroll { animation: pdf-preview-read 8s var(--ease) infinite; }
+  @keyframes pdf-preview-read { 0%, 12% { transform: none; } 45%, 60% { transform: translateY(-164px); } 90%, 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .scroll { animation: none; }
   }

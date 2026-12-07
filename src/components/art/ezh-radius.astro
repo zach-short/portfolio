@@ -22,13 +22,13 @@ const stands = [
 
 <style>
   .radius { position: relative; width: 240px; height: 200px; align-self: center; }
-  .ring { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 1.5px dashed var(--edge-strong); background: color-mix(in srgb, var(--raised) 70%, transparent); }
+  .ring { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 1px dashed var(--line); background: color-mix(in srgb, var(--raised) 70%, transparent); }
   .you { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 11px/1 var(--body); color: var(--ground); background: var(--cream); border-radius: 99px; padding: 5px 9px; }
   i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--edge-strong); }
-  i.inside { background: var(--cream); }
+  i.inside { background: var(--signal); }
   .label { position: absolute; left: 0; right: 0; bottom: -6px; text-align: center; font-size: 12px; color: var(--faint); }
-  :global(.in) i.inside { animation: glow 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.25s); }
-  @keyframes glow { 0% { opacity: 0.2; transform: scale(0.6); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; } }
+  :global(.in) i.inside { animation: ezh-radius-glow 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.25s); }
+  @keyframes ezh-radius-glow { 0% { opacity: 0.2; transform: scale(0.6); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) i.inside { animation: none; }
   }

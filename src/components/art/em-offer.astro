@@ -9,16 +9,16 @@
 </div>
 
 <style>
-  .offer { display: flex; flex-direction: column; gap: 10px; width: min(100%, 260px); align-self: center; padding: 18px; border: 1px solid var(--edge-strong); border-radius: 14px; background: var(--raised); }
+  .offer { display: flex; flex-direction: column; gap: 10px; width: min(100%, 260px); align-self: center; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
   small { font-size: 12px; color: var(--faint); }
   p { margin: 0; font-size: 15px; color: var(--muted); }
   p b { color: var(--cream); font-weight: 600; }
   .answers { display: flex; gap: 8px; margin-top: 4px; }
   .answers span { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 6px 13px; }
   .yes { color: var(--ground); background: var(--cream); }
-  .no { color: var(--muted); border: 1px solid var(--edge-strong); }
-  :global(.in) .yes { animation: press 6s var(--ease) infinite; }
-  @keyframes press { 0%, 45% { transform: none; } 50% { transform: scale(0.92); } 56%, 100% { transform: none; } }
+  .no { color: var(--muted); border: 1px solid var(--line); }
+  :global(.in) .yes { animation: em-offer-press 6s var(--ease) infinite; }
+  @keyframes em-offer-press { 0%, 45% { transform: none; } 50% { transform: scale(0.92); } 56%, 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .yes { animation: none; }
   }

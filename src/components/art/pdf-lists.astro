@@ -21,7 +21,7 @@ const rows = [
 </div>
 
 <style>
-  .list { width: min(100%, 300px); align-self: center; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); padding: 6px 0; }
+  .list { width: min(100%, 300px); align-self: center; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); padding: 6px 0; }
   .head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px 12px; border-bottom: 1px solid var(--edge); }
   .head span { font-size: 14px; font-weight: 600; color: var(--cream); }
   .head small { font-size: 11.5px; color: var(--faint); }
@@ -30,8 +30,8 @@ const rows = [
   .row b { font-size: 12px; font-weight: 500; color: var(--faint); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font: 500 11px/1 var(--mono); color: var(--cream); background: var(--ground); border: 1px solid var(--edge); border-radius: 99px; padding: 5px 9px; }
-  :global(.in) .row .chip { animation: add 7s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.4s); }
-  @keyframes add { 0% { opacity: 0; transform: scale(0.92); } 8%, 86% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  :global(.in) .row .chip { animation: pdf-lists-add 7s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.4s); }
+  @keyframes pdf-lists-add { 0% { opacity: 0; transform: scale(0.92); } 8%, 86% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .row .chip { animation: none; }
   }

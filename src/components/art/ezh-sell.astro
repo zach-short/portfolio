@@ -19,12 +19,12 @@ const fields = [
 
 <style>
   .sell { display: flex; flex-direction: column; gap: 10px; width: min(100%, 280px); align-self: center; padding: 0 24px; box-sizing: content-box; }
-  .field { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); font-size: 13.5px; }
+  .field { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); font-size: 13.5px; }
   .field small { color: var(--faint); font-size: 12px; }
   .field span { color: var(--cream); }
   .post { align-self: flex-end; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 7px 16px; }
-  :global(.in) .field span { animation: type 7s var(--ease) infinite; animation-delay: calc(var(--n) * 0.6s); }
-  @keyframes type { 0% { opacity: 0; } 8%, 86% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  :global(.in) .field span { animation: ezh-sell-type 7s var(--ease) infinite; animation-delay: calc(var(--n) * 0.6s); }
+  @keyframes ezh-sell-type { 0% { opacity: 0; } 8%, 86% { opacity: 1; } 95%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .field span { animation: none; }
   }

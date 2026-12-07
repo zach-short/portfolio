@@ -19,13 +19,13 @@ const choices = [
 
 <style>
   .kick { display: flex; flex-direction: column; gap: 14px; width: min(100%, 260px); align-self: center; }
-  .who { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border: 1px solid var(--cream); border-radius: 12px; background: var(--raised); color: var(--cream); font-size: 14px; }
+  .who { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); color: var(--cream); font-size: 14px; }
   small { font-size: 11.5px; color: var(--faint); }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); color: var(--muted); font-size: 13.5px; }
+  li { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); color: var(--muted); font-size: 13.5px; }
   li small { font-family: var(--mono); }
-  :global(.in) li { animation: pick 7.5s var(--ease) infinite; animation-delay: calc(var(--n) * 2.5s); }
-  @keyframes pick { 0%, 4% { color: var(--muted); border-color: var(--edge-strong); } 8%, 30% { color: var(--cream); border-color: var(--cream); } 34%, 100% { color: var(--muted); border-color: var(--edge-strong); } }
+  :global(.in) li { animation: em-kick-pick 7.5s var(--ease) infinite; animation-delay: calc(var(--n) * 2.5s); }
+  @keyframes em-kick-pick { 0%, 4% { color: var(--muted); border-color: var(--line); } 8%, 30% { color: var(--cream); border-color: var(--signal); } 34%, 100% { color: var(--muted); border-color: var(--line); } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) li { animation: none; }
   }

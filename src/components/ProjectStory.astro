@@ -127,7 +127,14 @@ const transcript = (body: string) =>
   .hero-visual {
     margin-top: clamp(48px, 9vh, 80px);
     border-radius: 28px; border: 1px solid var(--edge); background: var(--surface);
-    overflow: hidden;
+    overflow: hidden; position: relative; isolation: isolate;
+  }
+  /* A faint dot grid sits behind every drawing and fades out before the edges, so a drawing
+     reads as a technical sheet and the copy beside it stays on a plain surface. */
+  .hero-visual::before, .crop.is-art::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, var(--edge) 1px, transparent 1.5px) 0 0 / 16px 16px;
+    -webkit-mask: radial-gradient(ellipse at center, #000 35%, transparent 78%); mask: radial-gradient(ellipse at center, #000 35%, transparent 78%);
   }
 
   .how { padding-top: clamp(96px, 16vh, 160px); }
@@ -150,7 +157,7 @@ const transcript = (body: string) =>
   }
   .feat:hover .crop-shot { transform: translateY(-10px); }
   /* A drawing is centred in its box and needs no bottom bleed, unlike a cropped capture. */
-  .crop.is-art { align-items: center; margin-top: 12px; padding-bottom: 24px; box-sizing: border-box; }
+  .crop.is-art { position: relative; isolation: isolate; align-items: center; margin-top: 12px; padding-bottom: 24px; box-sizing: border-box; }
   .feat.is-desktop .crop { padding: 0 32px; }
   .feat.is-desktop .crop-shot { width: 100%; border-radius: 10px 10px 0 0; }
   .crop-term {
@@ -214,7 +221,7 @@ const transcript = (body: string) =>
     .layout-tabs .copy .feat-title { font-size: 20px; color: var(--faint); transition: color 0.3s var(--ease); }
     .layout-tabs .copy .feat-sub { display: none; }
     .layout-tabs .copy:hover .feat-title { color: var(--muted); }
-    .layout-tabs .feat.on .copy { background: var(--surface); border-color: var(--edge); }
+    .layout-tabs .feat.on .copy { background: var(--surface); border-color: color-mix(in srgb, var(--signal) 55%, var(--edge)); }
     .layout-tabs .feat.on .copy .feat-title { color: var(--cream); }
     .layout-tabs .feat.on .copy .feat-sub { display: block; }
     .layout-tabs .crop {
@@ -223,10 +230,18 @@ const transcript = (body: string) =>
       opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease), visibility 0.4s;
     }
     .layout-tabs .crop.is-art { padding: 0; }
-    .layout-tabs .crop.is-art > :global(*) { transform: scale(1.2); }
     .layout-tabs .feat.on .crop { opacity: 1; visibility: visible; }
     .layout-tabs .crop-shot { align-self: flex-end; width: 240px; }
     .layout-tabs .feat.is-desktop .crop { padding: 40px 32px 0; }
+  }
+  /* Where a drawing has half of a full-width card or the whole tabs panel, it is drawn larger, so
+     it fills the space it has. Each step starts at the width where every drawing still fits. */
+  @media (min-width: 960px) {
+    .layout-tabs .crop.is-art > :global(*) { zoom: 1.2; }
+  }
+  @media (min-width: 1200px) {
+    .layout-rows .crop.is-art > :global(*), .feat.wide .crop.is-art > :global(*) { zoom: 1.25; }
+    .layout-tabs .crop.is-art > :global(*) { zoom: 1.35; }
   }
   /* Below that width the tabs read as plain stacked cards, all open. */
   @media (max-width: 859px) {

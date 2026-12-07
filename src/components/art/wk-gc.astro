@@ -24,15 +24,16 @@ const rows = [
   .rows { list-style: none; margin: 0; padding: 0 24px; align-self: center; width: min(100%, 380px); box-sizing: content-box; display: flex; flex-direction: column; gap: 8px; }
   li {
     display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px;
-    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--raised);
+    padding: 10px 14px; border-radius: var(--r-3); border: 1px solid var(--edge); background: var(--raised);
     font: 500 12.5px/1 var(--mono);
   }
   .name { color: var(--cream); }
   .why { color: var(--faint); font-family: var(--body); font-size: 13px; }
-  .verdict { font-size: 11px; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--edge-strong); color: var(--muted); }
-  .verdict.removable { border-color: var(--cream); color: var(--cream); }
-  :global(.in) .goes { animation: remove 6s var(--ease) infinite; }
-  @keyframes remove {
+  .verdict { font-size: 11px; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .verdict.removable { border-color: transparent; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .verdict.kept { border-color: transparent; color: var(--wait); background: color-mix(in srgb, var(--wait) 14%, transparent); }
+  :global(.in) .goes { animation: wk-gc-remove 6s var(--ease) infinite; }
+  @keyframes wk-gc-remove {
     0%, 35% { opacity: 1; transform: none; }
     50%, 80% { opacity: 0.12; transform: translateX(14px); }
     95%, 100% { opacity: 1; transform: none; }

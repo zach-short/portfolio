@@ -13,12 +13,12 @@ const kinds = ['Shooters', 'Races', 'Arenas', 'Skill games'];
 <style>
   .games { display: flex; flex-direction: column; gap: 16px; width: min(100%, 300px); align-self: center; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  li { padding: 14px 12px; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); color: var(--cream); font-size: 14px; }
+  li { padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); color: var(--cream); font-size: 14px; }
   .cpu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .cpu small { font-size: 12px; color: var(--faint); margin-right: 4px; }
-  .cpu span { font: 500 11.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--edge-strong); border-radius: 99px; padding: 5px 9px; }
-  :global(.in) li { animation: flash 8s var(--ease) infinite; animation-delay: calc(var(--n) * 2s); }
-  @keyframes flash { 0%, 2% { border-color: var(--edge-strong); } 6%, 22% { border-color: var(--cream); } 26%, 100% { border-color: var(--edge-strong); } }
+  .cpu span { font: 500 11.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 5px 9px; }
+  :global(.in) li { animation: am-minigames-flash 8s var(--ease) infinite; animation-delay: calc(var(--n) * 2s); }
+  @keyframes am-minigames-flash { 0%, 2% { border-color: var(--line); } 6%, 22% { border-color: var(--signal); } 26%, 100% { border-color: var(--line); } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) li { animation: none; }
   }

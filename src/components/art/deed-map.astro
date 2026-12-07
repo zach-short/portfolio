@@ -27,16 +27,16 @@ const tiles = rows.flatMap((cols, row) =>
 <style>
   .wrap-map { display: flex; flex-direction: column; align-items: center; gap: 14px; align-self: center; }
   .map { display: grid; grid-template-columns: repeat(11, 20px); grid-auto-rows: 20px; gap: 3px; align-self: center; }
-  .t { border-radius: 4px; }
+  .t { border-radius: var(--r-1); }
   .s0 { background: var(--raised); border: 1px solid var(--edge); }
-  .s1 { background: var(--edge-strong); }
-  .s2 { background: var(--faint); }
-  .s3 { background: var(--cream); }
+  .s1 { background: color-mix(in srgb, var(--signal) 22%, var(--raised)); }
+  .s2 { background: color-mix(in srgb, var(--signal) 55%, var(--raised)); }
+  .s3 { background: var(--signal); }
   .key { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--faint); }
-  .key i { width: 12px; height: 12px; border-radius: 3px; display: block; }
+  .key i { width: 12px; height: 12px; border-radius: var(--r-1); display: block; }
   .key span { margin: 0 4px; }
-  :global(.in) .t { animation: sweep 6s var(--ease) infinite; animation-delay: calc(var(--x) * 0.08s); }
-  @keyframes sweep { 0% { opacity: 0.2; transform: scale(0.85); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.85); } }
+  :global(.in) .t { animation: deed-map-sweep 6s var(--ease) infinite; animation-delay: calc(var(--x) * 0.08s); }
+  @keyframes deed-map-sweep { 0% { opacity: 0.2; transform: scale(0.85); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.85); } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .t { animation: none; }
   }

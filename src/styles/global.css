@@ -41,6 +41,24 @@
   --edge-strong: #3A3A3F;
   --radius: 20px;
 
+  /* The drawings (src/components/art/), 2026-12-07. The page stays grey; a drawing may add
+     --signal for the one thing it is about, and a state colour where a mark means done, waiting
+     or blocked. At most two of these in one drawing. --signal is light on purpose: a darker or
+     fuller blue reads dim on a 1px line over --ground. It is not teal, which sits too near --ok
+     to tell apart at that width. */
+  --signal: #8AB4FF;
+  --ok: var(--moss);
+  --wait: var(--pending);
+  --stop: #F0716A;
+  /* Connectors and the edges of drawn boxes: one step lighter than --edge-strong, always 1px. */
+  --line: #4A4A50;
+  /* The one radius set the drawings use: a small mark, a chip or key, a box, a panel, a device. */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-device: 24px;
+
   --display: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --display-mid: var(--display);
   --display-small: var(--display);
@@ -66,7 +84,7 @@ body {
 }
 a { color: var(--cream); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
 ::selection { background: color-mix(in srgb, var(--amber) 35%, transparent); color: var(--cream); }
 img, canvas, svg { display: block; max-width: 100%; }
 p { margin: 0; }

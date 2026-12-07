@@ -24,15 +24,17 @@
   .label { color: var(--cream); font-weight: 500; }
   .when { color: var(--faint); font-variant-numeric: tabular-nums; }
   .track { position: relative; height: 2px; background: var(--edge-strong); }
-  .fill { position: absolute; inset: 0; background: var(--muted); transform-origin: left; transform: scaleX(0); }
+  .fill { position: absolute; inset: 0; background: var(--wait); transform-origin: left; transform: scaleX(0); }
   .dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--cream); }
-  .cancel { grid-column: 2; justify-self: end; font-size: 12px; color: var(--muted); border: 1px solid var(--edge-strong); border-radius: 99px; padding: 4px 12px; }
-  :global(.in) .fast { animation: fast 6s var(--ease) infinite; }
-  :global(.in) .slow { animation: slow 6s linear infinite; }
-  :global(.in) .fill { animation: grow 6s linear infinite; }
-  @keyframes fast { 0%, 5% { left: 0; } 12%, 100% { left: 100%; } }
-  @keyframes slow { 0%, 5% { left: 0; } 95%, 100% { left: 100%; } }
-  @keyframes grow { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+  .fast { background: var(--ok); }
+  .slow { background: var(--wait); }
+  .cancel { grid-column: 2; justify-self: end; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
+  :global(.in) .fast { animation: furlough-delay-fast 6s var(--ease) infinite; }
+  :global(.in) .slow { animation: furlough-delay-slow 6s linear infinite; }
+  :global(.in) .fill { animation: furlough-delay-grow 6s linear infinite; }
+  @keyframes furlough-delay-fast { 0%, 5% { left: 0; } 12%, 100% { left: 100%; } }
+  @keyframes furlough-delay-slow { 0%, 5% { left: 0; } 95%, 100% { left: 100%; } }
+  @keyframes furlough-delay-grow { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .fast, :global(.in) .slow, :global(.in) .fill { animation: none; }
     .fast { left: 100%; }

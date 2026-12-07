@@ -27,17 +27,18 @@ const rows = [
 <style>
   .next { align-self: center; width: min(100%, 290px); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
   .key { display: flex; gap: 4px; }
-  kbd { font: 500 11px/1 var(--mono); color: var(--cream); border: 1px solid var(--edge-strong); border-bottom-width: 2px; border-radius: 5px; padding: 4px 7px; background: var(--raised); }
+  kbd { font: 500 11px/1 var(--mono); color: var(--cream); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-2); padding: 4px 7px; background: var(--raised); }
   ul { position: relative; list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
   li { position: relative; z-index: 1; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; height: 32px; padding: 0 10px; font: 500 12px/1 var(--mono); color: var(--faint); }
   li.wait { color: var(--cream); }
   .mark { color: inherit; }
+  .wait .mark { color: var(--wait); }
   .age { font-family: var(--body); font-size: 11px; color: var(--faint); }
-  .cursor { position: absolute; left: 0; right: 0; top: 0; height: 32px; border-radius: 8px; border: 1px solid var(--edge-strong); background: var(--raised); }
-  :global(.in) .cursor { animation: go 6s var(--ease) infinite; }
-  :global(.in) kbd { animation: press 3s var(--ease) infinite; }
-  @keyframes go { 0%, 45% { transform: translateY(0); } 55%, 95% { transform: translateY(36px); } 100% { transform: translateY(0); } }
-  @keyframes press { 0%, 80% { transform: none; } 88% { transform: translateY(1px); border-bottom-width: 1px; } 100% { transform: none; } }
+  .cursor { position: absolute; left: 0; right: 0; top: 0; height: 32px; border-radius: var(--r-2); border: 1px solid var(--signal); background: var(--raised); }
+  :global(.in) .cursor { animation: as-next-go 6s var(--ease) infinite; }
+  :global(.in) kbd { animation: as-next-press 3s var(--ease) infinite; }
+  @keyframes as-next-go { 0%, 45% { transform: translateY(0); } 55%, 95% { transform: translateY(36px); } 100% { transform: translateY(0); } }
+  @keyframes as-next-press { 0%, 80% { transform: none; } 88% { transform: translateY(1px); border-bottom-width: 1px; } 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .cursor, :global(.in) kbd { animation: none; }
   }

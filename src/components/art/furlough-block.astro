@@ -24,18 +24,18 @@ let n = 0;
 
 <style>
   .tiles { display: grid; grid-template-columns: repeat(4, 56px); gap: 16px; align-self: center; }
-  .tile { position: relative; width: 56px; height: 56px; border-radius: 15px; background: var(--raised); border: 1px solid var(--edge); display: grid; place-items: center; }
+  .tile { position: relative; width: 56px; height: 56px; border-radius: var(--r-4); background: var(--raised); border: 1px solid var(--edge); display: grid; place-items: center; }
   .tile i { display: block; width: 20px; height: 20px; background: var(--edge-strong); }
   .circle { border-radius: 50%; }
-  .square { border-radius: 5px; }
+  .square { border-radius: var(--r-2); }
   .tri { clip-path: polygon(50% 8%, 95% 92%, 5% 92%); }
   .lock {
     position: absolute; inset: -1px; border-radius: inherit; display: grid; place-items: center;
-    background: color-mix(in srgb, var(--ground) 72%, transparent); border: 1px solid var(--cream); color: var(--cream);
+    background: color-mix(in srgb, var(--ground) 72%, transparent); border: 1px solid var(--stop); color: var(--stop);
     opacity: 0; transform: scale(0.8);
   }
-  :global(.in) .lock { animation: lock 6s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.35s); }
-  @keyframes lock {
+  :global(.in) .lock { animation: furlough-block-lock 6s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.35s); }
+  @keyframes furlough-block-lock {
     0%, 8% { opacity: 0; transform: scale(0.8); }
     16%, 80% { opacity: 1; transform: none; }
     90%, 100% { opacity: 0; transform: scale(0.8); }

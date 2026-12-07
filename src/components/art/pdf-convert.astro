@@ -30,21 +30,22 @@ const pages = [0, 1, 2];
   .pdf { position: relative; width: 96px; height: 128px; }
   .page {
     position: absolute; inset: 0; padding: 14px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px;
-    border: 1px solid var(--edge-strong); border-radius: 6px; background: var(--raised);
+    border: 1px solid var(--line); border-radius: var(--r-2); background: var(--raised);
     transform: translate(calc(var(--n) * 6px), calc(var(--n) * -6px));
   }
-  .page i, .shot i { display: block; height: 5px; border-radius: 3px; background: var(--edge-strong); }
+  .page i, .shot i { display: block; height: 5px; border-radius: var(--r-1); background: var(--edge-strong); }
   .page i:nth-child(2), .shot i:nth-child(2) { width: 70%; }
   .page i:nth-child(3), .shot i:nth-child(3) { width: 85%; }
   .pdf small { position: absolute; left: 0; right: 0; bottom: -24px; text-align: center; font: 500 11px/1 var(--mono); color: var(--faint); }
   .arrow { font-size: 20px; color: var(--faint); }
-  .mail { width: 210px; border: 1px solid var(--edge-strong); border-radius: 10px; background: var(--raised); overflow: hidden; }
+  .mail { width: 210px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); overflow: hidden; }
   .field { padding: 10px 12px; font-size: 12px; color: var(--cream); border-bottom: 1px solid var(--edge); }
   .field b { font-weight: 500; color: var(--faint); margin-right: 6px; }
   .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; box-sizing: border-box; }
-  .shot { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border: 1px solid var(--edge); border-radius: 5px; background: var(--ground); }
-  :global(.in) .shot { animation: drop 6s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.45s); }
-  @keyframes drop { 0% { opacity: 0; transform: translateX(-14px); } 10%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  .shot { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--ground); }
+  :global(.in) .shot { animation: pdf-convert-drop 6s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.45s); }
+  @keyframes pdf-convert-drop { 0% { opacity: 0; transform: translateX(-14px); } 10%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+  @media (max-width: 520px) { .convert { gap: 14px; } .mail { width: 168px; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .shot { animation: none; }
   }

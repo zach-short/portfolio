@@ -17,16 +17,16 @@ const folders = ['~/code/api', '~/code/web', '~/code/notes'];
 
 <style>
   .fan { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); align-self: center; }
-  .profile { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--cream); background: var(--raised); color: var(--muted); font: 500 13px/1 var(--mono); }
+  .profile { padding: 9px 16px; border-radius: var(--r-3); border: 1px solid var(--signal); background: var(--raised); color: var(--muted); font: 500 13px/1 var(--mono); }
   .profile b { color: var(--cream); font-weight: 500; }
-  .lines { width: 100%; height: 44px; fill: none; stroke: var(--edge-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .lines { width: 100%; height: 44px; fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .lines path { stroke-dasharray: 1; stroke-dashoffset: 0; }
   .folders { display: flex; justify-content: space-between; width: 100%; gap: 8px; }
-  .folder { padding: 8px 10px; border-radius: 9px; border: 1px solid var(--edge-strong); background: var(--raised); color: var(--muted); font: 500 11.5px/1 var(--mono); white-space: nowrap; }
-  :global(.in) .lines path { animation: draw 5s var(--ease) infinite; }
-  :global(.in) .folder { animation: get 5s var(--ease) infinite; animation-delay: calc(var(--n) * 0.15s); }
-  @keyframes draw { 0% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
-  @keyframes get { 0%, 28% { color: var(--muted); border-color: var(--edge-strong); } 36%, 88% { color: var(--cream); border-color: var(--cream); } 100% { color: var(--muted); border-color: var(--edge-strong); } }
+  .folder { padding: 8px 10px; border-radius: var(--r-3); border: 1px solid var(--line); background: var(--raised); color: var(--muted); font: 500 11.5px/1 var(--mono); white-space: nowrap; }
+  :global(.in) .lines path { animation: pc-profile-draw 5s var(--ease) infinite; }
+  :global(.in) .folder { animation: pc-profile-get 5s var(--ease) infinite; animation-delay: calc(var(--n) * 0.15s); }
+  @keyframes pc-profile-draw { 0% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  @keyframes pc-profile-get { 0%, 28% { color: var(--muted); border-color: var(--line); } 36%, 88% { color: var(--cream); border-color: var(--signal); } 100% { color: var(--muted); border-color: var(--line); } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .lines path, :global(.in) .folder { animation: none; }
   }

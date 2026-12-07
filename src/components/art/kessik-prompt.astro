@@ -14,20 +14,20 @@
 </div>
 
 <style>
-  .box { align-self: center; width: min(100%, 290px); padding: 16px; border-radius: 16px; border: 1px solid var(--edge-strong); background: var(--raised); display: flex; flex-direction: column; gap: 14px; }
-  .text { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: 10px; background: var(--ground); border: 1px solid var(--edge); }
+  .box { align-self: center; width: min(100%, 290px); padding: 16px; border-radius: var(--r-4); border: 1px solid var(--line); background: var(--raised); display: flex; flex-direction: column; gap: 14px; }
+  .text { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: var(--r-3); background: var(--ground); border: 1px solid var(--edge); }
   .text span { height: 8px; border-radius: 99px; background: var(--edge-strong); transform-origin: left; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .btn { font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--edge-strong); color: var(--muted); }
+  .btn { font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
   .send { background: var(--cream); border-color: var(--cream); color: var(--ground); font-weight: 600; }
   .note { font-size: 11px; color: var(--faint); text-align: right; }
-  :global(.in) .text span { animation: type 6s var(--ease) infinite; }
+  :global(.in) .text span { animation: kessik-prompt-type 6s var(--ease) infinite; }
   :global(.in) .text span:nth-child(2) { animation-delay: 0.3s; }
   :global(.in) .text span:nth-child(3) { animation-delay: 0.6s; }
   :global(.in) .text span:nth-child(4) { animation-delay: 0.9s; }
-  :global(.in) .text { animation: sent 6s var(--ease) infinite; }
-  @keyframes type { 0% { transform: scaleX(0); } 14%, 100% { transform: scaleX(1); } }
-  @keyframes sent { 0%, 60% { opacity: 1; transform: none; } 72%, 88% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
+  :global(.in) .text { animation: kessik-prompt-sent 6s var(--ease) infinite; }
+  @keyframes kessik-prompt-type { 0% { transform: scaleX(0); } 14%, 100% { transform: scaleX(1); } }
+  @keyframes kessik-prompt-sent { 0%, 60% { opacity: 1; transform: none; } 72%, 88% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) .text span, :global(.in) .text { animation: none; }
   }

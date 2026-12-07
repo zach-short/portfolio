@@ -19,15 +19,15 @@ const checks = ['rules files present', 'conventions match', 'gate list matches w
 </div>
 
 <style>
-  .panel { align-self: center; width: min(100%, 300px); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--edge-strong); background: var(--raised); font: 500 12.5px/1 var(--mono); }
+  .panel { align-self: center; width: min(100%, 300px); padding: 18px 20px; border-radius: var(--r-4); border: 1px solid var(--line); background: var(--raised); font: 500 12.5px/1 var(--mono); }
   .head { color: var(--faint); margin-bottom: 14px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; color: var(--muted); }
   li { display: flex; gap: 10px; }
-  .tick { color: var(--cream); width: 12px; }
+  .tick { color: var(--ok); width: 12px; }
   .update { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--edge); color: var(--muted); display: flex; justify-content: space-between; }
-  .update b { color: var(--ground); background: var(--cream); border-radius: 99px; padding: 3px 8px; font-weight: 600; font-family: var(--body); font-size: 11px; }
-  :global(.in) li, :global(.in) .update { animation: tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
-  @keyframes tick { 0% { opacity: 0.12; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.12; } }
+  .update b { color: var(--wait); background: color-mix(in srgb, var(--wait) 16%, transparent); border-radius: 99px; padding: 3px 8px; font-weight: 600; font-family: var(--body); font-size: 11px; }
+  :global(.in) li, :global(.in) .update { animation: pc-doctor-tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
+  @keyframes pc-doctor-tick { 0% { opacity: 0.12; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.12; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.in) li, :global(.in) .update { animation: none; }
   }

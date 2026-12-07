@@ -13,15 +13,15 @@ import LockIcon from './lock-icon.astro';
 <style>
   .phone {
     align-self: center; width: 160px; height: 220px; padding: 28px 20px 0; box-sizing: border-box;
-    border: 1.5px solid var(--edge-strong); border-radius: 28px; background: var(--raised);
+    border: 1px solid var(--line); border-radius: var(--r-device); background: var(--raised);
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  .icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--cream); border: 1px solid var(--edge-strong); margin-bottom: 8px; }
+  .icon { width: 56px; height: 56px; border-radius: var(--r-4); display: grid; place-items: center; color: var(--stop); border: 1px solid var(--line); margin-bottom: 8px; }
   .bar { width: 70%; height: 8px; border-radius: 99px; background: var(--edge-strong); }
   .bar.wide { width: 90%; height: 10px; background: var(--faint); }
   .close { margin-top: auto; margin-bottom: 20px; width: 100%; text-align: center; padding: 11px 0; border-radius: 99px; background: var(--cream); color: var(--ground); font-size: 14px; font-weight: 600; }
-  :global(.in) .close { animation: pulse 2.4s var(--ease) infinite; }
-  @keyframes pulse {
+  :global(.in) .close { animation: furlough-shield-pulse 2.4s var(--ease) infinite; }
+  @keyframes furlough-shield-pulse {
     0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cream) 35%, transparent); }
     60% { box-shadow: 0 0 0 12px transparent; }
   }
