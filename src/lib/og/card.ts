@@ -61,6 +61,11 @@ function wall(t: Tokens): SatoriNode[] {
   ];
 }
 
+// The site's title face (`--display` and its weight and tracking in `global.css`), so a card's
+// title is set like the title of the page it previews. The `zs` mark and the icon keep the face
+// they were drawn in.
+const TITLE_FACE = { fontFamily: 'Newsreader', fontWeight: 300 } as const;
+
 function wordmark(t: Tokens): SatoriNode {
   return text({ fontFamily: 'Bricolage Display', fontWeight: 700, fontSize: 52, letterSpacing: '-0.03em', color: t.cream }, 'zs');
 }
@@ -72,12 +77,13 @@ function eyebrow(t: Tokens, label: string): SatoriNode {
   );
 }
 
-// The largest size at which the title is expected to fit `maxHeight` px. Bricolage Bold runs
-// about 0.52 em per character; the estimate is deliberately a little wide so a long title
-// shrinks rather than overflows.
+// The largest size at which the title is expected to fit `maxHeight` px. Newsreader Light runs
+// about 0.5 em per character in a title with a capital on each word, measured on the card file
+// with its tracking. The estimate is a little wide because a line never fills to its end, so a
+// long title shrinks rather than overflows.
 function titleSize(title: string, width: number, maxHeight: number): number {
   for (const size of [118, 104, 92, 80, 70, 62, 54]) {
-    const lines = Math.ceil((title.length * size * 0.56) / width);
+    const lines = Math.ceil((title.length * size * 0.54) / width);
     if (lines * size * 1.02 <= maxHeight) return size;
   }
   return 48;
@@ -129,7 +135,7 @@ function phones(t: Tokens, screens: string[]): SatoriNode[] {
 function figure(t: Tokens, digits: string): SatoriNode {
   const size = Math.min(520, Math.round(580 / (0.58 * digits.length)));
   return box(
-    { position: 'absolute', right: 40, top: 70, fontFamily: 'Bricolage Display', fontWeight: 700, fontSize: size, lineHeight: 1, color: withAlpha(t.accent, 0.11) },
+    { position: 'absolute', right: 40, top: 70, ...TITLE_FACE, fontSize: size, lineHeight: 1, color: withAlpha(t.accent, 0.11) },
     text({}, digits),
   );
 }
@@ -144,7 +150,7 @@ function copy(t: Tokens, card: Card, width: number): SatoriNode {
   return box(
     { flexDirection: 'column', gap: 22, width },
     eyebrow(t, card.eyebrow),
-    text({ fontFamily: 'Bricolage Display', fontWeight: 700, fontSize: titleSize(card.title, width, room), lineHeight: 1.02, letterSpacing: '-0.025em', color: t.cream, textWrap: 'balance' }, card.title),
+    text({ ...TITLE_FACE, fontSize: titleSize(card.title, width, room), lineHeight: 1.02, letterSpacing: '-0.035em', color: t.cream, textWrap: 'balance' }, card.title),
     card.blurb ? text({ fontFamily: 'Onest', fontWeight: 400, fontSize: 32, lineHeight: 1.42, color: t.muted, display: 'block', lineClamp: 2 }, card.blurb) : undefined,
   );
 }

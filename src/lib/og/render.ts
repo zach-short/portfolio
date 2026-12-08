@@ -11,6 +11,7 @@ import { readTokens, type Tokens } from '@/src/lib/og/tokens';
 // read woff2. `fonts/subset.py` regenerates them from `public/fonts`.
 const FONTS = [
   { name: 'Bricolage Display', file: 'BricolageGrotesque_72pt-Bold.ttf', weight: 700 },
+  { name: 'Newsreader', file: 'Newsreader-Light.ttf', weight: 300 },
   { name: 'Onest', file: 'Onest-Regular.ttf', weight: 400 },
   { name: 'Onest', file: 'Onest-SemiBold.ttf', weight: 600 },
   { name: 'Onest', file: 'Onest-Bold.ttf', weight: 700 },
@@ -20,7 +21,7 @@ const FONTS = [
 export interface RenderKit {
   root: string;
   tokens: Tokens;
-  fonts: { name: string; data: Buffer; weight: 400 | 500 | 600 | 700; style: 'normal' }[];
+  fonts: { name: string; data: Buffer; weight: 300 | 400 | 500 | 600 | 700; style: 'normal' }[];
   grain: Buffer;
   screens: Map<string, string>;
 }

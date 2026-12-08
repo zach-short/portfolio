@@ -5,13 +5,19 @@ repo root:  python3 src/lib/og/fonts/subset.py   (needs fonttools and brotli)
 
 Latin-1 plus the few punctuation marks the copy uses. A character outside that range renders as
 the font's .notdef box, so widen `UNICODES` before putting such a title on a card.
+
+Newsreader has an optical-size axis, and satori draws a variable font at its default, which is
+the text cut (16). A browser sets the axis from the size of the type, so the site's titles show
+the display cut. `PINNED` fixes the axis at its top (72) to give the cards the same letters.
 """
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 SOURCES = 'public/fonts'
 OUT = 'src/lib/og/fonts'
-FILES = ['BricolageGrotesque_72pt-Bold', 'Onest-Regular', 'Onest-SemiBold', 'Onest-Bold', 'GeistMono-Medium']
+FILES = ['BricolageGrotesque_72pt-Bold', 'Newsreader-Light', 'Onest-Regular', 'Onest-SemiBold', 'Onest-Bold', 'GeistMono-Medium']
+PINNED = {'Newsreader-Light': {'opsz': 72}}
 UNICODES = (
     list(range(0x20, 0x7F))
     + list(range(0xA0, 0x100))
@@ -20,6 +26,8 @@ UNICODES = (
 
 for name in FILES:
     font = TTFont(f'{SOURCES}/{name}.woff2')
+    if name in PINNED:
+        font = instancer.instantiateVariableFont(font, PINNED[name])
     options = subset.Options()
     options.layout_features = ['*']
     options.name_IDs = ['*']
