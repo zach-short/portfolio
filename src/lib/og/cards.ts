@@ -39,7 +39,7 @@ function projectCard(project: Project): Card {
     path: storyPath(project) ?? `/projects/${project.slug}`,
     eyebrow: 'Project',
     title: project.title,
-    blurb: firstSentence(project.blurb),
+    blurb: project.cardLine ?? firstSentence(project.blurb),
     chips: project.tech,
     art: artFile(project),
   };

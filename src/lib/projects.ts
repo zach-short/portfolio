@@ -1,5 +1,6 @@
 // The one description of a project on this site (PLAN.md BD-3). The home page and the story
-// page both read it; nothing else describes a project. The eight blurbs were rewritten plainly
+// page both read it; nothing else describes a project, but a share image the blurb does not fit
+// shows a shorter form of it (`cardLine`). The eight blurbs were rewritten plainly
 // on 2026-12-06 at Zach's request ("An iOS and Mac app to block apps on a schedule and with an
 // NFC tag" was his model), and every frame's eyebrow, headline and sub after them, so none of
 // this copy comes from docs/incomplete/project-stories/DESIGN.md any more. The terminal
@@ -137,6 +138,12 @@ export interface Project {
    */
   tag: string;
   blurb: string;
+  /**
+   * The description on the share image, for a project whose first blurb sentence is cut there:
+   * the image has two lines of 640 px beside the art. A shorter form of that sentence, in its
+   * own words and with no new fact.
+   */
+  cardLine?: string;
   tech: string[];
   /**
    * Where a reader can get the thing. Optional since 2026-10-16 because wk has no public home
@@ -469,6 +476,7 @@ const wk: Project = {
   tag: 'Git worktree CLI',
   blurb:
     'A CLI that makes git worktrees for running several coding agents at once, with the dependencies already installed.',
+  cardLine: 'A CLI that makes git worktrees for coding agents, with the dependencies installed.',
   tech: ['Go', 'Bubble Tea', 'APFS'],
   page: '/wk',
   display: 'terminal',
@@ -797,6 +805,7 @@ const automachy: Project = {
   tag: 'Party game',
   blurb:
     'A party board game for 2 to 8 players on Mac and Windows, with more than 40 minigames.',
+  cardLine: 'A party board game for 2 to 8 players, with more than 40 minigames.',
   tech: ['Godot', 'GDScript', 'macOS', 'Windows'],
   page: '/projects/automachy',
   display: 'desktop',
@@ -895,6 +904,7 @@ const usDeed: Project = {
   tag: 'Research database',
   blurb:
     'The public website and internal tool for DEED, a William & Mary database of democratic erosion events across all 50 U.S. states. Both run on sample data for now.',
+  cardLine: 'The website for DEED, a William & Mary database of democratic erosion events.',
   tech: ['Astro', 'Next.js', 'Postgres', 'D3'],
   link: 'https://us-deed.org',
   linkLabel: 'Go to site',
