@@ -169,6 +169,25 @@ export interface Project {
    * on alternate sides. `tabs` lists the headlines beside one large picture of the chosen frame.
    */
   layout?: 'grid' | 'rows' | 'staggered' | 'tabs';
+  /**
+   * How the page's head is set, so a project page shows what kind of thing it is before a word
+   * is read. `center` (the default) sets the name large and italic in the middle of an open
+   * screen. `left` sets it upright against the left edge, with the facts in a column beside the
+   * blurb. `prompt` is for a tool a reader types: the name is set in the mono face after a
+   * prompt and is typed in when the page loads.
+   */
+  hero?: 'center' | 'left' | 'prompt';
+  /**
+   * One sentence of opinion under the name: why the thing exists, in Zach's words. The blurb
+   * says what it is. Optional, and a project with none shows the blurb alone. The four set on
+   * 2026-12-07 are sentences from the copy this site had before the plain rewrite of 2026-12-06.
+   */
+  line?: string;
+  /**
+   * A capture shown grey and dim behind the name of a `center` head. A test on two pages
+   * (2026-12-07). It must read as a picture, so a screen that is mostly text does not work here.
+   */
+  backdrop?: ImageMetadata;
 }
 
 /** The home card's and the share image's picture of a project. */
@@ -183,6 +202,8 @@ export function coverOf(project: Project): ImageMetadata {
 const furlough: Project = {
   layout: 'rows',
   slug: 'furlough',
+  hero: 'left',
+  line: 'The app blocker with no unblock button.',
   title: 'Furlough',
   tag: 'iOS app blocker',
   blurb:
@@ -245,6 +266,9 @@ const furlough: Project = {
 // numbers in the docs (3', 5') and ship here as frames 3 and 4.
 const ezhomesteading: Project = {
   slug: 'ezhomesteading',
+  hero: 'center',
+  line: 'Food from down the road.',
+  backdrop: ezh02,
   title: 'EZHomesteading',
   tag: 'Local food marketplace',
   blurb:
@@ -300,6 +324,8 @@ const ezhomesteading: Project = {
 const emoney: Project = {
   layout: 'staggered',
   slug: 'emoney',
+  hero: 'left',
+  line: 'A Monopoly bank that never runs out of bills.',
   title: 'E-Money',
   tag: 'Multiplayer bank',
   blurb:
@@ -354,6 +380,7 @@ const emoney: Project = {
 const pdfmailer: Project = {
   layout: 'tabs',
   slug: 'pdfmailer',
+  hero: 'center',
   title: 'PDF Mailer',
   tag: 'Web app',
   blurb:
@@ -421,6 +448,8 @@ const pdfmailer: Project = {
 const wk: Project = {
   layout: 'rows',
   slug: 'wk',
+  hero: 'prompt',
+  line: 'Warm git workspaces for parallel coding agents.',
   title: 'wk',
   tag: 'Git worktree CLI',
   blurb:
@@ -534,6 +563,7 @@ $ jq '.hooks | keys' .claude/settings.local.json
 const personalConfig: Project = {
   layout: 'staggered',
   slug: 'personal-config',
+  hero: 'prompt',
   title: 'personal-config',
   tag: 'Agent setup CLI',
   blurb:
@@ -678,6 +708,7 @@ personal-config 0.9.0 is up to date.`,
 const kessik: Project = {
   layout: 'tabs',
   slug: 'kessik',
+  hero: 'left',
   title: 'Kessik',
   tag: 'Claude Code on iPhone',
   blurb:
@@ -744,6 +775,8 @@ const kessik: Project = {
 // time, and its page (`pages/projects/automachy.astro`) carries them, so the slug route skips it.
 const automachy: Project = {
   slug: 'automachy',
+  hero: 'center',
+  backdrop: automachy02,
   title: 'Automachy',
   tag: 'Party game',
   blurb:
@@ -794,6 +827,7 @@ const automachy: Project = {
 const buyIn: Project = {
   layout: 'staggered',
   slug: 'buy-in',
+  hero: 'left',
   title: 'Buy-In',
   tag: 'Poker night app',
   blurb:
@@ -838,6 +872,7 @@ const buyIn: Project = {
 const usDeed: Project = {
   layout: 'rows',
   slug: 'us-deed',
+  hero: 'center',
   title: 'US DEED',
   tag: 'Research database',
   blurb:
@@ -885,6 +920,7 @@ const usDeed: Project = {
 const agentStatus: Project = {
   layout: 'rows',
   slug: 'agent-status',
+  hero: 'prompt',
   title: 'agent-status.nvim',
   tag: 'Neovim plugin',
   blurb:

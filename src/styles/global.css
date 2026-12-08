@@ -10,6 +10,13 @@
 @font-face { font-family: 'Onest'; src: url('/fonts/Onest-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'Onest'; src: url('/fonts/Onest-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+/* Newsreader, the title face since 2026-12-07 (chosen by Zach from four on the live pages). The two
+   files hold the light weight only, in Latin, and keep the optical size axis, so a 160px name
+   gets the fine display cut and a 30px heading the sturdier one. They were made from the variable
+   files on Google Fonts with fonttools: instancer at wght 300, then the subset in
+   src/lib/og/fonts/subset.py without its arrows. Another weight needs new files. */
+@font-face { font-family: 'Newsreader'; src: url('/fonts/Newsreader-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('/fonts/Newsreader-LightItalic.woff2') format('woff2'); font-weight: 300; font-style: italic; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -59,13 +66,26 @@
   --r-4: 14px;
   --r-device: 24px;
 
-  --display: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --display-mid: var(--display);
-  --display-small: var(--display);
+  /* --display is for a title of 24px or more. The five values after it belong to the face and
+     must change with it: its one weight, its tracking, a factor that makes it look the size the
+     page asks for (a serif looks smaller than Onest at the same px), italic where the face has a
+     true italic, and the mean width of one letter in em, which a project page divides its width
+     by to keep a long name on one line. Smaller headings use --display-mid and --display-small,
+     which stay on the body face. */
+  --display: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --display-weight: 300;
+  --display-tracking: -0.035em;
+  --display-scale: 1.04;
+  --display-alt-style: italic;
+  --display-advance: 0.5;
   --body: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display-mid: var(--body);
+  --display-small: var(--body);
   --mono: 'Geist Mono', 'SF Mono', Menlo, Consolas, monospace;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* How strong the film grain over the page is. */
+  --grain: 0.055;
 }
 
 * { box-sizing: border-box; }
@@ -81,6 +101,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+/* Film grain over the whole page, above the nav, so flat greys get a little texture. It takes no
+   pointer events, and it is one 160px tile, so it costs one small image. */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: var(--grain);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 a { color: var(--cream); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -98,12 +124,12 @@ strong, b { color: var(--cream); font-weight: 600; }
 .eyebrow.pending { color: var(--pending); }
 .eyebrow.muted { color: var(--muted); }
 .display {
-  font-family: var(--display); font-weight: 700; letter-spacing: -0.025em; line-height: 1.02;
+  font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.02;
   color: var(--cream); text-wrap: balance; margin: 0;
 }
-h1.display { font-size: clamp(44px, 7.2vw, 80px); letter-spacing: -0.045em; }
-h2.display { font-weight: 700; font-size: clamp(30px, 4vw, 48px); letter-spacing: -0.035em; line-height: 1.06; }
-h3.display { font-weight: 600; font-size: 20px; letter-spacing: -0.015em; line-height: 1.2; }
+h1.display { font-size: calc(clamp(44px, 7.2vw, 80px) * var(--display-scale)); }
+h2.display { font-size: calc(clamp(30px, 4vw, 48px) * var(--display-scale)); line-height: 1.06; }
+h3.display { font-family: var(--display-small); font-weight: 600; font-size: 20px; letter-spacing: -0.015em; line-height: 1.2; }
 .lede { color: var(--muted); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; max-width: 52ch; text-wrap: pretty; }
 .mono { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .muted { color: var(--muted); }
@@ -143,13 +169,13 @@ h3.display { font-weight: 600; font-size: 20px; letter-spacing: -0.015em; line-h
 @media (max-width: 640px) { .wrap { width: min(1200px, 100% - 40px); } }
 
 /* Reveal */
-[data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); transition-delay: var(--d, 0s); }
+[data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0s); }
 [data-reveal].in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
 
 /* Prose. Ported ahead of the write-ups Phase 2 brings across; nothing in Phase 1 uses it. */
 .prose { max-width: 66ch; }
-.prose h2 { font-family: var(--display); font-weight: 600; font-size: 20px; letter-spacing: -0.015em; color: var(--cream); margin: 36px 0 8px; }
+.prose h2 { font-family: var(--display-small); font-weight: 600; font-size: 20px; letter-spacing: -0.015em; color: var(--cream); margin: 36px 0 8px; }
 .prose h2:first-child { margin-top: 0; }
 .prose p, .prose li { color: var(--muted); font-size: 16px; line-height: 1.65; }
 .prose p + p { margin-top: 12px; }
