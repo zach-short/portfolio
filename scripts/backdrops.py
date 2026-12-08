@@ -6,6 +6,9 @@ which are under ~/Developer on the Mac mini, so this runs there, or on a copy of
 
     python3 scripts/backdrops.py ~/Developer src/assets/projects
 
+Three marks are drawn here and need no source: the wk hive, the agent-status.nvim signal and the
+personal-config pages.
+
 It needs Pillow. The Automachy robot is `art/icon.svg` without its yellow `rect`, drawn as a
 1024px PNG (sharp does it: `sharp(svg, { density: 144 }).resize(1024).png()`), and this script
 reads it as `robot.png` at the top of the source folder.
@@ -14,10 +17,14 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 SRC = Path(sys.argv[1]).expanduser()
 OUT = Path(sys.argv[2])
+# The site's mono face, for the two marks that show text a terminal shows.
+MONO = Path(__file__).resolve().parent.parent / 'src/lib/og/fonts/GeistMono-Medium.ttf'
+# The drawn marks share these: one line weight, and three fills for clear, marked and main.
+LINE, MARKED, MAIN = 235, 46, 150
 
 # Slug: (source, options). `black` and `white` are the levels of lightness that become clear and
 # solid, so a dark ground falls away. `gain` turns a solid shape down, because it is louder than
@@ -110,6 +117,64 @@ def wk_hive():
     save('wk', im.resize((size // ss, size // ss), Image.LANCZOS))
 
 
+def agent_status_signal():
+    """The three states of a session, most urgent at the top, with the marks the plugin shows.
+
+    agent-status.nvim has no picture in its repository. Its whole subject is three states, and
+    its default marks for them are "!" (waits for you), "*" (busy) and "ok" (done), so the mark
+    is those three in the order the plugin sorts them. The one that waits is the lit one.
+    """
+    ss = 4
+    width, height = 300 * ss, 716 * ss
+    im = Image.new('L', (width, height), 0)
+    draw = ImageDraw.Draw(im)
+    stroke = 2 * ss
+    draw.rounded_rectangle((stroke, stroke, width - stroke, height - stroke), radius=58 * ss, outline=LINE, width=stroke)
+    font = ImageFont.truetype(str(MONO), 104 * ss)
+    cell, pad, gap = 196 * ss, 52 * ss, 22 * ss
+    for row, (mark, fill, ink) in enumerate((('!', MAIN, 0), ('*', MARKED, LINE), ('ok', 0, LINE))):
+        top = pad + row * (cell + gap)
+        draw.rounded_rectangle((pad, top, width - pad, top + cell), radius=34 * ss, fill=fill, outline=LINE, width=stroke)
+        # Centred on the ink, not on the line box: the face sets "*" high, as a raised mark.
+        ink_left, ink_top, ink_right, ink_bottom = draw.textbbox((0, 0), mark, font=font)
+        at = (width / 2 - (ink_left + ink_right) / 2, top + cell / 2 - (ink_top + ink_bottom) / 2)
+        draw.text(at, mark, font=font, fill=ink)
+    save('agent-status', im.resize((width // ss, height // ss), Image.LANCZOS))
+
+
+def personal_config_pages():
+    """Three of the documents the tool writes in a repository, as pages one behind the other.
+
+    personal-config has no picture in its repository, only captures of its terminal. What it
+    leaves in a repository is documents, and these three names are in every run's list
+    (docs/images/pc-dryrun.png there): the router an agent reads first, the ledger and the board.
+    """
+    ss = 4
+    width, height = 560 * ss, 600 * ss
+    im = Image.new('L', (width, height), 0)
+    draw = ImageDraw.Draw(im)
+    stroke = 2 * ss
+    font = ImageFont.truetype(str(MONO), 30 * ss)
+    page_w, page_h, fold = 372 * ss, 452 * ss, 46 * ss
+    pages = (('PASSOFF.md', 184, 4), ('HANDOFF.md', 94, 74), ('CLAUDE.md', 4, 144))
+    for index, (name, left, top) in enumerate(pages):
+        x, y = left * ss, top * ss
+        outline = [(x, y), (x + page_w - fold, y), (x + page_w, y + fold), (x + page_w, y + page_h), (x, y + page_h)]
+        front = index == len(pages) - 1
+        # A page hides the ones behind it, so its own area is cleared before its lines go on.
+        draw.polygon(outline, fill=MARKED if front else 0)
+        draw.line(outline + [outline[0]], fill=LINE, width=stroke, joint='curve')
+        draw.line([(x + page_w - fold, y), (x + page_w - fold, y + fold), (x + page_w, y + fold)], fill=LINE, width=stroke, joint='curve')
+        draw.text((x + 30 * ss, y + 40 * ss), name, font=font, fill=LINE, anchor='lm')
+        if front:
+            for row, (share, tone) in enumerate(((0.52, MAIN), (0.78, 96), (0.66, 96), (0.74, 96), (0.4, 96))):
+                line_y = y + (118 + row * 62) * ss
+                draw.line([(x + 30 * ss, line_y), (x + 30 * ss + (page_w - 60 * ss) * share, line_y)], fill=tone, width=12 * ss)
+    save('personal-config', im.resize((width // ss, height // ss), Image.LANCZOS))
+
+
 for slug, (source, options) in JOBS.items():
     from_art(slug, source, options)
 wk_hive()
+agent_status_signal()
+personal_config_pages()

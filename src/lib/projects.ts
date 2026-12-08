@@ -41,6 +41,8 @@ import kessikBackdrop from '@/src/assets/projects/kessik/backdrop.png';
 import automachyBackdrop from '@/src/assets/projects/automachy/backdrop.png';
 import buyInBackdrop from '@/src/assets/projects/buy-in/backdrop.png';
 import deedBackdrop from '@/src/assets/projects/us-deed/backdrop.png';
+import pcBackdrop from '@/src/assets/projects/personal-config/backdrop.png';
+import agentStatusBackdrop from '@/src/assets/projects/agent-status/backdrop.png';
 
 /**
  * A drawn picture for a card, in place of its capture: a simplified screen or a diagram that shows
@@ -209,8 +211,9 @@ export interface Project {
    * `backdrop.png` in the project's asset folder: the light parts of the source in white on a
    * clear ground, so the page only dims it. The project's share image shows the same file
    * (`og/cards.ts`). `scripts/backdrops.py` makes the files and names the source of each one in
-   * that project's own repository. The wk hive is the one that is drawn and not taken from a
-   * file: the capture of the real hive is mostly small labels.
+   * that project's own repository. Three are drawn and not taken from a file. The capture of
+   * the real wk hive is mostly small labels, and personal-config and agent-status.nvim have no
+   * picture in their repositories, so each of those two is a mark of what the tool shows.
    */
   backdrop?: ImageMetadata;
 }
@@ -587,6 +590,7 @@ const personalConfig: Project = {
   layout: 'staggered',
   slug: 'personal-config',
   hero: 'prompt',
+  backdrop: pcBackdrop,
   title: 'personal-config',
   tag: 'Agent setup CLI',
   blurb:
@@ -944,11 +948,12 @@ const usDeed: Project = {
 // Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise,
 // and Automachy goes after them on the same terms.
 // agent-status.nvim, added 2026-12-07. Drawings only: it is a plugin with no screen of its own
-// to capture, and its share image has no picture, because it has no backdrop.
+// to capture.
 const agentStatus: Project = {
   layout: 'rows',
   slug: 'agent-status',
   hero: 'prompt',
+  backdrop: agentStatusBackdrop,
   title: 'agent-status.nvim',
   tag: 'Neovim plugin',
   blurb:
