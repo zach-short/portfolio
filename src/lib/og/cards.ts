@@ -3,38 +3,34 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { formatSlug } from '@/src/lib/format-slug';
 import type { Card } from '@/src/lib/og/card';
 import { firstSentence } from '@/src/lib/og/text';
-import { coverOf, hasStory, projects, storyPath, type Project } from '@/src/lib/projects';
+import { hasStory, projects, storyPath, type Project } from '@/src/lib/projects';
 import { PAGE } from '@/src/lib/setup-copy';
 import { site } from '@/src/site';
 
 type Post = CollectionEntry<'leetcode'>;
 
-// A capture's file on disk. Astro serves an imported image as a Proxy whose `get` trap answers
-// `fsPath` and whose `has` trap does not, so an `in` check says no where a read says yes. Its own
-// types leave the property out. The render step needs the original, not the hashed copy the page
-// serves, and a `/_astro/` URL does not exist yet when this list is built.
-function screenFile(project: Project): string {
-  const { fsPath } = coverOf(project) as ImageMetadata & { fsPath?: string };
+// The file on disk of the art at the head of a project's page. A project with no backdrop gets
+// a share card without a picture. Astro serves an imported image as a Proxy whose `get` trap
+// answers `fsPath` and whose `has` trap does not, so an `in` check says no where a read says yes.
+// Its own types leave the property out. The render step needs the original, not the hashed copy
+// the page serves, and a `/_astro/` URL does not exist yet when this list is built.
+function artFile(project: Project): string | undefined {
+  if (!project.backdrop) return undefined;
+  const { fsPath } = project.backdrop as ImageMetadata & { fsPath?: string };
   if (fsPath) return fsPath;
-  throw new Error(`og cards: no file path on the first screen of "${project.slug}"`);
-}
-
-// A project with no capture and no cover gets a share card without a picture.
-function hasCapture(project: Project): boolean {
-  return Boolean(project.cover ?? project.frames[0]?.screen);
+  throw new Error(`og cards: no file path on the backdrop of "${project.slug}"`);
 }
 
 const titleCase = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
+// No picture: the home page is a list of names and shows none.
 function homeCard(): Card {
-  const withStory = projects.filter(hasStory);
   return {
     path: '/',
     eyebrow: site.name,
     // The h1 in `pages/index.astro`. Kept in step by hand: the page's copy is not importable.
     title: 'Apps and developer tools I built and ship.',
     chips: projects.map((project) => project.title),
-    screens: withStory.filter(hasCapture).slice(0, 2).map(screenFile),
   };
 }
 
@@ -45,7 +41,7 @@ function projectCard(project: Project): Card {
     title: project.title,
     blurb: firstSentence(project.blurb),
     chips: project.tech,
-    screens: hasCapture(project) ? [screenFile(project)] : [],
+    art: artFile(project),
   };
 }
 

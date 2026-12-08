@@ -14,16 +14,23 @@ export interface Card {
   chips?: string[];
   /** A line set in mono inside a glass pill: the command a visitor runs, or a complexity. */
   mono?: string;
-  /** Phone captures to show, as file paths (absolute, or from the repo root). One is upright; two overlap and tilt. */
-  screens?: string[];
+  /** The art at the head of the page this card previews, as a file path (absolute, or from the repo root). */
+  art?: string;
   /** A huge, faint figure behind the text. Only the LeetCode number uses it. */
   figure?: string;
 }
 
+/** A picture ready to draw: its data URI and the size it has in that data. */
+export interface Art {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
-// The captures' own aspect (`projects.ts`, BD-9): the phone is shaped to them so nothing crops.
-const SCREEN_ASPECT = 2622 / 1206;
+/** The room the art gets at the right of a card. The text column ends 24 px before it. */
+export const ART_BOX = { width: 400, height: 440 };
 
 export interface SatoriNode {
   type: string;
@@ -111,25 +118,18 @@ function pill(t: Tokens, line: string): SatoriNode {
   );
 }
 
-// `.thumb` on the home cards, scaled up: a hairline edge, a rounded bezel, a long soft shadow.
-function phone(t: Tokens, src: string, width: number, place: Style): SatoriNode {
-  const height = Math.round(width * SCREEN_ASPECT);
-  return box(
-    {
-      position: 'absolute', width, height, borderRadius: Math.round(width * 0.15), overflow: 'hidden',
-      border: `2px solid ${t.edgeStrong}`, background: t.ground, boxShadow: '0 40px 90px rgba(0, 0, 0, 0.6)', ...place,
-    },
-    { type: 'img', props: { src, width, height, style: { width, height, objectFit: 'cover' } } },
-  );
+/** The largest size at which a picture fits `ART_BOX` with its shape kept. */
+export function fitArt(size: { width: number; height: number }): { width: number; height: number } {
+  const scale = Math.min(ART_BOX.width / size.width, ART_BOX.height / size.height);
+  return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
 }
 
-function phones(t: Tokens, screens: string[]): SatoriNode[] {
-  if (screens.length === 0) return [];
-  if (screens.length === 1) return [phone(t, screens[0], 292, { left: 820, top: 66 })];
-  return [
-    phone(t, screens[0], 236, { left: 700, top: 118, transform: 'rotate(-6deg)' }),
-    phone(t, screens[1], 256, { left: 894, top: 56, transform: 'rotate(5deg)' }),
-  ];
+// `.backdrop` in `ProjectStory.astro`, as its left head sets it: the project's own art stands at
+// the right on the line the text ends on. The file is white on a clear ground, so the card only
+// dims it. The tone is above the page's 0.3 because a card is seen far smaller than a page.
+function artwork(picture: Art): SatoriNode {
+  const { width, height } = fitArt(picture);
+  return { type: 'img', props: { src: picture.src, width, height, style: { position: 'absolute', right: 64, bottom: 56, width, height, opacity: 0.42 } } };
 }
 
 function figure(t: Tokens, digits: string): SatoriNode {
@@ -164,14 +164,14 @@ function footer(t: Tokens, card: Card, width: number): SatoriNode {
   );
 }
 
-export function layout(t: Tokens, card: Card, screenData: string[]): SatoriNode {
-  // The column ends before the phones begin: the single phone starts at 820, the pair at 700.
-  const width = [960, 640, 620][screenData.length];
+export function layout(t: Tokens, card: Card, art?: Art): SatoriNode {
+  // The column ends before the art begins, at 736.
+  const width = art ? 640 : 960;
   return box(
     { position: 'relative', width: CARD_WIDTH, height: CARD_HEIGHT, background: t.ground, color: t.cream, fontFamily: 'Onest', overflow: 'hidden' },
     ...wall(t),
     card.figure ? figure(t, card.figure) : undefined,
-    ...phones(t, screenData),
+    art ? artwork(art) : undefined,
     box({ position: 'absolute', left: 72, top: 56 }, wordmark(t)),
     box({ position: 'absolute', left: 72, top: 128, width, height: BAND, flexDirection: 'column', justifyContent: 'center' }, copy(t, card, width)),
     box({ position: 'absolute', left: 72, bottom: 56, width }, footer(t, card, width)),

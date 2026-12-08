@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 
-import { CARD_HEIGHT, CARD_WIDTH, iconLayout, layout, type Card } from '@/src/lib/og/card';
+import { ART_BOX, CARD_HEIGHT, CARD_WIDTH, iconLayout, layout, type Art, type Card } from '@/src/lib/og/card';
 import { readTokens, type Tokens } from '@/src/lib/og/tokens';
 
 // The site's own faces, subset to Latin and converted from woff2 to ttf, because satori cannot
@@ -23,7 +23,7 @@ export interface RenderKit {
   tokens: Tokens;
   fonts: { name: string; data: Buffer; weight: 300 | 400 | 500 | 600 | 700; style: 'normal' }[];
   grain: Buffer;
-  screens: Map<string, string>;
+  art: Map<string, Art>;
 }
 
 /** Everything a render needs that does not change from card to card, read once per build. */
@@ -33,7 +33,7 @@ export async function loadKit(root: string): Promise<RenderKit> {
     FONTS.map(async ({ name, file, weight }) => ({ name, weight, style: 'normal' as const, data: await readFile(join(fontDir, file)) })),
   );
   const css = await readFile(join(root, 'src/styles/global.css'), 'utf8');
-  return { root, tokens: readTokens(css), fonts, grain: await grainTile(root), screens: new Map() };
+  return { root, tokens: readTokens(css), fonts, grain: await grainTile(root), art: new Map() };
 }
 
 // `.wall-grain`: the site's noise tile, 85 px, laid over the frame at 7 % with an overlay blend.
@@ -42,20 +42,23 @@ async function grainTile(root: string): Promise<Buffer> {
   return sharp(join(root, 'public/noise.png')).resize(85, 85).toColourspace('srgb').ensureAlpha(0.07).png().toBuffer();
 }
 
-// A capture is about a megabyte of PNG, and the card draws it under 300 px wide. Embedding the
-// original would put it in every card's SVG; this is the size it is drawn at, twice over.
-async function screenData(kit: RenderKit, path: string): Promise<string> {
-  const cached = kit.screens.get(path);
+// The art goes into the card's SVG as data, so it is cut to the room the card gives it, twice
+// over to stay sharp. It stays a PNG because its ground is clear.
+async function artData(kit: RenderKit, path: string): Promise<Art> {
+  const cached = kit.art.get(path);
   if (cached) return cached;
-  const jpeg = await sharp(resolve(kit.root, path)).resize({ width: 600 }).jpeg({ quality: 82 }).toBuffer();
-  const uri = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
-  kit.screens.set(path, uri);
-  return uri;
+  const { data, info } = await sharp(resolve(kit.root, path))
+    .resize({ width: ART_BOX.width * 2, height: ART_BOX.height * 2, fit: 'inside', withoutEnlargement: true })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const art = { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height };
+  kit.art.set(path, art);
+  return art;
 }
 
 export async function renderCard(kit: RenderKit, card: Card): Promise<Buffer> {
-  const screens = await Promise.all((card.screens ?? []).map((path) => screenData(kit, path)));
-  const svg = await satori(layout(kit.tokens, card, screens) as Parameters<typeof satori>[0], {
+  const art = card.art ? await artData(kit, card.art) : undefined;
+  const svg = await satori(layout(kit.tokens, card, art) as Parameters<typeof satori>[0], {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     fonts: kit.fonts,

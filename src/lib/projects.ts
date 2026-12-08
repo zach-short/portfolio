@@ -161,10 +161,13 @@ export interface Project {
    * `phone` (the default) shows each frame's `screen` on a phone. `terminal` is for command-line
    * tools, which have no phone screen: each frame's `terminal` shows in a wide window instead.
    * `desktop` is for a web app captured at desktop width: each frame's `screen` shows in a
-   * browser window, and `cover` stands in for the phone-shaped home card and share image.
+   * browser window.
    */
   display?: 'phone' | 'terminal' | 'desktop';
-  /** The picture on the home card and the share image, for a story that has no `screen`s. */
+  /**
+   * A phone-shaped picture for a story that has no `screen`s. Nothing reads it since 2026-12-08:
+   * the home page shows no pictures, and a share image shows the `backdrop`.
+   */
   cover?: ImageMetadata;
   /**
    * The diagram at the top of the project page. Since 2026-12-07 every page heads with one in
@@ -197,18 +200,12 @@ export interface Project {
    * illustration from the product, or the mark of the thing. A capture of a screen was tried
    * first (2026-12-07) and read as noise, because a screen is mostly small text. Each file is
    * `backdrop.png` in the project's asset folder: the light parts of the source in white on a
-   * clear ground, so the page only dims it. `scripts/backdrops.py` makes the files and names
-   * the source of each one in that project's own repository. The wk hive is the one that is
-   * drawn and not taken from a file: the capture of the real hive is mostly small labels.
+   * clear ground, so the page only dims it. The project's share image shows the same file
+   * (`og/cards.ts`). `scripts/backdrops.py` makes the files and names the source of each one in
+   * that project's own repository. The wk hive is the one that is drawn and not taken from a
+   * file: the capture of the real hive is mostly small labels.
    */
   backdrop?: ImageMetadata;
-}
-
-/** The home card's and the share image's picture of a project. */
-export function coverOf(project: Project): ImageMetadata {
-  const cover = project.cover ?? project.frames[0].screen;
-  if (!cover) throw new Error(`projects.ts: "${project.slug}" has no cover and no screen on its first frame`);
-  return cover;
 }
 
 // Furlough's five are frames 1, 2, 6, 8 and 10 of its ten (D8), renumbered 01–05 in source
@@ -937,7 +934,7 @@ const usDeed: Project = {
 // Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise,
 // and Automachy goes after them on the same terms.
 // agent-status.nvim, added 2026-12-07. Drawings only: it is a plugin with no screen of its own
-// to capture, and its share image has no picture, like Buy-In and US DEED.
+// to capture, and its share image has no picture, because it has no backdrop.
 const agentStatus: Project = {
   layout: 'rows',
   slug: 'agent-status',
