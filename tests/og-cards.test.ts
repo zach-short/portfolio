@@ -20,7 +20,7 @@ describe('readTokens, against the real stylesheet', () => {
   });
 
   test('reads the ground the whole site sits on', () => {
-    expect(tokens.ground).toBe('#0F0D0B');
+    expect(tokens.ground).toBe('#0B0B0C');
   });
 });
 
