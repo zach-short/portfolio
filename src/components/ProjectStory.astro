@@ -25,7 +25,7 @@ const lead = (i: number) => !tabs && i === 0;
 // on its row. That one takes the full width.
 const wide = (i: number) =>
   (layout === 'grid' || layout === 'staggered') && (frames.length - 1) % 2 === 1 && i === frames.length - 1;
-const backdrop = hero === 'center' ? project.backdrop : undefined;
+const { backdrop } = project;
 
 const withStory = projects.filter(hasStory);
 const next = withStory[(withStory.indexOf(project) + 1) % withStory.length];
@@ -53,8 +53,16 @@ const transcript = (body: string) =>
   <header class:list={['head', `hero-${hero}`]} style={`--len: ${project.title.length}`}>
     {
       backdrop && (
-        <div class:list={['backdrop', { tall: backdrop.height > backdrop.width }]} aria-hidden="true">
-          <Image src={backdrop} alt="" width={1280} widths={[640, 1280]} sizes="(min-width: 1200px) 1200px, 100vw" loading="eager" />
+        <div class="backdrop" aria-hidden="true">
+          <Image
+            src={backdrop}
+            alt=""
+            widths={[Math.min(480, backdrop.width), Math.min(800, backdrop.width)]}
+            sizes="(min-width: 860px) 640px, 90vw"
+            format="avif"
+            quality={55}
+            loading="eager"
+          />
         </div>
       )
     }
@@ -181,19 +189,18 @@ const transcript = (body: string) =>
   }
   .hero-center .head-actions { justify-content: center; margin-top: 8px; }
   .hero-center .line { margin-top: -8px; }
-  /* A capture of the product behind the name: grey and dim, and it fades to the page on every
-     side, so it reads as a picture and the name stays the loudest thing. */
-  .hero-center { position: relative; isolation: isolate; }
+  /* The project's own art behind the name, in white and dim (`backdrop` in projects.ts), so the
+     name stays the loudest thing. In a center head it stands in the middle, behind the name. */
+  .head { position: relative; isolation: isolate; }
   .backdrop {
-    position: absolute; inset: -72px 0 0; z-index: -1; pointer-events: none; overflow: hidden;
-    -webkit-mask: radial-gradient(ellipse 62% 64% at 50% 46%, #000 12%, transparent 72%); mask: radial-gradient(ellipse 62% 64% at 50% 46%, #000 12%, transparent 72%);
-    animation: story-backdrop 2.2s var(--ease) both;
+    position: absolute; z-index: -1; pointer-events: none;
+    animation: story-backdrop 2.2s var(--ease) 0.15s both;
   }
-  .backdrop :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); opacity: 0.3; }
-  /* A phone capture is a narrow column in the middle. It is enlarged about the lower middle of
-     the screen, where a listing's photo is, so the bars and the small text fall outside the fade. */
-  .backdrop.tall { left: 50%; right: auto; width: min(520px, 88%); translate: -50% 0; }
-  .backdrop.tall :global(img) { object-position: 50% 74%; scale: 1.7; transform-origin: 50% 66%; }
+  .backdrop :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; opacity: var(--backdrop-tone); }
+  .hero-center { --backdrop-tone: 0.2; }
+  /* At most 640px wide, so the art is one object behind the name and not a wallpaper. */
+  .hero-center .backdrop { inset: -48px 0 -24px; display: grid; place-items: center; }
+  .hero-center .backdrop :global(img) { width: auto; height: auto; max-width: min(100%, 640px); max-height: 100%; }
   .hero-center .spec { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px 40px; margin-top: 20px; }
   .hero-center .spec div { display: flex; gap: 10px; }
 
@@ -215,6 +222,16 @@ const transcript = (body: string) =>
   .hero-left .blurb, .hero-prompt .blurb { grid-column: 1; }
   .hero-left .head-actions, .hero-prompt .head-actions { grid-column: 1; margin-top: 8px; }
   .hero-left .spec, .hero-prompt .spec { grid-column: 2; grid-row: 2 / span 3; padding-top: 6px; }
+  /* Here the art is an object on a shelf: it stands on the hairline under the name, at the right
+     end. It takes the name's row of the grid and rises into the space above it. The 12px is the
+     name's bottom margin, which is the distance from the hairline to the end of that row. Both
+     ends of the row and of the column are given, because an open end of a positioned grid item
+     runs to the edge of the whole grid. */
+  .hero-left, .hero-prompt { --backdrop-tone: 0.3; }
+  .hero-left .backdrop, .hero-prompt .backdrop {
+    grid-column: 2 / 3; grid-row: 1 / 2; inset: calc(-1 * clamp(40px, 9vh, 104px)) 0 12px 0;
+  }
+  .hero-left .backdrop :global(img), .hero-prompt .backdrop :global(img) { object-position: 100% 100%; }
   /* Under a typed name the sentence is a comment, in the same mono face. */
   .hero-prompt .line {
     max-width: none; color: var(--muted); font: 500 clamp(15px, 1.7cqw, 19px) / 1.5 var(--mono); letter-spacing: -0.02em;
@@ -241,13 +258,16 @@ const transcript = (body: string) =>
   @keyframes story-rule { from { transform: scaleX(0); } }
   @keyframes story-type { from { width: 0; } }
   @keyframes story-blink { 50% { opacity: 0; } }
-  @keyframes story-backdrop { from { opacity: 0; scale: 1.04; } }
+  @keyframes story-backdrop { from { opacity: 0; } }
   /* After a page change the view transition has already moved the name from the home page's row. */
   :global(html[data-swapped]) .display.name { animation: none; }
 
   @media (max-width: 760px) {
     .hero-left, .hero-prompt { grid-template-columns: minmax(0, 1fr); padding-top: clamp(48px, 9vh, 96px); }
     .hero-left .spec, .hero-prompt .spec { grid-column: 1; grid-row: auto; padding-top: 12px; }
+    /* One column: the art is behind the end of the name, so it is smaller and dimmer. */
+    .hero-left, .hero-prompt { --backdrop-tone: 0.16; }
+    .hero-left .backdrop, .hero-prompt .backdrop { grid-column: 1 / 2; left: 45%; top: -32px; }
     .hero-center { min-height: 0; padding-top: clamp(56px, 12vh, 120px); }
     .hero-center .spec { flex-direction: column; align-items: center; gap: 8px; }
   }

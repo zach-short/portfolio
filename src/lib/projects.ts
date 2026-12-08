@@ -31,6 +31,15 @@ import automachy02 from '@/src/assets/projects/automachy/02.png';
 import automachy03 from '@/src/assets/projects/automachy/03.png';
 import automachy04 from '@/src/assets/projects/automachy/04.png';
 import automachyCover from '@/src/assets/projects/automachy/cover.png';
+import furloughBackdrop from '@/src/assets/projects/furlough/backdrop.png';
+import ezhBackdrop from '@/src/assets/projects/ezhomesteading/backdrop.png';
+import emoneyBackdrop from '@/src/assets/projects/emoney/backdrop.png';
+import pdfmailerBackdrop from '@/src/assets/projects/pdfmailer/backdrop.png';
+import wkBackdrop from '@/src/assets/projects/wk/backdrop.png';
+import kessikBackdrop from '@/src/assets/projects/kessik/backdrop.png';
+import automachyBackdrop from '@/src/assets/projects/automachy/backdrop.png';
+import buyInBackdrop from '@/src/assets/projects/buy-in/backdrop.png';
+import deedBackdrop from '@/src/assets/projects/us-deed/backdrop.png';
 
 /**
  * A drawn picture for a card, in place of its capture: a simplified screen or a diagram that shows
@@ -184,8 +193,13 @@ export interface Project {
    */
   line?: string;
   /**
-   * A capture shown grey and dim behind the name of a `center` head. A test on two pages
-   * (2026-12-07). It must read as a picture, so a screen that is mostly text does not work here.
+   * A picture from the project's own art, shown dim behind the name: the app icon, an
+   * illustration from the product, or the mark of the thing. A capture of a screen was tried
+   * first (2026-12-07) and read as noise, because a screen is mostly small text. Each file is
+   * `backdrop.png` in the project's asset folder: the light parts of the source in white on a
+   * clear ground, so the page only dims it. `scripts/backdrops.py` makes the files and names
+   * the source of each one in that project's own repository. The wk hive is the one that is
+   * drawn and not taken from a file: the capture of the real hive is mostly small labels.
    */
   backdrop?: ImageMetadata;
 }
@@ -203,6 +217,7 @@ const furlough: Project = {
   layout: 'rows',
   slug: 'furlough',
   hero: 'left',
+  backdrop: furloughBackdrop,
   line: 'The app blocker with no unblock button.',
   title: 'Furlough',
   tag: 'iOS app blocker',
@@ -268,7 +283,7 @@ const ezhomesteading: Project = {
   slug: 'ezhomesteading',
   hero: 'center',
   line: 'Food from down the road.',
-  backdrop: ezh02,
+  backdrop: ezhBackdrop,
   title: 'EZHomesteading',
   tag: 'Local food marketplace',
   blurb:
@@ -325,6 +340,7 @@ const emoney: Project = {
   layout: 'staggered',
   slug: 'emoney',
   hero: 'left',
+  backdrop: emoneyBackdrop,
   line: 'A Monopoly bank that never runs out of bills.',
   title: 'E-Money',
   tag: 'Multiplayer bank',
@@ -381,6 +397,7 @@ const pdfmailer: Project = {
   layout: 'tabs',
   slug: 'pdfmailer',
   hero: 'center',
+  backdrop: pdfmailerBackdrop,
   title: 'PDF Mailer',
   tag: 'Web app',
   blurb:
@@ -449,6 +466,7 @@ const wk: Project = {
   layout: 'rows',
   slug: 'wk',
   hero: 'prompt',
+  backdrop: wkBackdrop,
   line: 'Warm git workspaces for parallel coding agents.',
   title: 'wk',
   tag: 'Git worktree CLI',
@@ -709,6 +727,7 @@ const kessik: Project = {
   layout: 'tabs',
   slug: 'kessik',
   hero: 'left',
+  backdrop: kessikBackdrop,
   title: 'Kessik',
   tag: 'Claude Code on iPhone',
   blurb:
@@ -776,7 +795,7 @@ const kessik: Project = {
 const automachy: Project = {
   slug: 'automachy',
   hero: 'center',
-  backdrop: automachy02,
+  backdrop: automachyBackdrop,
   title: 'Automachy',
   tag: 'Party game',
   blurb:
@@ -828,6 +847,7 @@ const buyIn: Project = {
   layout: 'staggered',
   slug: 'buy-in',
   hero: 'left',
+  backdrop: buyInBackdrop,
   title: 'Buy-In',
   tag: 'Poker night app',
   blurb:
@@ -873,6 +893,7 @@ const usDeed: Project = {
   layout: 'rows',
   slug: 'us-deed',
   hero: 'center',
+  backdrop: deedBackdrop,
   title: 'US DEED',
   tag: 'Research database',
   blurb:
