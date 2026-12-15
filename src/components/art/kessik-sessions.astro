@@ -1,5 +1,5 @@
 ---
-// The Sessions tab with the text cut to the names and folders. The phone locks; the dots keep going.
+// The Sessions tab with the text cut to the names and folders. The phone locks; the Mac keeps the sessions running.
 const sessions = [
   { name: 'api', folder: '~/Developer/api' },
   { name: 'web', folder: '~/Developer/web' },
@@ -11,8 +11,8 @@ const sessions = [
   <p class="title">Sessions</p>
   <ul>
     {
-      sessions.map((s, i) => (
-        <li style={`--n: ${i}`}>
+      sessions.map((s) => (
+        <li>
           <i />
           <span class="name">{s.name}</span>
           <span class="folder">{s.folder}</span>
@@ -20,12 +20,12 @@ const sessions = [
       ))
     }
   </ul>
-  <div class="locked">locked · still running</div>
+  <div class="locked">iPhone locked · Mac running</div>
 </div>
 
 <style>
   .phone {
-    position: relative; align-self: center; width: 220px; height: 220px; padding: 22px 18px 0; box-sizing: border-box;
+    position: relative; align-self: center; width: 220px; height: 248px; padding: 22px 18px 0; box-sizing: border-box;
     border: 1px solid var(--line); border-radius: var(--r-device); background: var(--raised); overflow: hidden;
   }
   .title { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 14px; }
@@ -36,13 +36,11 @@ const sessions = [
   .folder { font: 500 10.5px/1 var(--mono); color: var(--faint); }
   .locked {
     position: absolute; inset: 0; display: grid; place-items: center; padding-top: 80px;
-    background: color-mix(in srgb, var(--ground) 70%, transparent); color: var(--muted); font-size: 12px; opacity: 0;
+    background: color-mix(in srgb, var(--ground) 90%, transparent); color: var(--cream); font-size: 12px; opacity: 0;
   }
-  :global(.in) li i { animation: kessik-sessions-beat 1.6s ease-in-out infinite; animation-delay: calc(var(--n) * 0.3s); }
-  :global(.in) .locked { animation: kessik-sessions-lock 7s var(--ease) infinite; }
-  @keyframes kessik-sessions-beat { 50% { opacity: 0.25; } }
+  :global(.playing) .locked { animation: kessik-sessions-lock var(--cycle) var(--ease) infinite; }
   @keyframes kessik-sessions-lock { 0%, 35% { opacity: 0; } 42%, 85% { opacity: 1; } 92%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) li i, :global(.in) .locked { animation: none; }
+    :global(.playing) li i, :global(.playing) .locked { animation: none; }
   }
 </style>

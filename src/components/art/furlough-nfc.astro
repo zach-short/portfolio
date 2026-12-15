@@ -7,8 +7,6 @@ import LockIcon from './lock-icon.astro';
   <div class="phone">
     <span class="state closed"><LockIcon size={34} /></span>
     <span class="state open"><LockIcon open size={34} /></span>
-    <span class="ring" />
-    <span class="ring r2" />
   </div>
   <div class="tag">NFC</div>
 </div>
@@ -18,21 +16,17 @@ import LockIcon from './lock-icon.astro';
   .phone { position: relative; width: 112px; height: 200px; border-radius: var(--r-device); border: 1px solid var(--line); background: var(--raised); display: grid; place-items: center; }
   .state { grid-area: 1 / 1; color: var(--cream); transition: opacity 0.3s; }
   .open { opacity: 0; }
-  .ring { position: absolute; left: 100%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -6px; border-radius: 50%; border: 1px solid var(--signal); opacity: 0; }
   .tag {
     width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
     border: 1px solid var(--signal); color: var(--cream); font: 600 12px/1 var(--mono); letter-spacing: 0.04em;
   }
-  :global(.in) .tag { animation: furlough-nfc-tap 5s var(--ease) infinite; }
-  :global(.in) .ring { animation: furlough-nfc-ping 5s ease-out infinite; }
-  :global(.in) .r2 { animation-delay: 0.2s; }
-  :global(.in) .closed { animation: furlough-nfc-hide 5s step-end infinite; }
-  :global(.in) .open { animation: furlough-nfc-show 5s step-end infinite; }
-  @keyframes furlough-nfc-tap { 0%, 15% { transform: none; } 35%, 55% { transform: translateX(-56px); } 75%, 100% { transform: none; } }
-  @keyframes furlough-nfc-ping { 0%, 36% { opacity: 0; transform: scale(0.6); } 40% { opacity: 0.8; } 56%, 100% { opacity: 0; transform: scale(2.2); } }
+  :global(.playing) .tag { animation: furlough-nfc-tap var(--cycle) var(--ease) infinite; }
+  :global(.playing) .closed { animation: furlough-nfc-hide var(--cycle) step-end infinite; }
+  :global(.playing) .open { animation: furlough-nfc-show var(--cycle) step-end infinite; }
+  @keyframes furlough-nfc-tap { 0%, 27% { transform: none; } 35%, 55% { transform: translateX(-70px); } 63%, 100% { transform: none; } }
   @keyframes furlough-nfc-hide { 0% { opacity: 1; } 40% { opacity: 0; } 85% { opacity: 1; } }
   @keyframes furlough-nfc-show { 0% { opacity: 0; } 40% { opacity: 1; } 85% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .tag, :global(.in) .ring, :global(.in) .closed, :global(.in) .open { animation: none; }
+    :global(.playing) .tag, :global(.playing) .closed, :global(.playing) .open { animation: none; }
   }
 </style>

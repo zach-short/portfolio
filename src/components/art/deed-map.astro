@@ -1,6 +1,8 @@
 ---
 // A tile map of the states: one square each, placed roughly where the state is, shaded by a
 // made-up event count. Drawn this way so the picture is about the shading, not the borders.
+interface Props { still?: boolean }
+const { still } = Astro.props;
 const rows: number[][] = [
   [0, 10],
   [5, 9, 10],
@@ -18,10 +20,11 @@ const tiles = rows.flatMap((cols, row) =>
 ---
 
 <div class="wrap-map">
-<div class="map">
-  {tiles.map((t) => <span class={`t s${t.shade}`} style={`grid-column: ${t.col + 1}; grid-row: ${t.row + 1}; --x: ${t.col}`} />)}
+<small>2008 to 2024 · Example</small>
+<div class="map" data-beat={still ? undefined : 1}>
+  {tiles.map((t) => <span class={`t s${t.shade}`} style={`grid-column: ${t.col + 1}; grid-row: ${t.row + 1}`} />)}
 </div>
-<div class="key"><span>fewer</span><i class="s0" /><i class="s1" /><i class="s2" /><i class="s3" /><span>more events</span></div>
+<div class="key" data-beat={still ? undefined : 2}><span>fewer</span><i class="s0" /><i class="s1" /><i class="s2" /><i class="s3" /><span>more events</span></div>
 </div>
 
 <style>
@@ -35,9 +38,5 @@ const tiles = rows.flatMap((cols, row) =>
   .key { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--faint); }
   .key i { width: 12px; height: 12px; border-radius: var(--r-1); display: block; }
   .key span { margin: 0 4px; }
-  :global(.in) .t { animation: deed-map-sweep 6s var(--ease) infinite; animation-delay: calc(var(--x) * 0.08s); }
-  @keyframes deed-map-sweep { 0% { opacity: 0.2; transform: scale(0.85); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.2; transform: scale(0.85); } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .t { animation: none; }
-  }
+  small { color: var(--muted); font-size: 12px; }
 </style>

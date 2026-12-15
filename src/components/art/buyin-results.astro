@@ -5,7 +5,7 @@
     <polyline class="run" pathLength="1" points="0,100 30,92 60,104 90,80 120,86 150,62 180,70 210,48 240,56 270,34 300,26" />
     <circle class="end" cx="300" cy="26" r="4" />
   </svg>
-  <div class="labels"><span>Games</span><span class="total">+$185</span></div>
+  <div class="labels"><span>Games</span><span class="total" data-beat="3">+$185</span></div>
 </div>
 
 <style>
@@ -16,11 +16,11 @@
   .end { fill: var(--ok); }
   .labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--faint); }
   .total { font: 500 13px/1 var(--mono); color: var(--ok); }
-  :global(.in) .run { animation: buyin-results-draw 6s var(--ease) infinite; }
-  :global(.in) .end { animation: buyin-results-dot 6s var(--ease) infinite; }
-  @keyframes buyin-results-draw { 0% { stroke-dashoffset: 1; } 45%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+  :global(.playing) .run { animation: buyin-results-draw var(--cycle) var(--ease) infinite; }
+  :global(.playing) .end { animation: buyin-results-dot var(--cycle) var(--ease) infinite; }
+  @keyframes buyin-results-draw { 0% { stroke-dashoffset: 1; } 45%, 93% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
   @keyframes buyin-results-dot { 0%, 42% { opacity: 0; } 48%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .run, :global(.in) .end { animation: none; }
+    :global(.playing) .run, :global(.playing) .end { animation: none; }
   }
 </style>

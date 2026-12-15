@@ -3,7 +3,7 @@
   <div class="lane">
     <span class="label">Stricter</span>
     <div class="track">
-      <span class="dot fast" />
+      <span class="fast" />
     </div>
     <span class="when">Now</span>
   </div>
@@ -11,7 +11,6 @@
     <span class="label">Looser</span>
     <div class="track">
       <span class="fill" />
-      <span class="dot slow" />
     </div>
     <span class="when">24 h</span>
   </div>
@@ -25,20 +24,15 @@
   .when { color: var(--faint); font-variant-numeric: tabular-nums; }
   .track { position: relative; height: 2px; background: var(--edge-strong); }
   .fill { position: absolute; inset: 0; background: var(--wait); transform-origin: left; transform: scaleX(0); }
-  .dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--cream); }
-  .fast { background: var(--ok); }
-  .slow { background: var(--wait); }
+  .fast { position: absolute; inset: 0; background: var(--ok); transform-origin: left; }
   .cancel { grid-column: 2; justify-self: end; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
-  :global(.in) .fast { animation: furlough-delay-fast 6s var(--ease) infinite; }
-  :global(.in) .slow { animation: furlough-delay-slow 6s linear infinite; }
-  :global(.in) .fill { animation: furlough-delay-grow 6s linear infinite; }
-  @keyframes furlough-delay-fast { 0%, 5% { left: 0; } 12%, 100% { left: 100%; } }
-  @keyframes furlough-delay-slow { 0%, 5% { left: 0; } 95%, 100% { left: 100%; } }
-  @keyframes furlough-delay-grow { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+  :global(.playing) .fast { animation: furlough-delay-fast var(--cycle) var(--ease) infinite; }
+  :global(.playing) .fill { animation: furlough-delay-grow var(--cycle) linear infinite; }
+  @keyframes furlough-delay-fast { 0%, 5% { transform: scaleX(0); } 12%, 100% { transform: scaleX(1); } }
+  @keyframes furlough-delay-grow { 0%, 5% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .fast, :global(.in) .slow, :global(.in) .fill { animation: none; }
-    .fast { left: 100%; }
-    .slow { left: 40%; }
+    :global(.playing) .fast, :global(.playing) .fill { animation: none; }
+    .fast { transform: scaleX(1); }
     .fill { transform: scaleX(0.4); }
   }
 </style>

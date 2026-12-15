@@ -10,13 +10,13 @@ const lines = [
 ---
 
 <div class="search">
-  <div class="field"><span class="q">error</span><span class="count">3 matches</span></div>
+  <div class="field"><span class="q">error</span><span data-beat="3" class="count">3 matches</span></div>
   <ul>
     {
-      lines.map((l, i) => (
-        <li style={`--n: ${i}`}>
+      lines.map((l) => (
+        <li>
           <span class="bar" style={`width: ${l.before}%`} />
-          {l.match && <span class="hit">error</span>}
+          {l.match && <span data-beat="2" class="hit">error</span>}
           {l.after && <span class="bar" style={`width: ${l.after}%`} />}
         </li>
       ))
@@ -33,9 +33,4 @@ const lines = [
   li { display: flex; align-items: center; gap: 6px; height: 14px; }
   .bar { height: 7px; border-radius: 99px; background: var(--edge-strong); flex: 0 1 auto; }
   .hit { font: 500 11px/1 var(--mono); color: var(--ground); background: var(--signal); border-radius: var(--r-1); padding: 2px 4px; }
-  :global(.in) .hit { animation: kessik-search-hit 5s var(--ease) infinite; animation-delay: calc(var(--n) * 0.25s); }
-  @keyframes kessik-search-hit { 0%, 10% { opacity: 0.2; } 20%, 88% { opacity: 1; } 100% { opacity: 0.2; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .hit { animation: none; }
-  }
 </style>

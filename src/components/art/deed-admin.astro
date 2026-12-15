@@ -15,7 +15,7 @@ const rows = [
         <li class:list={{ edited: row.edited }}>
           <span class="state">{row.state}</span>
           <span class="bar" style={`width: ${row.w}%`} />
-          {row.edited && <span class="pen">edited</span>}
+          {row.edited && <span class="pen" data-beat="2">edited</span>}
         </li>
       ))
     }
@@ -23,7 +23,7 @@ const rows = [
   <ol class="history">
     <li>v1 created</li>
     <li>v2 category</li>
-    <li class="new">v3 date</li>
+    <li class="new" data-beat="3">v3 date</li>
   </ol>
 </div>
 
@@ -37,9 +37,4 @@ const rows = [
   .rows li.edited { border-color: var(--signal); }
   .history { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; font: 500 11px/1 var(--mono); color: var(--faint); }
   .history .new { color: var(--cream); }
-  :global(.in) .history .new, :global(.in) .pen { animation: deed-admin-edit 5s var(--ease) infinite; }
-  @keyframes deed-admin-edit { 0%, 20% { opacity: 0; transform: translateY(4px); } 28%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .history .new, :global(.in) .pen { animation: none; }
-  }
 </style>

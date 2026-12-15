@@ -4,12 +4,12 @@
 
 <div class="players">
   <div class="mode">
-    <div class="split"><span>P1</span><span>P2</span><span>P3</span><span>P4</span></div>
+    <div class="split"><span>P1</span><span data-beat="1">P2</span><span data-beat="1">P3</span><span data-beat="1">P4</span></div>
     <small>One computer</small>
   </div>
   <div class="mode">
     <div class="lan">
-      <span>P1</span><i /><span>P2</span><i /><span>P3</span>
+      <span>P1</span><i /><span data-beat="2">P2</span><i /><span data-beat="3">P3</span>
     </div>
     <small>Local network</small>
   </div>
@@ -24,12 +24,4 @@
   .lan { display: flex; flex-direction: column; align-items: center; width: 120px; }
   .lan span { width: 56px; height: 24px; border: 1px solid var(--line); }
   .lan i { width: 1px; height: 10px; background: var(--line); }
-  :global(.in) .split span { animation: am-players-on 4s var(--ease) infinite; }
-  :global(.in) .split span:nth-child(2) { animation-delay: 1s; }
-  :global(.in) .split span:nth-child(3) { animation-delay: 2s; }
-  :global(.in) .split span:nth-child(4) { animation-delay: 3s; }
-  @keyframes am-players-on { 0%, 20% { background: color-mix(in srgb, var(--signal) 35%, var(--raised)); } 30%, 100% { background: var(--raised); } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .split span { animation: none; }
-  }
 </style>

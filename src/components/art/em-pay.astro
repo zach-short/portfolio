@@ -3,10 +3,10 @@
 ---
 
 <div class="pay">
-  <div class="move"><span>Sam</span><b>Rent · $200</b><span>Alex</span></div>
+  <div class="move"><span>Sam</span><b data-beat="1">$200 rent →</b><span>Alex</span></div>
   <div class="phones">
-    <div class="phone"><small>Sam</small><span class="from">$1,300</span></div>
-    <div class="phone"><small>Alex</small><span class="to">$1,700</span></div>
+    <div class="phone"><small>Sam</small><div><span>$1,500</span><span class="from">$1,300</span></div></div>
+    <div class="phone"><small>Alex</small><div><span>$1,500</span><span class="to">$1,700</span></div></div>
   </div>
 </div>
 
@@ -20,11 +20,13 @@
   .phone small { font-size: 12px; color: var(--faint); }
   .phone span { font: 600 20px/1 var(--mono); color: var(--cream); font-variant-numeric: tabular-nums; }
   .phone .to { color: var(--ok); }
-  :global(.in) .move b { animation: em-pay-slide 6s var(--ease) infinite; }
-  :global(.in) .phone span { animation: em-pay-tick 6s var(--ease) infinite; }
-  @keyframes em-pay-slide { 0% { transform: translateX(-24px); opacity: 0; } 15% { opacity: 1; } 30%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
-  @keyframes em-pay-tick { 0%, 28% { opacity: 0.35; } 36%, 90% { opacity: 1; } 100% { opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .move b, :global(.in) .phone span { animation: none; }
+  .phone div { display: grid; }
+  .phone span { grid-area: 1 / 1; }
+  .phone span:first-child { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .phone span:first-child { animation: initial-balance var(--cycle) steps(1) infinite; }
+    :global(.playing) .phone span:last-child { animation: paid var(--cycle) steps(1) infinite; }
   }
+  @keyframes initial-balance { 0% { opacity: 1; } 36% { opacity: 0; } }
+  @keyframes paid { 0% { opacity: 0; } 36% { opacity: 1; } }
 </style>

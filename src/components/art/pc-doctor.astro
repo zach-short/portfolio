@@ -8,14 +8,14 @@ const checks = ['rules files present', 'conventions match', 'gate list matches w
   <ul>
     {
       checks.map((c, i) => (
-        <li style={`--n: ${i}`}>
+        <li data-beat={i < 2 ? 1 : 2}>
           <span class="tick">✓</span>
           {c}
         </li>
       ))
     }
   </ul>
-  <p class="update" style={`--n: ${checks.length}`}>update available <b>install?</b></p>
+  <p class="update" data-beat="3">update available <b>install?</b></p>
 </div>
 
 <style>
@@ -26,9 +26,4 @@ const checks = ['rules files present', 'conventions match', 'gate list matches w
   .tick { color: var(--ok); width: 12px; }
   .update { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--edge); color: var(--muted); display: flex; justify-content: space-between; }
   .update b { color: var(--wait); background: color-mix(in srgb, var(--wait) 16%, transparent); border-radius: 99px; padding: 3px 8px; font-weight: 600; font-family: var(--body); font-size: 11px; }
-  :global(.in) li, :global(.in) .update { animation: pc-doctor-tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
-  @keyframes pc-doctor-tick { 0% { opacity: 0.12; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.12; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) li, :global(.in) .update { animation: none; }
-  }
 </style>

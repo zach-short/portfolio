@@ -9,11 +9,11 @@ const rows = [
 
 <div class="limits">
   {
-    rows.map((row, i) => (
-      <div class:list={['row', { out: row.used >= row.limit }]} style={`--w: ${(row.used / row.limit) * 100}%; --n: ${i}`}>
+    rows.map((row) => (
+      <div class:list={['row', { out: row.used >= row.limit }]} style={`--w: ${(row.used / row.limit) * 100}%`}>
         <div class="top">
           <span class="name">{row.name}</span>
-          <span class="mins">{row.used} of {row.limit} min</span>
+          <span class="mins">{row.used === row.limit ? `${row.limit} min limit` : `${row.used} of ${row.limit} min`}</span>
           {row.used >= row.limit && <span class="blocked">Blocked</span>}
         </div>
         <div class="bar"><span /></div>
@@ -32,12 +32,12 @@ const rows = [
   .bar span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--muted); transform-origin: left; }
   .out .bar span { background: var(--stop); }
   .blocked { font-size: 12px; font-weight: 600; color: var(--stop); background: color-mix(in srgb, var(--stop) 16%, transparent); border-radius: 99px; padding: 2px 8px; opacity: 0; }
-  :global(.in) .bar span { animation: furlough-limits-fill 7s var(--ease) infinite; animation-delay: calc(var(--n) * 0.15s); }
-  :global(.in) .blocked { animation: furlough-limits-pop 7s var(--ease) infinite; }
-  @keyframes furlough-limits-fill { 0% { transform: scaleX(0); } 35%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  :global(.playing) .out .bar span { animation: furlough-limits-fill var(--cycle) linear infinite; }
+  :global(.playing) .blocked { animation: furlough-limits-pop var(--cycle) var(--ease) infinite; }
+  @keyframes furlough-limits-fill { 0% { transform: scaleX(0.6); } 35%, 95% { transform: scaleX(1); } 100% { transform: scaleX(0.6); } }
   @keyframes furlough-limits-pop { 0%, 36% { opacity: 0; transform: scale(0.8); } 42%, 84% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .bar span, :global(.in) .blocked { animation: none; }
+    :global(.playing) .out .bar span, :global(.playing) .blocked { animation: none; }
     .blocked { opacity: 1; }
   }
 </style>

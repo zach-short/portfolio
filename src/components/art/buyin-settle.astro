@@ -25,9 +25,9 @@ const payments = [
   <ul class="pays">
     {
       payments.map((p, i) => (
-        <li style={`--n: ${i}`}>
+        <li data-beat={i + 1}>
           <span>{p.line}</span>
-          <span class="venmo">Pay {p.amount}</span>
+          <span class="venmo" data-beat="3">Venmo {p.amount}</span>
         </li>
       ))
     }
@@ -43,9 +43,4 @@ const payments = [
   .pays { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--edge); display: flex; flex-direction: column; gap: 10px; }
   .pays li { display: flex; justify-content: space-between; align-items: center; color: var(--cream); }
   .venmo { font-size: 12px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 5px 11px; }
-  :global(.in) .pays li { animation: buyin-settle-pay 6s var(--ease) infinite; animation-delay: calc(0.6s + var(--n) * 0.5s); }
-  @keyframes buyin-settle-pay { 0% { opacity: 0; transform: translateY(6px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .pays li { animation: none; }
-  }
 </style>

@@ -12,7 +12,7 @@ const code = [40, 64, 28, 72, 52, 36];
     api · billing is waiting for you
   </div>
   <div class="toast second">
-    <small>agent-status</small>
+    <small>2 minutes later</small>
     api · billing is still waiting
   </div>
 </div>
@@ -30,12 +30,12 @@ const code = [40, 64, 28, 72, 52, 36];
   .toast small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--wait); }
   .first { top: 12px; }
   .second { top: 72px; opacity: 0; }
-  :global(.in) .first { animation: as-notify-first 8s var(--ease) infinite; }
-  :global(.in) .second { animation: as-notify-second 8s var(--ease) infinite; }
+  :global(.playing) .first { animation: as-notify-first var(--cycle) var(--ease) infinite; }
+  :global(.playing) .second { animation: as-notify-second var(--cycle) var(--ease) infinite; }
   @keyframes as-notify-first { 0%, 8% { opacity: 0; transform: translateX(24px); } 16%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
   @keyframes as-notify-second { 0%, 50% { opacity: 0; transform: translateX(24px); } 58%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .first, :global(.in) .second { animation: none; }
+    :global(.playing) .first, :global(.playing) .second { animation: none; }
     .second { opacity: 1; }
   }
 </style>

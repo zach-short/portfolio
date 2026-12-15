@@ -29,9 +29,9 @@ const pages = [1, 2, 3, 4];
   .shot i { display: block; height: 5px; border-radius: var(--r-1); background: var(--edge-strong); }
   .shot i:nth-child(3) { width: 75%; }
   .shot i:nth-child(4) { width: 60%; }
-  :global(.in) .scroll { animation: pdf-preview-read 8s var(--ease) infinite; }
-  @keyframes pdf-preview-read { 0%, 12% { transform: none; } 45%, 60% { transform: translateY(-164px); } 90%, 100% { transform: none; } }
+  :global(.playing) .scroll { animation: pdf-preview-read var(--cycle) var(--ease) infinite; }
+  @keyframes pdf-preview-read { 0%, 18% { transform: none; } 25%, 44% { transform: translateY(-82px); } 51%, 94% { transform: translateY(-176px); opacity: 1; } 99% { transform: translateY(-176px); opacity: 0; } 100% { transform: none; opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .scroll { animation: none; }
+    :global(.playing) .scroll { animation: none; }
   }
 </style>

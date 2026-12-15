@@ -1,24 +1,27 @@
 ---
-// One round: every player moves on the board, then everyone plays the same minigame, then again.
+const turns = [
+  { player: 'P1', spaces: 2, place: '1st', prize: 10 },
+  { player: 'P2', spaces: 1, place: '2nd', prize: 3 },
+];
 ---
-
 <div class="round">
-  <div class="step"><small>1</small>Every player takes a turn on the board</div>
-  <span class="arrow" />
-  <div class="step"><small>2</small>Everyone plays one minigame</div>
-  <span class="back">next round</span>
+  <small>Player</small><small>Board turn</small><small>Drag Strip</small>
+  {turns.map((turn, i) => (
+    <>
+      <b>{turn.player}</b>
+      <div class="track">
+        {[0, 1, 2].map(n => <span>{turn.spaces === n && <i data-beat={i + 1} />}</span>)}
+      </div>
+      <span data-beat="3">{turn.place} · +{turn.prize} coins</span>
+    </>
+  ))}
 </div>
-
 <style>
-  .round { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; width: min(100%, 280px); align-self: center; padding-right: 56px; }
-  .step { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); color: var(--cream); font-size: 13.5px; line-height: 1.35; }
-  .step small { font: 600 12px/1 var(--mono); color: var(--faint); }
-  .arrow { width: 1px; height: 26px; background: var(--line); }
-  .back { position: absolute; right: 0; top: 22px; bottom: 22px; width: 44px; border: 1px solid var(--line); border-left: 0; border-radius: 0 14px 14px 0; font-size: 11px; color: var(--faint); writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; padding-left: 10px; }
-  :global(.in) .step { animation: am-round-turn 6s var(--ease) infinite; }
-  :global(.in) .step:nth-child(3) { animation-delay: 3s; }
-  @keyframes am-round-turn { 0%, 45% { border-color: var(--signal); } 50%, 100% { border-color: var(--line); } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .step { animation: none; }
-  }
+  .round { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; align-self: center; width: min(100%, 330px); font: 500 12px var(--mono); color: var(--cream); }
+  small { color: var(--muted); font: 500 12px var(--body); }
+  b, .track { color: var(--signal); }
+  b:last-of-type, .track:last-of-type { color: var(--pending); }
+  .track { display: flex; gap: 4px; }
+  .track span { flex: 1; height: 30px; display: grid; place-items: center; background: var(--raised); border-radius: var(--r-2); }
+  i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
 </style>

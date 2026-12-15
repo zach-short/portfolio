@@ -13,9 +13,9 @@ const rows = [
     <small>4 people</small>
   </div>
   {rows.map((row, i) => (
-    <div class="row" style={`--n: ${i}`}>
+    <div class="row">
       <b>{row.field}</b>
-      <span class="chips">{row.people.map((p) => <span class="chip">{p}</span>)}</span>
+      <span class="chips" data-beat={i + 1}>{row.people.map((p) => <span class="chip">{p}</span>)}</span>
     </div>
   ))}
 </div>
@@ -30,9 +30,4 @@ const rows = [
   .row b { font-size: 12px; font-weight: 500; color: var(--faint); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font: 500 11px/1 var(--mono); color: var(--cream); background: var(--ground); border: 1px solid var(--edge); border-radius: 99px; padding: 5px 9px; }
-  :global(.in) .row .chip { animation: pdf-lists-add 7s var(--ease) infinite; animation-delay: calc(0.4s + var(--n) * 0.4s); }
-  @keyframes pdf-lists-add { 0% { opacity: 0; transform: scale(0.92); } 8%, 86% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .row .chip { animation: none; }
-  }
 </style>

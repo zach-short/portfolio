@@ -4,12 +4,12 @@ const owned = ['Elm Street', 'River Road'];
 ---
 
 <div class="buy">
-  <div class="deed"><small>From the bank</small><b>Harbor Avenue</b><span class="price">$280</span><span class="btn">Buy</span></div>
+  <div class="deed"><small>From the bank</small><b>Harbor Avenue</b><span class="price">$280</span><span class="btn" data-beat="1">Buy</span></div>
   <div class="card">
     <small>Your player card</small>
     <ul>
       {owned.map((name) => <li>{name}</li>)}
-      <li class="new">Harbor Avenue</li>
+      <li class="new" data-beat="2">Harbor Avenue</li>
     </ul>
   </div>
 </div>
@@ -24,9 +24,4 @@ const owned = ['Elm Street', 'River Road'];
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   li { font-size: 12.5px; color: var(--muted); padding: 6px 8px; border-radius: var(--r-2); background: var(--ground); border: 1px solid var(--edge); }
   li.new { color: var(--cream); border-color: var(--signal); }
-  :global(.in) li.new { animation: em-buy-land 6s var(--ease) infinite; }
-  @keyframes em-buy-land { 0%, 25% { opacity: 0; transform: translateX(-10px); } 35%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) li.new { animation: none; }
-  }
 </style>

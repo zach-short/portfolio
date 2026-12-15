@@ -35,11 +35,11 @@ const rows = [
   .wait .mark { color: var(--wait); }
   .age { font-family: var(--body); font-size: 11px; color: var(--faint); }
   .cursor { position: absolute; left: 0; right: 0; top: 0; height: 32px; border-radius: var(--r-2); border: 1px solid var(--signal); background: var(--raised); }
-  :global(.in) .cursor { animation: as-next-go 6s var(--ease) infinite; }
-  :global(.in) kbd { animation: as-next-press 3s var(--ease) infinite; }
-  @keyframes as-next-go { 0%, 45% { transform: translateY(0); } 55%, 95% { transform: translateY(36px); } 100% { transform: translateY(0); } }
-  @keyframes as-next-press { 0%, 80% { transform: none; } 88% { transform: translateY(1px); border-bottom-width: 1px; } 100% { transform: none; } }
+  :global(.playing) .cursor { animation: as-next-go var(--cycle) var(--ease) infinite; }
+  :global(.playing) kbd { animation: as-next-press 1.8s var(--ease) infinite; }
+  @keyframes as-next-go { 0%, 45% { transform: translateY(0); } 52%, 94% { transform: translateY(36px); } 100% { transform: translateY(0); } }
+  @keyframes as-next-press { 0%, 80% { transform: none; } 88% { transform: translateY(1px); } 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .cursor, :global(.in) kbd { animation: none; }
+    :global(.playing) .cursor, :global(.playing) kbd { animation: none; }
   }
 </style>

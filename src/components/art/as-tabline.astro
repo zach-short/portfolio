@@ -47,15 +47,16 @@ const lines = [72, 48, 86, 34, 60];
   .term { display: flex; flex-direction: column; gap: 9px; padding: 16px 14px 18px; }
   .term > span { height: 6px; border-radius: 99px; background: var(--edge-strong); }
   .term .prompt { height: auto; width: fit-content; background: none; font: 500 11px/1 var(--mono); color: var(--cream); opacity: 0; }
-  :global(.in) .flip { animation: as-tabline-tab 6s var(--ease) infinite; }
-  :global(.in) .flip .busy { animation: as-tabline-out 6s var(--ease) infinite; }
-  :global(.in) .flip .wait { animation: as-tabline-on 6s var(--ease) infinite; }
-  :global(.in) .term .prompt { animation: as-tabline-on 6s var(--ease) infinite; }
+  :global(.playing) .flip { animation: as-tabline-tab var(--cycle) var(--ease) infinite; }
+  :global(.playing) .flip .busy { animation: as-tabline-out var(--cycle) var(--ease) infinite; }
+  :global(.playing) .flip .wait { animation: as-tabline-on var(--cycle) var(--ease) infinite; }
+  :global(.playing) .term .prompt { animation: as-tabline-on var(--cycle) var(--ease) infinite; }
   @keyframes as-tabline-tab { 0%, 38% { color: var(--muted); background: transparent; } 45%, 92% { color: var(--cream); background: var(--surface); } 100% { color: var(--muted); } }
   @keyframes as-tabline-out { 0%, 38% { opacity: 1; } 45%, 92% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes as-tabline-on { 0%, 38% { opacity: 0; } 45%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  @media (max-width: 435px) { .tab.done { display: none; } .tab { flex: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .flip, :global(.in) .flip .busy, :global(.in) .flip .wait, :global(.in) .term .prompt { animation: none; }
+    :global(.playing) .flip, :global(.playing) .flip .busy, :global(.playing) .flip .wait, :global(.playing) .term .prompt { animation: none; }
     .flip .busy { opacity: 0; }
     .flip .wait, .term .prompt { opacity: 1; }
   }

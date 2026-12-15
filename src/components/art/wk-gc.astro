@@ -1,10 +1,10 @@
 ---
-// Each worktree gets a verdict and the reason for it. Only the removable one goes.
+// Each worktree gets a verdict and the reason for it. Clean, idle and merged trees can go.
 const rows = [
-  { name: 'wk/12', why: 'merged, clean', verdict: 'removable', goes: true },
+  { name: 'wk/12', why: 'merged, clean, idle', verdict: 'removable', goes: true },
   { name: 'wk/14', why: 'uncommitted changes', verdict: 'kept' },
   { name: 'wk/15', why: 'session running', verdict: 'skipped' },
-  { name: 'wk/9', why: 'merged, clean', verdict: 'removable', goes: true },
+  { name: 'wk/9', why: 'merged, clean, idle', verdict: 'removable', goes: true },
 ];
 ---
 
@@ -32,13 +32,13 @@ const rows = [
   .verdict { font-size: 11px; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
   .verdict.removable { border-color: transparent; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
   .verdict.kept { border-color: transparent; color: var(--wait); background: color-mix(in srgb, var(--wait) 14%, transparent); }
-  :global(.in) .goes { animation: wk-gc-remove 6s var(--ease) infinite; }
+  :global(.playing) .goes { animation: wk-gc-remove var(--cycle) var(--ease) infinite; }
   @keyframes wk-gc-remove {
     0%, 35% { opacity: 1; transform: none; }
-    50%, 80% { opacity: 0.12; transform: translateX(14px); }
+    42%, 93% { opacity: 0.12; transform: translateX(14px); }
     95%, 100% { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .goes { animation: none; }
+    :global(.playing) .goes { animation: none; }
   }
 </style>

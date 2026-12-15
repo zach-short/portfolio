@@ -1,119 +1,136 @@
 ---
-import type { Overview } from '@/src/lib/projects';
+import type { Project } from '@/src/lib/projects';
 
-interface Props {
-  overview: Overview;
-}
+import Race from './am-race.astro';
+import Map from './deed-map.astro';
+import Lock from './lock-icon.astro';
 
-// The picture at the top of every project page: what goes in, the product in the middle with its
-// parts, and what comes out. It replaced the hero screenshots on 2026-12-07 at Zach's request
-// ("the images look tacky"), and it is its own drawing so the head never repeats a card's.
-const { from, core, to } = Astro.props.overview;
+interface Props { slug: Project['slug'] }
+const { slug } = Astro.props;
+const demos = {
+  furlough: 'Daily app limit',
+  ezhomesteading: 'Farm stands nearby',
+  emoney: 'Game room · Pay rent',
+  pdfmailer: 'PDF to email',
+  wk: 'Git worktree',
+  'personal-config': 'Repository setup',
+  kessik: 'iPhone → Mac · SSH',
+  automachy: 'Board turns, then a race for coins',
+  'buy-in': 'Poker night',
+  'us-deed': 'Democratic erosion events by state',
+  'agent-status': 'Neovim · Claude Code',
+} satisfies Record<Project['slug'], string>;
 ---
-
-<div class="overview" data-draw>
-  <div class="side from">
-    <p class="title">{from.title}</p>
-    <div class="nodes">{from.items.map((item) => <span class="node">{item}</span>)}</div>
+{slug === 'automachy' ? (
+  <div class="game" role="img" aria-label="Two robots take turns on the board, then race. First place earns 10 coins and second place earns 3.">
+    <Race />
   </div>
-  <div class="core">
-    <i class="dot" style="--n: 0" />
-    <p class="core-label">{core.label}</p>
-    <ul>{core.parts.map((part) => <li>{part}</li>)}</ul>
-    <i class="dot out" style="--n: 1" />
+) : (
+  <div class:list={['demo', slug]}>
+    <div class="heading">{demos[slug]}</div>
+    {slug === 'furlough' && <>
+      <div class="row"><strong>Games</strong>30 min</div>
+      <div class="meter"><i /></div>
+      <div class="result" data-beat="3"><Lock /> Blocked until tomorrow</div>
+    </>}
+    {slug === 'ezhomesteading' && <>
+      <div class="produce">
+        <svg viewBox="0 0 80 70" width="76" aria-hidden="true">
+          <path fill="var(--stop)" d="M40 19C5 3 0 61 37 64C78 66 79 4 40 19"/>
+          <path fill="var(--moss)" d="M39 18L36 4H41L42 17L58 13L48 21L53 30L40 24L26 30L32 21L21 14Z"/>
+        </svg>
+        <div><strong>Cherry tomatoes</strong><br/>$4 a pint</div>
+      </div>
+      <div class="row" data-beat="2">Hill Lane Garden <b>2 miles</b></div>
+      <div class="result" data-beat="3">Pick up on the front porch</div>
+    </>}
+    {slug === 'emoney' && <>
+      <div class="row"><strong>Sam</strong><b data-beat="1">$200 →</b><strong>Alex</strong></div>
+      <div class="row balances">
+        {['$1,300', '$1,700'].map(amount => <div class="swap"><span>$1,500</span><b>{amount}</b></div>)}
+      </div>
+      <div class="result" data-beat="3">Rent paid · Both phones updated</div>
+    </>}
+    {slug === 'pdfmailer' && <>
+      <div class="row">report.pdf <b data-beat="1">3 page images</b></div>
+      <div class="draft" data-beat="2">Gmail · Monthly report</div>
+      <div class="pages" data-beat="3">{[1,2,3].map(n => <span>{n}<i/><i/></span>)}</div>
+      <div class="result" data-beat="3">Pasted into the message body</div>
+    </>}
+    {slug === 'wk' && <>
+      <code>$ wk new 21</code>
+      <code data-beat="1">Copy node_modules from template</code>
+      <code data-beat="2">Create branch wk/21</code>
+      <div class="result" data-beat="3">Worktree ready · No install</div>
+    </>}
+    {slug === 'personal-config' && <>
+      <div class="row">Medium preset <b>Team profile</b></div>
+      <code data-beat="1">$ personal-config profile apply team ./api</code>
+      <code data-beat="2">+ api/CLAUDE.md</code>
+      <code data-beat="3">+ api/docs/conventions-typescript.md</code>
+    </>}
+    {slug === 'kessik' && <>
+      <div class="row">tmux / web <b>Connected</b></div>
+      <code data-beat="1">$ bun test</code>
+      <div class="result" data-beat="2"><Lock /> iPhone locked</div>
+      <div class="result" data-beat="3">Mac · Tests still running</div>
+    </>}
+    {slug === 'buy-in' && <>
+      <div class="ledger">
+        <small>Player</small><small>Buy-in</small><small>Cash-out</small>
+        {['Sam','Alex'].map((name,i) => <><span>{name}</span><span>$40</span><b data-beat="2">{i ? '$60' : '$20'}</b></>)}
+      </div>
+      <div class="result" data-beat="3">Sam owes Alex $20 · Venmo link</div>
+    </>}
+    {slug === 'us-deed' && <div class="release">
+      <div>Event edited<div data-beat="1">Release published</div><b data-beat="2">Count by state</b></div>
+      <div data-beat="3"><Map still /></div>
+    </div>}
+    {slug === 'agent-status' && <>
+      <div class="row"><code>* web/main</code><div class="swap"><span>* api/billing</span><b>! api/billing</b></div></div>
+      <code data-beat="2">Waiting for input</code>
+      <div class="result" data-beat="3">Space a n → api/billing</div>
+      <code data-beat="3">Allow edit to src/auth.ts?</code>
+    </>}
   </div>
-  <div class="side to">
-    <p class="title">{to.title}</p>
-    <div class="nodes">{to.items.map((item) => <span class="node strong">{item}<b class="tip" /></span>)}</div>
-  </div>
-</div>
-
+)}
 <style>
-  /*
-   * Every node has its own connector. A node's stub runs --stub out from its edge to a vertical
-   * bus, and one --run line joins the bus to the product box, so --stub + --run is the gap
-   * between the columns. Each height below is an even number of px, so the middle of a column
-   * lands on a whole px and the stubs meet the --run line with no step.
-   */
-  .overview {
-    --stub: 24px; --run: 48px; --gap: 10px; --travel: calc(var(--run) - 5px);
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); column-gap: calc(var(--stub) + var(--run));
-    align-items: center; width: min(100% - 48px, 900px); margin: 0 auto; padding: 64px 0 44px;
-    /* The drawing is uncovered from the inputs to the outcomes when its panel comes into view,
-       in the direction the data moves. Base.astro shows it whole where there is no script. */
-    clip-path: inset(0 100% 0 0); transition: clip-path 1.5s var(--ease) 0.25s;
+  .game { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .demo {
+    width: min(100%, 490px); margin: auto; padding: clamp(16px, 4vw, 30px); display: grid; gap: 18px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4);
+    font-size: clamp(14px, 2vw, 18px); color: var(--muted); font-variant-numeric: tabular-nums;
   }
-  :global(.in) .overview { clip-path: inset(0 0 0 0); }
-  .side { position: relative; }
-  /* Out of the flow, so a column is as tall as its nodes and centres on the product box. */
-  .title { position: absolute; left: 0; bottom: calc(100% + 10px); margin: 0; font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--faint); }
-  .nodes { display: flex; flex-direction: column; gap: var(--gap); }
-  .node {
-    position: relative; padding: 10px 14px; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--raised);
-    color: var(--muted); font-size: 14px; line-height: 20px;
+  .demo > * { min-width: 0; }
+  .heading { font: 500 13px var(--mono); border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  .row, .produce, .result { display: flex; align-items: center; gap: 10px; }
+  .row { justify-content: space-between; }
+  strong { font-size: 1.25em; color: var(--cream); font-weight: 600; }
+  b, .result { color: var(--signal); font-weight: 500; }
+  .result { border-top: 1px solid var(--line); padding-top: 16px; }
+  code, .balances, .swap { font: 500 0.9em var(--mono); overflow-wrap: anywhere; color: var(--cream); }
+  .balances .swap { font-size: 1.4em; }
+  .swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; }
+  .swap span { opacity: 0; }
+  .meter { height: 8px; background: var(--edge-strong); overflow: hidden; border-radius: var(--r-2); }
+  .meter i { display: block; height: 100%; background: var(--stop); transform-origin: left; }
+  .draft { color: var(--cream); }
+  .pages, .ledger { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pages span { font: 500 12px var(--mono); padding: 12px; background: var(--raised); border: 1px solid var(--line); }
+  .pages i { display: block; height: 4px; margin-top: 8px; background: var(--edge-strong); }
+  .pages i:last-child { width: 65%; }
+  .ledger { text-align: right; color: var(--cream); }
+  .ledger :nth-child(3n+1) { text-align: left; }
+  .ledger small { color: var(--muted); }
+  .us-deed { width: min(100%, 560px); }
+  .release { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-around; line-height: 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .meter i { animation: consume var(--cycle) linear infinite; }
+    :global(.playing) .swap span { animation: before var(--cycle) steps(1) infinite; }
+    :global(.playing) .swap b { animation: after var(--cycle) steps(1) infinite; }
   }
-  .node.strong { color: var(--cream); }
-
-  /* A lone node, and every middle node: a straight stub. A middle node's ::before carries the bus past it. */
-  .node::after { content: ''; position: absolute; top: 50%; width: var(--stub); border-top: 1px solid var(--line); }
-  .node:not(:first-child):not(:last-child)::before {
-    content: ''; position: absolute; top: calc(-1px - var(--gap) / 2); bottom: calc(-1px - var(--gap) / 2); border-left: 1px solid var(--line);
-  }
-  /* The first and last of several turn a corner into the bus. */
-  .node:first-child:not(:only-child)::after { height: calc(50% + 1px + var(--gap) / 2); }
-  .node:last-child:not(:only-child)::after { top: calc(-1px - var(--gap) / 2); height: calc(50% + 2px + var(--gap) / 2); border-top: 0; border-bottom: 1px solid var(--line); }
-
-  .from .node::after { left: calc(100% + 1px); }
-  .from .node:not(:first-child):not(:last-child)::before { left: calc(100% + var(--stub)); }
-  .from .node:first-child:not(:only-child)::after { border-right: 1px solid var(--line); border-top-right-radius: var(--r-2); }
-  .from .node:last-child:not(:only-child)::after { border-right: 1px solid var(--line); border-bottom-right-radius: var(--r-2); }
-
-  .to .node::after { right: calc(100% + 1px); }
-  .to .node:not(:first-child):not(:last-child)::before { right: calc(100% + var(--stub)); }
-  .to .node:first-child:not(:only-child)::after { border-left: 1px solid var(--line); border-top-left-radius: var(--r-2); }
-  .to .node:last-child:not(:only-child)::after { border-left: 1px solid var(--line); border-bottom-left-radius: var(--r-2); }
-  /* The arrowhead where a line ends on an outcome. */
-  .tip { position: absolute; right: calc(100% + 1px); top: calc(50% - 3px); border: 3.5px solid transparent; border-left: 6px solid var(--signal); border-right: 0; }
-
-  .core { position: relative; border: 1px solid var(--signal); border-radius: var(--r-4); background: var(--raised); padding: 20px 22px; min-width: 200px; }
-  .core-label { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 24px; color: var(--cream); }
-  .core ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .core li { font: 500 13px/16px var(--mono); color: var(--muted); padding: 6px 10px; border-radius: var(--r-2); border: 1px solid var(--edge); background: var(--ground); }
-  /* The --run lines, from each bus to the box. */
-  .core::before, .core::after { content: ''; position: absolute; top: 50%; width: var(--run); border-top: 1px solid var(--line); }
-  .core::before { right: calc(100% + 1px); }
-  .core::after { left: calc(100% + 1px); }
-  .dot { position: absolute; top: calc(50% - 2px); right: calc(100% + 1px + var(--travel)); width: 5px; height: 5px; border-radius: 50%; background: var(--signal); opacity: 0; }
-  .dot.out { right: auto; left: calc(100% + 1px); }
-  :global(.in) .dot { animation: overview-run 3.6s linear infinite; animation-delay: calc(var(--n) * 1.8s); }
-  @keyframes overview-run {
-    0% { transform: translateX(0); opacity: 0; }
-    6% { opacity: 1; }
-    44% { transform: translateX(var(--travel)); opacity: 1; }
-    50%, 100% { transform: translateX(var(--travel)); opacity: 0; }
-  }
-
-  /* On a phone the three parts stack, and one line runs down between them. */
-  @media (max-width: 720px) {
-    .overview { --run: 28px; grid-template-columns: minmax(0, 1fr); column-gap: 0; width: min(100% - 32px, 360px); padding: 28px 0; clip-path: inset(0 0 100% 0); }
-    .title { position: static; margin: 0 0 10px; }
-    .node::before, .node::after, .tip { display: none; }
-    .core { margin: var(--run) 0 calc(var(--run) + 14px); }
-    .core::before, .core::after { left: 50%; right: auto; width: 0; height: var(--run); border-top: 0; border-left: 1px solid var(--line); }
-    .core::before { top: calc(-1px - var(--run)); }
-    .core::after { top: calc(100% + 1px); }
-    .dot { top: calc(-1px - var(--run)); right: auto; left: calc(50% - 2px); }
-    .dot.out { top: calc(100% + 1px); left: calc(50% - 2px); }
-    :global(.in) .dot { animation-name: overview-drop; }
-    @keyframes overview-drop {
-      0% { transform: translateY(0); opacity: 0; }
-      6% { opacity: 1; }
-      44% { transform: translateY(var(--travel)); opacity: 1; }
-      50%, 100% { transform: translateY(var(--travel)); opacity: 0; }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .dot { animation: none; }
-    .overview { clip-path: none; transition: none; }
-  }
+  @keyframes consume { 0%, 10%, 100% { transform: scaleX(0.65); } 48%, 96% { transform: none; } }
+  @keyframes before { 0%, 100% { opacity: 1; } 26% { opacity: 0; } }
+  @keyframes after { 0%, 100% { opacity: 0; } 26% { opacity: 1; } }
 </style>

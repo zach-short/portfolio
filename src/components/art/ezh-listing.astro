@@ -7,8 +7,8 @@
     <span class="item">Cherry tomatoes</span>
     <b>$4 a pint</b>
   </div>
-  <div class="row grower"><small>Grown by</small><span>Hill Lane Garden</span></div>
-  <div class="row"><small>Pick up at</small><span>Front porch, 2 miles away</span></div>
+  <div class="row grower" data-beat="1"><small>Grown by</small><span>Hill Lane Garden</span></div>
+  <div class="row" data-beat="2"><small>Pick up at</small><span>Front porch, 2 miles away</span></div>
 </div>
 
 <style>
@@ -19,9 +19,4 @@
   .row { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 11px 16px; color: var(--muted); }
   .row small { color: var(--faint); font-size: 12px; }
   .grower span { color: var(--cream); border-radius: var(--r-2); }
-  :global(.in) .grower span { animation: ezh-listing-mark 6s var(--ease) infinite; }
-  @keyframes ezh-listing-mark { 0%, 20% { box-shadow: 0 0 0 0 transparent; } 30%, 80% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 24%, transparent); background: color-mix(in srgb, var(--signal) 24%, transparent); } 95%, 100% { box-shadow: 0 0 0 0 transparent; background: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .grower span { animation: none; }
-  }
 </style>

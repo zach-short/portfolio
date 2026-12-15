@@ -102,17 +102,6 @@ export type ArtId =
   | 'am-minigames'
   | 'am-players';
 
-/**
- * The diagram at the top of a project page (`src/components/art/overview.astro`): what goes in,
- * the product with its parts, and what comes out. Every fact in it comes from the same sources as
- * the project's copy below it.
- */
-export interface Overview {
-  from: { title: string; items: string[] };
-  core: { label: string; parts: string[] };
-  to: { title: string; items: string[] };
-}
-
 /** One panel of a story: the copy on the left, the screen that proves it on the phone. */
 export interface Frame {
   eyebrow: string;
@@ -131,7 +120,18 @@ export interface Frame {
 
 export interface Project {
   /** Published at `/projects/<slug>` the moment Zach deploys, and only redirectable after — BD-2. */
-  slug: string;
+  slug:
+    | 'furlough'
+    | 'ezhomesteading'
+    | 'emoney'
+    | 'pdfmailer'
+    | 'wk'
+    | 'personal-config'
+    | 'kessik'
+    | 'automachy'
+    | 'buy-in'
+    | 'us-deed'
+    | 'agent-status';
   title: string;
   /**
    * Two or three words for the home page's index row and the project page's label. Added
@@ -178,11 +178,6 @@ export interface Project {
    * the home page shows no pictures, and a share image shows the `backdrop`.
    */
   cover?: ImageMetadata;
-  /**
-   * The diagram at the top of the project page. Since 2026-12-07 every page heads with one in
-   * place of its captures, and it is never the same drawing as one of the cards (Zach).
-   */
-  overview: Overview;
   /**
    * How the page lays out its frames, so pages next to each other do not look the same. `grid`
    * (the default) is two columns of cards. `rows` is one full-width row for each frame, with the
@@ -233,11 +228,6 @@ const furlough: Project = {
   tech: ['Swift', 'iOS', 'macOS'],
   link: 'https://apps.apple.com/app/id6810006594',
   linkLabel: 'On the App Store',
-  overview: {
-    from: { title: 'Your rules', items: ['A schedule', 'A daily time limit for each app', 'A paired NFC tag'] },
-    core: { label: 'Furlough', parts: ['iOS', 'macOS'] },
-    to: { title: 'What happens', items: ['The apps you picked are blocked', 'The block screen names the rule', 'Loosening a rule waits a day'] },
-  },
   frames: [
     {
       eyebrow: 'Blocking',
@@ -301,11 +291,6 @@ const ezhomesteading: Project = {
   tech: ['Next.js', 'Expo', 'Go'],
   link: 'https://ezhomesteading.com',
   linkLabel: 'Go to site',
-  overview: {
-    from: { title: 'Growers', items: ['List extra produce', 'A photo, a price and a pickup place'] },
-    core: { label: 'EZHomesteading', parts: ['Next.js web app', 'Expo mobile app', 'Go backend'] },
-    to: { title: 'Buyers', items: ['See the stands near them first', 'Pick up close to home'] },
-  },
   frames: [
     {
       eyebrow: 'Overview',
@@ -356,11 +341,6 @@ const emoney: Project = {
   tech: ['Go', 'WebSocket', 'Next.js'],
   link: 'https://emoney.club',
   linkLabel: 'Go to site',
-  overview: {
-    from: { title: "Each player's phone", items: ['Join with a room code', 'Pay, request rent, buy and make offers'] },
-    core: { label: 'The room', parts: ['Go and Gin', 'One WebSocket per room'] },
-    to: { title: 'Every phone in the room', items: ['Balances update at once', 'Properties show on each player card'] },
-  },
   frames: [
     {
       eyebrow: 'Rooms',
@@ -414,11 +394,6 @@ const pdfmailer: Project = {
   linkLabel: 'Go to site',
   display: 'desktop',
   cover: pdfmailerCover,
-  overview: {
-    from: { title: 'You bring', items: ['A PDF', 'A saved contact list'] },
-    core: { label: 'PDF Mailer', parts: ['Each page becomes an image', 'Email preview'] },
-    to: { title: 'Opens in', items: ['Gmail', 'Outlook', 'Yahoo', 'Your mail app'] },
-  },
   frames: [
     {
       eyebrow: 'Overview',
@@ -484,11 +459,6 @@ const wk: Project = {
   page: '/wk',
   display: 'terminal',
   cover: wk01,
-  overview: {
-    from: { title: 'You run', items: ['wk new 21'] },
-    core: { label: 'wk', parts: ['A template with node_modules', 'Copied, not installed again'] },
-    to: { title: 'You get', items: ['A worktree on branch wk/21', 'One for each coding agent'] },
-  },
   frames: [
     {
       eyebrow: 'New worktree',
@@ -602,11 +572,6 @@ const personalConfig: Project = {
   page: '/personal-config',
   display: 'terminal',
   cover: pc01,
-  overview: {
-    from: { title: 'Your answers', items: ['A Light, Medium, Heavy or Writing preset', 'Saved as a profile'] },
-    core: { label: 'personal-config', parts: ['A CLI on npm'] },
-    to: { title: 'In each repo', items: ['The docs and rules that coding agents read'] },
-  },
   frames: [
     {
       eyebrow: 'Profiles',
@@ -745,11 +710,6 @@ const kessik: Project = {
   link: 'https://kessik.com',
   linkLabel: 'Go to site',
   source: 'https://github.com/zach-short/kessik',
-  overview: {
-    from: { title: 'iPhone', items: ['Kessik'] },
-    core: { label: 'Your Mac', parts: ['SSH', 'tmux sessions', 'Claude Code'] },
-    to: { title: 'Back on the phone', items: ['Sessions that keep running when it locks', 'A preview of your dev server'] },
-  },
   frames: [
     {
       eyebrow: 'Sessions',
@@ -814,11 +774,6 @@ const automachy: Project = {
   page: '/projects/automachy',
   display: 'desktop',
   cover: automachyCover,
-  overview: {
-    from: { title: '2 to 8 players', items: ['Keyboards and gamepads', 'CPU players fill empty places'] },
-    core: { label: 'Automachy', parts: ['A turn on the board', 'A minigame for everyone'] },
-    to: { title: 'Play on', items: ['One computer, in split screen', 'Several computers on a local network'] },
-  },
   frames: [
     {
       eyebrow: 'Overview',
@@ -866,11 +821,6 @@ const buyIn: Project = {
   link: 'https://buy-in.win',
   linkLabel: 'Go to site',
   source: 'https://github.com/zach-short/buy-in',
-  overview: {
-    from: { title: 'During the night', items: ['Buy-ins', 'Cash-outs', 'Drink orders'] },
-    core: { label: 'Buy-In', parts: ['Next.js', 'Supabase, live for everyone'] },
-    to: { title: 'At the end', items: ['Who owes whom, with Venmo links', 'Each player\'s history'] },
-  },
   frames: [
     {
       eyebrow: 'Live table',
@@ -912,11 +862,6 @@ const usDeed: Project = {
   tech: ['Astro', 'Next.js', 'Postgres', 'D3'],
   link: 'https://us-deed.org',
   linkLabel: 'Go to site',
-  overview: {
-    from: { title: 'Research team', items: ['Adds and edits events in the internal tool'] },
-    core: { label: 'DEED', parts: ['Postgres', 'Releases'] },
-    to: { title: 'Public site', items: ['Every figure computed at build time', 'A map of events by state'] },
-  },
   frames: [
     {
       eyebrow: 'Map',
@@ -960,11 +905,6 @@ const agentStatus: Project = {
     'A Neovim plugin that shows the state of each Claude Code session. See which one is working and which one waits for you, and go to it with one key.',
   tech: ['Lua', 'Neovim', 'Claude Code hooks', 'Shell'],
   source: 'https://github.com/zach-short/agent-status.nvim',
-  overview: {
-    from: { title: 'Claude Code sessions', items: ['Working', 'Waiting for you', 'Done'] },
-    core: { label: 'agent-status.nvim', parts: ['One status file for each session', 'Neovim watches the folder'] },
-    to: { title: 'In Neovim', items: ['The tabline', 'A notification', 'A picker of every session'] },
-  },
   frames: [
     {
       eyebrow: 'Tabline',

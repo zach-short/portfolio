@@ -13,7 +13,7 @@ const rows = [
   <ul>
     {
       rows.map((r, i) => (
-        <li class:list={{ first: i === 0 }} style={`--n: ${i}`}>
+        <li class:list={{ first: i === 0 }} data-beat={i < 2 ? 1 : 2}>
           <span class="mark">{r.mark}</span>
           <span class="label">{r.label}</span>
           <span class="age">{r.note ? `${r.age} · ${r.note}` : r.age}</span>
@@ -21,6 +21,7 @@ const rows = [
       ))
     }
   </ul>
+  <div class="title" data-beat="3">Selected · api / billing</div>
 </div>
 
 <style>
@@ -31,9 +32,4 @@ const rows = [
   li.first { color: var(--cream); background: var(--ground); }
   li.first .mark { color: var(--wait); }
   .age { font-family: var(--body); font-size: 11px; color: var(--faint); }
-  :global(.in) li { animation: as-picker-row 7s var(--ease) infinite; animation-delay: calc(0.2s + var(--n) * 0.15s); }
-  @keyframes as-picker-row { 0% { opacity: 0; transform: translateY(4px); } 8%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) li { animation: none; }
-  }
 </style>

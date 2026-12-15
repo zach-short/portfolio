@@ -4,19 +4,15 @@ interface Props {
   nodes: { label: string; note?: string; strong?: boolean }[];
 }
 
-// A vertical flow diagram: boxes joined by lines, with a dot running down each line in turn.
+// Keep the input visible while each dependent step appears.
 const { nodes } = Astro.props;
 ---
 
-<ol class="flow" style={`--count: ${nodes.length}`}>
+<ol class="flow">
   {
     nodes.map((node, i) => (
-      <li class="step">
-        {i > 0 && (
-          <span class="link" style={`--n: ${i - 1}`}>
-            <i />
-          </span>
-        )}
+      <li class="step" data-beat={i || undefined}>
+        {i > 0 && <span class="link" />}
         <span class:list={['node', { strong: node.strong }]}>
           {node.label}
           {node.note && <small>{node.note}</small>}
@@ -39,15 +35,4 @@ const { nodes } = Astro.props;
   /* A 1px line with an arrowhead where it meets the next box. */
   .link { position: relative; width: 0; height: 24px; border-left: 1px solid var(--line); }
   .link::after { content: ''; position: absolute; left: -4px; bottom: 0; border: 3.5px solid transparent; border-top: 5px solid var(--line); border-bottom: 0; }
-  .link i { position: absolute; left: -3px; top: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); opacity: 0; }
-  :global(.in) .link i { animation: flow-run calc(var(--count) * 0.9s) linear infinite; animation-delay: calc(var(--n) * 0.9s); }
-  @keyframes flow-run {
-    0% { transform: translateY(-3px); opacity: 0; }
-    4% { opacity: 1; }
-    26% { transform: translateY(14px); opacity: 1; }
-    30%, 100% { transform: translateY(14px); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .link i { animation: none; }
-  }
 </style>

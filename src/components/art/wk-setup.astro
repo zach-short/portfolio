@@ -8,13 +8,13 @@ const found = ['package.json', 'bun.lock', '.env.local', 'apps/web/package.json'
   <ul>
     {
       found.map((file, i) => (
-        <li style={`--n: ${i}`}>
+        <li data-beat={i < 2 ? 1 : 2}>
           <span class="tick">✓</span>
           {file}
         </li>
       ))
     }
-    <li class="done" style={`--n: ${found.length}`}>
+    <li class="done" data-beat="3">
       <span class="tick">→</span>
       config written
     </li>
@@ -29,9 +29,4 @@ const found = ['package.json', 'bun.lock', '.env.local', 'apps/web/package.json'
   .tick { color: var(--ok); width: 12px; }
   .done { color: var(--cream); padding-top: 4px; }
   .done .tick { color: var(--cream); }
-  :global(.in) li { animation: wk-setup-tick 6s var(--ease) infinite; animation-delay: calc(var(--n) * 0.45s); }
-  @keyframes wk-setup-tick { 0% { opacity: 0.15; transform: translateX(-4px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0.15; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) li { animation: none; }
-  }
 </style>

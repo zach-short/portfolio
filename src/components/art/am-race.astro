@@ -1,0 +1,74 @@
+---
+interface Props { raceOnly?: boolean }
+const { raceOnly } = Astro.props;
+const spaces = [[38,105],[95,105],[152,105],[209,105],[266,105],[323,105]];
+---
+<svg class:list={['round', { raceOnly }]} viewBox="0 0 360 190" aria-hidden="true">
+  <defs>
+    <g id={raceOnly ? 'race-bot' : 'bot'}>
+      <path d="M0 -8v-7M-3 -15h6M-13 0h26" stroke="currentColor" stroke-width="3"/>
+      <rect x="-11" y="-9" width="22" height="19" rx="5" fill="currentColor"/>
+      <rect x="-8" y="-5" width="16" height="9" rx="3" fill="var(--ground)"/>
+      <path d="M-4 -2v4M4 -2v4" stroke="currentColor" stroke-width="2"/>
+    </g>
+  </defs>
+  { !raceOnly && <g class="board">
+    <text x="180" y="35">Board turns</text>
+    <path d="M38 105H323" stroke="var(--faint)" stroke-width="2"/>
+    {spaces.map(([x,y],i) => <g>
+      <rect x={x-22} y={y-22} width="44" height="44" rx="10" fill="var(--raised)" stroke="var(--line)"/>
+      <text class="note" x={x} y={y+49}>{i+1}</text>
+    </g>)}
+    <rect class="land" x="244" y="83" width="44" height="44" rx="10" fill="none" stroke="var(--pending)" stroke-width="2"/>
+    <use href={'#bot'} class="one" x="38" y="105"/>
+    <use href={'#bot'} class="two" x="209" y="105"/>
+  </g>}
+  <g class="race">
+    <text x="180" y="32">{raceOnly ? 'Races · Drag Strip' : 'Minigame · Drag Strip'}</text>
+    <path d="M36 96H309M36 150H309" stroke="var(--edge-strong)" stroke-width="2"/>
+    <path d="M280 55v104M286 61v98" stroke="var(--cream)" stroke-dasharray="6 6" stroke-width="6"/>
+    {['P1','P2'].map((name,i) => <g class={i ? 'second' : 'first'}>
+      <text class="note" x="17" y={86+i*54}>{name}</text>
+      <use href={raceOnly ? '#race-bot' : '#bot'} class="runner" x="50" y={81+i*54}/>
+      <text class="prize" x="165" y={87+i*54}>{i ? '2nd  +3 coins' : '1st  +10 coins'}</text>
+    </g>)}
+  </g>
+</svg>
+
+<style>
+  .round { width: min(100%, 600px); color: var(--cream); align-self: center; display: block; }
+  .raceOnly { width: min(100%, 360px); }
+  text { text-anchor: middle; fill: currentColor; font: 600 17px var(--body); }
+  .note { font: 500 13px var(--mono); }
+  .board { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .round:not(.raceOnly) .board { opacity: 1; transform: translate(90px, -4px) scale(0.5); }
+    .round:not(.raceOnly) .race { transform: translate(55px, 74px) scale(0.69); }
+  }
+  .one, .first { color: var(--signal); }
+  .two, .second { color: var(--pending); }
+  .runner { transform: translateX(255px); }
+  .prize { paint-order: stroke; stroke: var(--ground); stroke-width: 5px; font: 500 15px var(--mono); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .round { --lap: 4.8s; }
+    :global(.playing) .board { animation: board var(--lap) var(--ease) infinite; }
+    :global(.playing) .one { animation: move var(--lap) steps(1) infinite; }
+    :global(.playing) .two { animation: last var(--lap) var(--ease) infinite; }
+    :global(.playing) .land { animation: land var(--lap) steps(1) infinite; }
+    :global(.playing) .race { animation: race var(--lap) var(--ease) infinite; }
+    :global(.playing) .first .runner { animation: win var(--lap) linear infinite; }
+    :global(.playing) .second .runner { animation: place var(--lap) linear infinite; }
+    :global(.playing) .prize { animation: score var(--lap) var(--ease) infinite; }
+    :global(.playing) .raceOnly .race { animation: race-reset var(--cycle) var(--ease) infinite; }
+    :global(.playing) .raceOnly .runner, :global(.playing) .raceOnly .prize { animation-duration: 3.6s; }
+  }
+  @keyframes race-reset { 0%, 100% { opacity: 0; } 6%, 94% { opacity: 1; } }
+  @keyframes board { 0%, 27%, 100% { opacity: 1; } 31%, 96% { opacity: 0; } }
+  @keyframes move { 0%, 48% { transform: none; } 6% { transform: translateX(57px); } 12%, 45% { transform: translateX(114px); } }
+  @keyframes last { 0%, 17%, 50%, 100% { transform: none; } 22%, 42% { transform: translateX(57px); } }
+  @keyframes land { 0%, 32% { opacity: 0; } 20% { opacity: 1; } }
+  @keyframes race { 0%, 29%, 100% { opacity: 0; } 33%, 96% { opacity: 1; } }
+  @keyframes win { 0%, 38% { transform: none; } 47% { transform: translateX(88px); } 59%, 100% { transform: translateX(255px); } }
+  @keyframes place { 0%, 38% { transform: none; } 47% { transform: translateX(111px); } 65%, 100% { transform: translateX(255px); } }
+  @keyframes score { 0%, 65%, 100% { opacity: 0; } 70%, 95% { opacity: 1; } }
+</style>

@@ -27,11 +27,11 @@
   .cap { font-size: 11px; color: var(--faint); }
   .arrows { display: flex; flex-direction: column; gap: 18px; font: 500 11.5px/1 var(--mono); }
   .arrow { color: var(--faint); }
-  :global(.in) .a1 { animation: pc-undo-a1 6s var(--ease) infinite; }
-  :global(.in) .a2 { animation: pc-undo-a2 6s var(--ease) infinite; }
+  :global(.playing) .a1 { animation: pc-undo-a1 var(--cycle) var(--ease) infinite; }
+  :global(.playing) .a2 { animation: pc-undo-a2 var(--cycle) var(--ease) infinite; }
   @keyframes pc-undo-a1 { 0%, 10% { color: var(--faint); } 18%, 40% { color: var(--signal); } 48%, 100% { color: var(--faint); } }
   @keyframes pc-undo-a2 { 0%, 55% { color: var(--faint); } 63%, 88% { color: var(--signal); } 96%, 100% { color: var(--faint); } }
   @media (prefers-reduced-motion: reduce) {
-    :global(.in) .a1, :global(.in) .a2 { animation: none; }
+    :global(.playing) .a1, :global(.playing) .a2 { animation: none; }
   }
 </style>

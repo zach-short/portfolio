@@ -105,7 +105,7 @@ const transcript = (body: string) =>
   </header>
 
   <div class="hero-visual" data-reveal>
-    <Overview overview={project.overview} />
+    <Overview slug={project.slug} />
   </div>
 
   <section class="how" aria-labelledby="how-heading">
@@ -114,7 +114,7 @@ const transcript = (body: string) =>
       {
         frames.map((frame, i) => (
           <section
-            class:list={['feat', { lead: lead(i), wide: wide(i), flip: i % 2 === 1, 'is-desktop': desktop, on: tabs && i === 0, in: tabs && i === 0 }]}
+            class:list={['feat', { lead: lead(i), wide: wide(i), flip: i % 2 === 1, 'is-desktop': desktop, on: tabs && i === 0 }]}
             data-reveal={tabs ? undefined : ''}
             style={`--d: ${(i % 2) * 0.08}s; --i: ${i}`}
           >
@@ -149,22 +149,34 @@ const transcript = (body: string) =>
 </article>
 
 <style>
+  .story-page { --ease: cubic-bezier(0.22, 1, 0.36, 1); --cycle: 3.6s; }
+  .story-page [data-reveal] { transition-duration: 220ms; }
+  .hero-visual { padding-block: 32px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .playing :global([data-beat]) { animation: arrive var(--cycle) var(--ease) infinite both; }
+    .playing :global([data-beat="2"]) { animation-name: follow; }
+    .playing :global([data-beat="3"]) { animation-name: finish; }
+  }
+  @keyframes arrive { 0%, 9%, 100% { opacity: 0; transform: translateY(4px); } 15%, 94% { opacity: 1; transform: none; } }
+  @keyframes follow { 0%, 27%, 100% { opacity: 0; transform: translateY(4px); } 33%, 94% { opacity: 1; transform: none; } }
+  @keyframes finish { 0%, 48%, 100% { opacity: 0; transform: translateY(4px); } 54%, 94% { opacity: 1; transform: none; } }
+
   /* The head. Three settings (`hero` in projects.ts) share one set of parts: the name, the blurb,
      the links and two facts. The head sizes its type from its own width, so it is a container. */
   .head { container-type: inline-size; }
-  .name { margin: 0; animation: story-name 1.1s var(--ease) both; }
+  .name { margin: 0; animation: story-name 260ms var(--ease) both; }
   /* The one sentence of opinion, in the italic of the title face where it has one. */
   .line {
     margin: 0; max-width: 30ch; color: var(--cream); text-wrap: balance;
     font-family: var(--display); font-style: var(--display-alt-style); font-weight: var(--display-weight);
     font-size: calc(clamp(22px, 2.8cqw, 32px) * var(--display-scale)); line-height: 1.15; letter-spacing: -0.01em;
-    animation: story-rise 0.8s var(--ease) 0.18s both;
+    animation: story-rise 260ms var(--ease) both;
   }
-  .blurb { max-width: 46ch; color: var(--muted); animation: story-rise 0.8s var(--ease) 0.25s both; }
-  .head-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 32px; animation: story-rise 0.8s var(--ease) 0.35s both; }
+  .blurb { max-width: 46ch; color: var(--muted); animation: story-rise 260ms var(--ease) both; }
+  .head-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 32px; animation: story-rise 260ms var(--ease) both; }
   /* A project with no link has no actions, and its empty row must not hold a gap open. */
   .head-actions:not(:has(*)) { display: none; }
-  .spec { margin: 0; display: flex; flex-direction: column; gap: 14px; animation: story-rise 0.8s var(--ease) 0.45s both; }
+  .spec { margin: 0; display: flex; flex-direction: column; gap: 14px; animation: story-rise 260ms var(--ease) both; }
   .spec div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: baseline; }
   .spec dt { font-size: 13px; color: var(--faint); }
   .spec dd { margin: 0; font-size: 15px; color: var(--cream); }
@@ -194,7 +206,7 @@ const transcript = (body: string) =>
   .head { position: relative; isolation: isolate; }
   .backdrop {
     position: absolute; z-index: -1; pointer-events: none;
-    animation: story-backdrop 2.2s var(--ease) 0.15s both;
+    animation: story-backdrop 260ms var(--ease) both;
   }
   .backdrop :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; opacity: var(--backdrop-tone); }
   .hero-center { --backdrop-tone: 0.2; }
@@ -212,7 +224,7 @@ const transcript = (body: string) =>
   .hero-left .name, .hero-prompt .name { grid-column: 1 / -1; position: relative; padding-bottom: clamp(24px, 4vh, 44px); margin-bottom: 12px; }
   .hero-left .name::after, .hero-prompt .name::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--line);
-    transform-origin: left; animation: story-rule 1.2s var(--ease) 0.2s both;
+    transform-origin: left; animation: story-rule 260ms var(--ease) both;
   }
   .hero-left .name {
     font-size: min(calc(clamp(56px, 14cqw, 168px) * var(--display-scale)), calc(100cqw / (var(--len) * var(--display-advance))));
@@ -249,15 +261,15 @@ const transcript = (body: string) =>
   .ps { color: var(--faint); margin-right: 0.5ch; }
   .typed {
     display: inline-block; overflow: hidden; white-space: nowrap; width: calc(var(--len) * (1ch + var(--ls)));
-    animation: story-type calc(var(--len) * 75ms) steps(var(--len)) 0.5s both;
+    animation: story-type 300ms steps(var(--len)) both;
   }
-  .caret { flex: 0 0 auto; width: 0.5ch; height: 0.9em; margin-left: 0.12em; background: var(--signal); animation: story-blink 1.1s steps(1) infinite; }
+  .caret { flex: 0 0 auto; width: 0.5ch; height: 0.9em; margin-left: 0.12em; background: var(--signal); animation: story-blink 300ms steps(1) both; }
 
-  @keyframes story-name { from { opacity: 0; transform: translateY(0.18em); filter: blur(8px); } }
+  @keyframes story-name { from { opacity: 0; transform: translateY(6px); } }
   @keyframes story-rise { from { opacity: 0; transform: translateY(10px); } }
   @keyframes story-rule { from { transform: scaleX(0); } }
-  @keyframes story-type { from { width: 0; } }
-  @keyframes story-blink { 50% { opacity: 0; } }
+  @keyframes story-type { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes story-blink { from { opacity: 0; } }
   @keyframes story-backdrop { from { opacity: 0; } }
   /* After a page change the view transition has already moved the name from the home page's row. */
   :global(html[data-swapped]) .display.name { animation: none; }
@@ -278,7 +290,7 @@ const transcript = (body: string) =>
      reads as a technical sheet and the copy beside it stays on the plain page. */
   .hero-visual::before, .crop.is-art::before {
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(circle, var(--edge-strong) 1px, transparent 1.5px) 0 0 / 16px 16px; opacity: 0.55;
+    background: radial-gradient(circle, var(--edge-strong) 1px, transparent 1.5px) 0 0 / 16px 16px; opacity: 0.28;
     -webkit-mask: radial-gradient(ellipse at center, #000 30%, transparent 74%); mask: radial-gradient(ellipse at center, #000 30%, transparent 74%);
   }
 
@@ -347,35 +359,25 @@ const transcript = (body: string) =>
    * the grid itself; every picture sits in the same cell and only the chosen one shows.
    */
   @media (min-width: 860px) {
-    /*
-     * The last row takes the space left under the headlines, so the picture can span every row and
-     * the script can hold the grid at its tallest. Without that, a frame with a longer sub makes
-     * the section taller and the page below it moves on each change.
-     */
     .layout-tabs {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-rows: repeat(var(--count), auto) 1fr;
       gap: 0 64px; align-items: start; align-content: start;
     }
     .layout-tabs .feat { display: contents; }
     .layout-tabs .copy { grid-column: 1; position: relative; padding: 22px 0; border-top: 1px solid var(--edge); cursor: pointer; }
-    /* The hairline over the chosen headline fills while its frame shows, so it also says when
-       the next one comes. After a click the frames stop changing and the line stays full. */
-    .layout-tabs .copy::before {
-      content: ''; position: absolute; left: 0; right: 0; top: -1px; border-top: 1px solid var(--signal);
-      transform: scaleX(0); transform-origin: left;
-    }
-    .layout-tabs .feat.on .copy::before { transform: scaleX(1); transition: transform 7s linear; }
-    .layout-tabs.held .feat.on .copy::before { transition: none; }
     .layout-tabs .copy .feat-title { font-size: calc(24px * var(--display-scale)); color: var(--faint); transition: color 0.3s var(--ease); }
-    .layout-tabs .copy .feat-sub { display: none; font-size: 15px; }
+    .layout-tabs .copy .feat-sub { font-size: 15px; }
     .layout-tabs .copy:hover .feat-title { color: var(--muted); }
     .layout-tabs .feat.on .copy .feat-title { color: var(--cream); }
-    .layout-tabs .feat.on .copy .feat-sub { display: block; }
+    .layout-tabs .feat.on .copy { border-color: var(--signal); }
     .layout-tabs .crop {
-      grid-column: 2; grid-row: 1 / -1; align-self: stretch; height: auto; min-height: 460px; margin: 0;
-      opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease), visibility 0.4s;
+      grid-column: 2; grid-row: 1 / -1; align-self: start; height: min(460px, 80vh); min-height: 340px; margin: 0;
+      position: sticky; top: max(72px, calc(50vh - 230px));
     }
-    .layout-tabs .feat.on .crop { opacity: 1; visibility: visible; }
+    .layout-tabs .feat:not(.on) .crop { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .layout-tabs .feat.on .crop { animation: story-rise 180ms var(--ease); }
+    }
     .layout-tabs .crop-shot { align-self: flex-end; width: 240px; }
   }
   /* A drawing with room is drawn larger, so it fills the space it has. Each step starts at the
@@ -403,73 +405,63 @@ const transcript = (body: string) =>
   .next:hover { text-decoration: none; }
   .next-title {
     font-family: var(--display); font-style: var(--display-alt-style); font-weight: var(--display-weight); letter-spacing: var(--display-tracking);
-    font-size: calc(clamp(40px, 7vw, 88px) * var(--display-scale)); line-height: 1; transition: transform 0.4s var(--ease);
+    font-size: calc(clamp(40px, 7vw, 88px) * var(--display-scale)); line-height: 1; transition: transform 0.2s var(--ease);
   }
   .next:hover .next-title { transform: translateX(8px); }
 
   @media (prefers-reduced-motion: reduce) {
     .next-title { transition: none; }
     .name, .line, .blurb, .head-actions, .spec, .typed, .caret, .name::after, .backdrop { animation: none; }
-    .layout-tabs .copy::before { transition: none; }
   }
 </style>
 
 <script>
-  // The tabs layout: a click or a key picks a frame, and until then the frames change on a timer.
-  // The chosen card gets `.in` again on each change, so its drawing starts its animation over.
-  function startTabs() {
-    for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
-      const cards = Array.from(root.querySelectorAll<HTMLElement>('.feat'));
-      // Below 860px the tabs are plain stacked cards, all open, so every drawing runs.
-      if (!matchMedia('(min-width: 860px)').matches) {
-        for (const card of cards) card.classList.add('in');
-        continue;
-      }
-      let current = 0;
-      const show = (next: number) => {
-        cards.forEach((card, i) => {
-          const on = i === next;
-          card.classList.toggle('on', on);
-          card.classList.toggle('in', on);
-          card.querySelector('.copy')?.setAttribute('aria-pressed', String(on));
-        });
-        current = next;
-      };
-      // Hold the grid at the height of its tallest frame, so a change of frame never moves the page.
-      const holdHeight = () => {
-        const chosen = current;
-        root.style.minHeight = '';
-        let tallest = 0;
-        cards.forEach((_, i) => {
-          show(i);
-          tallest = Math.max(tallest, root.offsetHeight);
-        });
-        show(chosen);
-        root.style.minHeight = `${tallest}px`;
-      };
-      holdHeight();
-      addEventListener('resize', holdHeight);
-      document.addEventListener('astro:before-swap', () => removeEventListener('resize', holdHeight), { once: true });
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const timer = reduce ? undefined : setInterval(() => show((current + 1) % cards.length), 7000);
-      // `held` stops the hairline over the chosen headline from counting down a change that will not come.
-      root.classList.toggle('held', reduce);
-      const stop = () => {
-        clearInterval(timer);
-        root.classList.add('held');
-      };
-      document.addEventListener('astro:before-swap', stop, { once: true });
-      cards.forEach((card, i) => {
-        const copy = card.querySelector<HTMLElement>('.copy');
-        copy?.addEventListener('click', () => { stop(); show(i); });
-        copy?.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          stop();
-          show(i);
-        });
-      });
+  // A tab keeps its space when selected. Manual selection lets the reader finish a whole cycle.
+  function selectTab(cards: HTMLElement[], chosen: HTMLElement) {
+    for (const card of cards) {
+      const on = card === chosen;
+      card.classList.toggle('on', on);
+      card.querySelector('.copy')?.setAttribute('aria-pressed', String(on));
     }
   }
-  document.addEventListener('astro:page-load', startTabs);
+
+  function startTabs(root: HTMLElement, signal: AbortSignal) {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.feat'));
+    const desktop = matchMedia('(min-width: 860px)');
+    for (const card of cards) {
+      const copy = card.querySelector<HTMLElement>('.copy');
+      if (!copy) continue;
+      const sync = () => {
+        copy.tabIndex = desktop.matches ? 0 : -1;
+        if (desktop.matches) {
+          copy.setAttribute('role', 'button');
+          copy.setAttribute('aria-pressed', String(card.classList.contains('on')));
+        } else {
+          copy.removeAttribute('role');
+          copy.removeAttribute('aria-pressed');
+        }
+      };
+      sync();
+      desktop.addEventListener('change', sync, { signal });
+      copy.onclick = () => { if (desktop.matches) selectTab(cards, card); };
+      copy.onkeydown = (event) => {
+        if (!desktop.matches || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        selectTab(cards, card);
+      };
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const controller = new AbortController();
+    for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) startTabs(root, controller.signal);
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('playing', entry.intersectionRatio >= 0.25);
+    }, { threshold: [0, 0.25] });
+    for (const scene of document.querySelectorAll('.story-page :is(.hero-visual, .crop.is-art)')) observer.observe(scene);
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort();
+      observer.disconnect();
+    }, { once: true });
+  });
 </script>

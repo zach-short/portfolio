@@ -9,9 +9,9 @@ const fields = [
 
 <div class="sell">
   {fields.map((f, i) => (
-    <div class="field" style={`--n: ${i}`}>
+    <div class="field">
       <small>{f.label}</small>
-      <span>{f.value}</span>
+      <span data-beat={i + 1}>{f.value}</span>
     </div>
   ))}
   <span class="post">List it</span>
@@ -23,9 +23,4 @@ const fields = [
   .field small { color: var(--faint); font-size: 12px; }
   .field span { color: var(--cream); }
   .post { align-self: flex-end; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--ground); background: var(--cream); border-radius: 99px; padding: 7px 16px; }
-  :global(.in) .field span { animation: ezh-sell-type 7s var(--ease) infinite; animation-delay: calc(var(--n) * 0.6s); }
-  @keyframes ezh-sell-type { 0% { opacity: 0; } 8%, 86% { opacity: 1; } 95%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.in) .field span { animation: none; }
-  }
 </style>
