@@ -8,9 +8,11 @@ import {
   SYSTEM_NAMES,
   formatSize,
   ordered,
+  readGitHubRelease,
   readRelease,
   systemOf,
   type Download,
+  type Fetcher,
   type Release,
   type System,
 } from '@/src/lib/automachy';
@@ -53,13 +55,30 @@ export function visitorSystem(visitor: Visitor): System | null {
   return systemOf(visitor.userAgent, visitor.userAgentData?.platform ?? visitor.platform, visitor.maxTouchPoints);
 }
 
-async function fetchRelease(): Promise<Release | 'soon' | 'error'> {
+const LATEST_RELEASE = 'https://api.github.com/repos/zach-short/automachy-releases/releases/latest';
+
+async function requestRelease(fetcher: Fetcher, url: string): Promise<Release | 'soon' | 'error'> {
   try {
-    const res = await fetch(MANIFEST_PATH, { cache: 'no-store' });
-    return stateOf(res.status, res.status === 200 ? await res.json() : null);
+    const res = await fetcher(url, {
+      cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout?.(5500),
+    });
+    const body: unknown = res.status === 200 ? await res.json() : null;
+    if (url === MANIFEST_PATH) return stateOf(res.status, body);
+    const release = readGitHubRelease(body);
+    return release?.downloads.length ? release : 'error';
   } catch {
     return 'error';
   }
+}
+
+/** The release metadata can still answer when the manifest file times out.
+ * Give the site one more chance if the browser cannot reach the public API. */
+export async function fetchRelease(fetcher: Fetcher = fetch): Promise<Release | 'soon' | 'error'> {
+  const primary = await requestRelease(fetcher, MANIFEST_PATH);
+  if (primary !== 'error') return primary;
+  const fallback = await requestRelease(fetcher, LATEST_RELEASE);
+  return fallback === 'error' ? requestRelease(fetcher, MANIFEST_PATH) : fallback;
 }
 
 function show(root: HTMLElement, state: State): void {

@@ -116,6 +116,24 @@ export function readRelease(value: unknown): Release | null {
   return { version: value.version, downloads };
 }
 
+/** Build links only for published installers at the expected location in the official repository. */
+export function readGitHubRelease(value: unknown): Release | null {
+  if (!isRecord(value) || value.draft !== false || value.prerelease !== false) return null;
+  if (typeof value.tag_name !== 'string' || !value.tag_name.startsWith('v')) return null;
+  const version = value.tag_name.slice(1);
+  if (!VERSION.test(version) || !Array.isArray(value.assets)) return null;
+
+  const platforms: Partial<Record<System, { download: { url: string; size: number } }>> = {};
+  for (const system of SYSTEMS) {
+    const name = `Automachy-${version}-${system}.${system === 'macos' ? 'dmg' : 'zip'}`;
+    const asset: unknown = value.assets.find((item: unknown) => isRecord(item) && item.name === name);
+    if (!isRecord(asset) || asset.state !== 'uploaded' || typeof asset.size !== 'number') continue;
+    const url = `${RELEASES_PAGE_URL}/download/v${version}/${name}`;
+    platforms[system] = { download: { url, size: asset.size } };
+  }
+  return readRelease({ version, platforms });
+}
+
 /** "412 MB", "1.2 GB", in decimal units. A visitor needs only a rough size before a download. */
 export function formatSize(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
