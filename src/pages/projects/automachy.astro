@@ -104,6 +104,17 @@ const cards = [
         </ul>
         <p class="dl-update muted">After that, the game updates itself from its main menu.</p>
       </div>
+      <section id="diagnostics" class="dl-report" aria-labelledby="report-heading">
+        <h3 id="report-heading" class="dl-name">Check for slow frames</h3>
+        <p class="muted">
+          If the game pauses or players jump across the screen, use the kit to record one round.
+          It saves a report on your computer. You decide whether to share it.
+        </p>
+        <div class="dl-get">
+          <a class="glass" href="/automachy/automachy-game-night.zip" download>Download the diagnostic kit</a>
+          <span class="dl-meta faint">Mac and Windows · ZIP · 7 KB</span>
+        </div>
+      </section>
     </section>
   </div>
 </Base>
@@ -148,5 +159,7 @@ const cards = [
   .dl-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
   /* The flex display above would beat the hidden attribute of the list that does not match. */
   .dl-steps[hidden] { display: none; }
+  .dl-report { margin-top: 24px; scroll-margin-top: 80px; }
+  .dl-report p { max-width: 62ch; margin: 12px 0 18px; line-height: 1.5; }
   .dl-update { margin: 22px 0 0; }
 </style>
