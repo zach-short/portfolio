@@ -21,7 +21,6 @@
 :root {
   color-scheme: dark;
 
-  /* ── The palette head. The accent is near-white: buttons and links read as plain light on dark. ── */
   --accent: #EDEDED;
   --accent-2: #FFFFFF;
 
@@ -34,10 +33,8 @@
 
   --ground: #0B0B0C;
   --surface: #111113;
-  /* One step above --surface: the fill of boxes drawn inside a card (src/components/art/). */
   --raised: #1A1A1D;
   --cream: #EDEDED;
-  /* 7.4:1 and 4.9:1 on --ground: both pass 4.5:1 for small text. */
   --muted: #A1A1A6;
   --faint: #7C7C82;
   --moss: #7BC96F;
@@ -57,9 +54,7 @@
   --ok: var(--moss);
   --wait: var(--pending);
   --stop: #F0716A;
-  /* Connectors and the edges of drawn boxes: one step lighter than --edge-strong, always 1px. */
   --line: #4A4A50;
-  /* The one radius set the drawings use: a small mark, a chip or key, a box, a panel, a device. */
   --r-1: 4px;
   --r-2: 6px;
   --r-3: 10px;
@@ -84,7 +79,6 @@
   --mono: 'Geist Mono', 'SF Mono', Menlo, Consolas, monospace;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* How strong the film grain over the page is. */
   --grain: 0.055;
 }
 
@@ -102,8 +96,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
-/* Film grain over the whole page, above the nav, so flat greys get a little texture. It takes no
-   pointer events, and it is one 160px tile, so it costs one small image. */
 body::after {
   content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: var(--grain);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -116,7 +108,6 @@ img, canvas, svg { display: block; max-width: 100%; }
 p { margin: 0; }
 strong, b { color: var(--cream); font-weight: 600; }
 
-/* Type */
 .eyebrow { font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--faint); line-height: 1.3; }
 .eyebrow.amber { color: var(--amber); }
 .eyebrow.moss { color: var(--moss); }
@@ -135,8 +126,6 @@ h3.display { font-family: var(--display-small); font-weight: 600; font-size: 20p
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 
-/* Buttons. The class keeps its old name, `glass`, because the survey island and the Automachy
-   downloads use it; the look is now a flat pill: outlined by default, solid light when prominent. */
 .glass {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 18px; border-radius: 999px;
@@ -154,26 +143,21 @@ h3.display { font-family: var(--display-small); font-weight: 600; font-size: 20p
 .glass.square { border-radius: 12px; }
 .glass svg { width: 18px; height: 18px; flex: 0 0 auto; }
 
-/* Cards: a flat surface one step above the ground, with a 1 px edge. */
 .card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius); }
 
-/* Chips: the small uppercase pills, ported from Furlough's releases page. */
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
   border-radius: 999px; border: 1px solid var(--edge-strong); color: var(--muted);
   font-family: var(--body); font-weight: 500; font-size: 12px; white-space: nowrap;
 }
 
-/* Layout */
 .wrap { width: min(1200px, 100% - 80px); margin-inline: auto; }
 @media (max-width: 640px) { .wrap { width: min(1200px, 100% - 40px); } }
 
-/* Reveal */
 [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0s); }
 [data-reveal].in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
 
-/* Prose. Ported ahead of the write-ups Phase 2 brings across; nothing in Phase 1 uses it. */
 .prose { max-width: 66ch; }
 .prose h2 { font-family: var(--display-small); font-weight: 600; font-size: 20px; letter-spacing: -0.015em; color: var(--cream); margin: 36px 0 8px; }
 .prose h2:first-child { margin-top: 0; }
@@ -188,8 +172,5 @@ h3.display { font-family: var(--display-small); font-weight: 600; font-size: 20p
 .prose .note { border-left: 2px solid var(--edge-strong); padding: 4px 0 4px 16px; margin: 20px 0; }
 .prose kbd, .prose .path { font-family: var(--body); font-weight: 600; color: var(--cream); }
 
-/* Fenced code blocks, added by Phase 2 for the 61 LeetCode write-ups — Shiki-highlighted
-   (D2), boxed with the same border/radius/fill tokens `.card` uses. `.prose code`'s inline
-   styling is reset inside a `pre` so the block isn't double-boxed. */
 .prose pre { margin: 12px 0 0; padding: 16px; border-radius: var(--radius); border: 1px solid var(--edge); background: var(--card); overflow-x: auto; font-size: 0.85em; line-height: 1.55; }
 .prose pre code { background: none; padding: 0; border-radius: 0; color: inherit; font-size: inherit; }

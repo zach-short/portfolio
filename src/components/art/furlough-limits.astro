@@ -1,5 +1,4 @@
 ---
-// Three apps spend their daily time. The last one runs out and is blocked.
 const rows = [
   { name: 'Social', used: 32, limit: 60 },
   { name: 'Video', used: 18, limit: 45 },
@@ -26,7 +25,6 @@ const rows = [
   .limits { display: flex; flex-direction: column; gap: 22px; width: min(100%, 320px); align-self: center; padding: 0 24px; box-sizing: content-box; }
   .top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 14px; }
   .name { color: var(--cream); font-weight: 500; }
-  /* After the pill, so the minutes stay on the right edge while the pill is hidden. */
   .mins { order: 1; color: var(--faint); font-variant-numeric: tabular-nums; margin-left: auto; }
   .bar { height: 8px; border-radius: 99px; background: var(--raised); overflow: hidden; }
   .bar span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--muted); transform-origin: left; }

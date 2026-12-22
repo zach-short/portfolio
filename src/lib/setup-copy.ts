@@ -20,79 +20,6 @@ import type { Phase } from '@/src/lib/catalog';
  * works is the friction `0.2.3` exists to remove. Do not "fix" them back to match this repo.
  */
 
-/**
- * `ASKED_COUNT` lived here and is gone, removed 2026-09-22 (`personal-config` PASSOFF row 57).
- *
- * It counted the questions asked from one fixed starting point (`askedQuestions(
- * defaultAnswers())`), computed once at module scope. `survey.tsx`'s own counter
- * (`total={askedQuestions(answers).length}`, `:101`) is computed the same way but over *live*
- * answers, so the two diverge the moment a track question is answered — the derivation this
- * comment used to defend ("the sentence and the counter cannot disagree") stopped being true
- * the day the catalog grew track questions, and nobody caught it because nothing re-ran the
- * comparison. Observed live 2026-09-22: `1 / 33` on screen one, `2 / 22` after "Other work",
- * `4 / 21` after also "No, just folders" — three different truths for one module-scope number.
- *
- * A range was rejected too, not just a fixed count: the pinned `0.3.0` catalog's own spread is
- * 21–34 depending on track, and HEAD's unpublished catalog at the time moves that to 18–35 — a
- * range is exactly as fragile as a fixed number, just on a longer timescale.
- *
- * **Do not reintroduce a count or a range here.** If a screen ever needs a live number again,
- * take it from `askedQuestions(answers)` inside the survey island the way `survey.tsx:101`
- * already does — never from a module-scope constant, and never for `PAGE.lede`, `.description`
- * or `.noscript`, which render in the static Astro shell
- * (`src/pages/personal-config.astro:19,24-30,37`), outside `<Survey client:load />`, and so can
- * never read live answer state at all.
- */
-
-/**
- * DIAL-4 — the survey page, `/personal-config` (`/setup` until 2026-10-16). `title` is the
- * `<title>`, suffixed with the site name by Base.astro; `ogTitle` is the shared-link card's own
- * title, which is why it names the tool instead. Both are settled copy (`DESIGN.md` §7.1) —
- * "your repo" turned away the visitor this page was rewritten for (D11) before he had read a
- * question, and "how you work" is true of a repo and of a folder without hedging.
- *
- * The body copy below (`description`, `lede`, the phase blurbs and `setupPrompt`) was settled
- * the same day, 2026-09-17, alongside that title: "your projects" replaces "your repo(s)"
- * everywhere a visitor reads it, for the same reason — true of a git repo and of a plain folder,
- * needing no hedging or slash. "where your work lives" (warmer, but a phrase rather than a
- * noun — it does not substitute into "into each ___ it finds") and "repos and folders" (most
- * precise, but reads as a spec, and "folders" means little to the reader this page is for) were
- * both considered and rejected.
- *
- * **`lede`, `PHASE_COPY.practices.blurb` and `setupPrompt` stopped naming the conventions file
- * on 2026-09-17**, ahead of the pin that makes it false rather than after it. personal-config's
- * track questions (setup-tracks `DESIGN.md` D1, D3, §3.1) mean a visitor whose work is not code
- * is asked none of the eleven code-convention questions, and the two policy questions they *are*
- * asked carry `target: 'policy'` — so no conventions file is written for that reader at all.
- * "The house rules" names what is written without promising a file, and is true of all four
- * render shapes. Rejected: *"the documents your agent reads"*, true everywhere but giving up the
- * concreteness that makes the sentence worth reading; and branching the copy on the visitor's
- * own answers — corrected below, 2026-09-22, on why that one actually loses.
- *
- * **A second correction, 2026-09-22 (`personal-config` PASSOFF row 57).** `lede`, `description`
- * and `noscript` stopped naming a question count at all, for the same reason `ASKED_COUNT` was
- * removed (see the note above `PAGE`, where it used to live). Two alternatives were considered
- * and both lose:
- *
- * - **A range** ("21 to 34 questions") reads honestly today, but it is exactly as fragile as the
- *   fixed count it would replace, just on a longer timescale — the pinned `0.3.0` catalog's own
- *   spread is 21–34 depending on track, and it moved to 18–35 under a catalog change already
- *   sitting unpublished at the time this was fixed. A range is a number with a shorter
- *   expiration date, not a fix.
- * - **Branching the copy on the visitor's own answers** was previously recorded here as
- *   "considered and deferred, blocked on the `0.3.0` pin" — that blocker is gone, and the note
- *   was wrong regardless of the pin. `lede`, `description` and `noscript` all render in the
- *   static Astro shell (`src/pages/personal-config.astro:19,24-30,37`), **outside**
- *   `<Survey client:load />` (`:35`). Branching them on live answers would mean moving that
- *   paragraph into the island itself — a different page structure, not a copy edit — and even
- *   then, `description` is a `<meta>` tag read by crawlers that never run JS and `noscript` is
- *   read only when JS is off: neither can execute the island's branching logic under any
- *   circumstance, so branching would not fix those two consumers at all, no matter where the
- *   lede itself moved.
- *
- * The number-free phrasing below is what survives both rejections: true of every track, without
- * a number that drifts or a fallback that two of the three consumers could never run.
- */
 export const PAGE = {
   title: 'Set up how you work',
   ogTitle: 'Set up how you work — personal-config',
@@ -126,18 +53,6 @@ export const PHASE_COPY: Record<Phase, { eyebrow: string; name: string; blurb: s
   },
 };
 
-/**
- * Concrete examples for the seven text questions, keyed by `configKey`.
- *
- * The catalog's own `placeholder` describes the *kind* of answer — *"a top reasoning model,
- * named as your harness names it"* — which is right for a terminal, where the wizard can say
- * more around it, and leaves a visitor here guessing at the shape of the string. These name
- * actual answers, and they sit under the field rather than in the placeholder so they survive
- * the first keystroke, which is when you want them.
- *
- * Site copy, not catalog copy: D6 pins `catalog.json`, and nothing here edits or shadows it.
- * A question with no entry simply gets no hint.
- */
 export const INPUT_EXAMPLES: Record<string, string> = {
   'models.deep': 'Fable 5.1, Opus 5 — or whatever your harness calls its strongest',
   'models.default': 'Opus 5, Sonnet 5',
@@ -146,9 +61,6 @@ export const INPUT_EXAMPLES: Record<string, string> = {
   projectsDir: '~/Projects, ~/code, ~/src',
   tracker: 'GitHub Issues, Linear, Jira',
 };
-
-// `archiveHome` deliberately has no entry: its catalog placeholder already names two concrete
-// answers, and a hint underneath would be the same sentence twice on one screen.
 
 export const SURVEY = {
   readMore: 'Read more',
@@ -164,7 +76,6 @@ export const SURVEY = {
   copied: 'Copied',
 } as const;
 
-/** DIAL-2 — the result page, and the three rungs of D7 in their fixed order. */
 export const RESULT = {
   eyebrow: 'DONE',
   heading: "That's everything.",

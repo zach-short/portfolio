@@ -3,12 +3,6 @@ import type { Profile } from '@/src/lib/profile';
 import { SHORT_ID, shortId } from '@/src/lib/short-id';
 
 /**
- * The only two things that touch KV. Both server-side; `cloudflare:workers` does not exist in a
- * browser, so importing this module from the island would be a build error rather than a
- * runtime surprise.
- */
-
-/**
  * DIAL-3, answered 2026-09-15: **keep forever — no TTL on the put.** A bookmarked `/p/<id>`
  * never breaks, which is the failure the dial was written to flag. The accepted cost is
  * unbounded growth and no deletion path.

@@ -31,7 +31,6 @@
   :global(.playing) .late { animation: wk-new-land var(--cycle) var(--ease) infinite; }
   @keyframes wk-new-copy { 0%, 25% { transform: translate(-50%, -50%); opacity: 0; } 29% { opacity: 1; } 33% { transform: translate(calc(120px - 50%), -50%); opacity: 1; } 40%, 100% { transform: translate(calc(120px - 50%), -50%); opacity: 0; } }
   @keyframes wk-new-land { 0%, 33% { opacity: 0.25; } 40%, 92% { opacity: 1; color: var(--cream); border-color: var(--signal); } 100% { opacity: 0.25; } }
-  /* On the short line the moving chip is wider than the line and covers both labels, so only the arriving chip lights. */
   @media (max-width: 1000px) { .scene { padding: 0; } .line { width: 64px; } .ghost { display: none; } }
   @media (max-width: 520px) { .scene { gap: 8px; padding: 0; } .box { min-width: 0; padding: 14px 8px; } }
   @media (max-width: 410px) {

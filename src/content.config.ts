@@ -4,14 +4,6 @@ import { glob } from 'astro/loaders';
 // against this repo's installed astro 7.3.2, `node_modules/astro/types/content.d.ts:13-17`.
 import { z } from 'astro/zod';
 
-// D2: the 61 TSX solutions become MDX in a zod-checked collection. Base fields from D2
-// (renamed per that decision: `num` -> `leetcodeNumber`, `date` -> `pubDate`) plus the optional
-// fields the current shape carries, read off content/leetcode/*.tsx 2026-09-15 (PASSOFF item 4
-// step 1) — `complexity`, `performance`, `quote` per DESIGN.md §4.4, and `testsPassed`,
-// which DESIGN.md's field list omitted but which drives real UI on the current index page
-// (red highlight + trailing label, app/blog/leetcode/page.tsx:22,29). `code[]` is deliberately
-// not a schema field: PLAN.md Phase 2 step 2 puts each snippet in the MDX body as a fenced
-// block so Shiki highlights it, rather than as inert frontmatter data.
 const leetcode = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/leetcode' }),
   schema: z.object({

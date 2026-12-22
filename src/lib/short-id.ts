@@ -12,14 +12,8 @@ const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
 const ID_LENGTH = 8;
 
-/**
- * Rejection ceiling. 256 is not a multiple of 36, so a plain `byte % 36` would make the first
- * four letters of the alphabet about 14 % likelier than the rest — a quiet shave off the only
- * property this id has to offer. Bytes at or above 252 are drawn again instead.
- */
 const CEILING = Math.floor(256 / ALPHABET.length) * ALPHABET.length;
 
-/** Eight unbiased characters from `crypto.getRandomValues`, never `Math.random`. */
 export function shortId(): string {
   const chars: string[] = [];
   while (chars.length < ID_LENGTH) {

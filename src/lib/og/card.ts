@@ -1,26 +1,17 @@
 import { fitChips, pillWidth } from '@/src/lib/og/text';
 import { withAlpha, type Tokens } from '@/src/lib/og/tokens';
 
-/**
- * One share image, as data. The registry (`cards.ts`) builds these from the same modules the
- * pages read, and `layout` below turns each one into the tree satori paints.
- */
 export interface Card {
-  /** The page this card previews, as the canonical path: `/`, `/blog/leetcode/two-sum`. */
   path: string;
   eyebrow: string;
   title: string;
   blurb?: string;
   chips?: string[];
-  /** A line set in mono inside a glass pill: the command a visitor runs, or a complexity. */
   mono?: string;
-  /** The art at the head of the page this card previews, as a file path (absolute, or from the repo root). */
   art?: string;
-  /** A huge, faint figure behind the text. Only the LeetCode number uses it. */
   figure?: string;
 }
 
-/** A picture ready to draw: its data URI and the size it has in that data. */
 export interface Art {
   src: string;
   width: number;
@@ -29,7 +20,6 @@ export interface Art {
 
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
-/** The room the art gets at the right of a card. The text column ends 24 px before it. */
 export const ART_BOX = { width: 400, height: 440 };
 
 export interface SatoriNode {
@@ -46,14 +36,6 @@ function text(style: Style, content: string): SatoriNode {
   return { type: 'div', props: { style: { display: 'flex', ...style }, children: content } };
 }
 
-/**
- * The page's wall, repainted: `.wall-ember` and `.wall-amber` in `global.css`, at the sizes the
- * stylesheet gives them as fractions of the frame, so a card reads as the page it previews.
- *
- * The ember is placed where `wall.ts` rests it on the first frame (centre at 0 and 0.73 of the
- * frame, `startWall`'s polar orbit forty seconds in), not at the stylesheet's own offset, which
- * the script overwrites on load and which sits mostly below the fold. The amber never moves.
- */
 function wall(t: Tokens): SatoriNode[] {
   const glow = (w: number, h: number, left: number, top: number, color: string, stop: number): SatoriNode =>
     box({
@@ -68,9 +50,6 @@ function wall(t: Tokens): SatoriNode[] {
   ];
 }
 
-// The site's title face (`--display` and its weight and tracking in `global.css`), so a card's
-// title is set like the title of the page it previews. The `zs` mark and the icon keep the face
-// they were drawn in.
 const TITLE_FACE = { fontFamily: 'Newsreader', fontWeight: 300 } as const;
 
 function wordmark(t: Tokens): SatoriNode {
@@ -84,10 +63,6 @@ function eyebrow(t: Tokens, label: string): SatoriNode {
   );
 }
 
-// The largest size at which the title is expected to fit `maxHeight` px. Newsreader Light runs
-// about 0.5 em per character in a title with a capital on each word, measured on the card file
-// with its tracking. The estimate is a little wide because a line never fills to its end, so a
-// long title shrinks rather than overflows.
 function titleSize(title: string, width: number, maxHeight: number): number {
   for (const size of [118, 104, 92, 80, 70, 62, 54]) {
     const lines = Math.ceil((title.length * size * 0.54) / width);
@@ -106,7 +81,6 @@ function chip(t: Tokens, label: string): SatoriNode {
   );
 }
 
-// `.glass` from `global.css`: the 160-degree white wash and the stronger edge.
 function pill(t: Tokens, line: string): SatoriNode {
   return text(
     {
@@ -118,15 +92,11 @@ function pill(t: Tokens, line: string): SatoriNode {
   );
 }
 
-/** The largest size at which a picture fits `ART_BOX` with its shape kept. */
 export function fitArt(size: { width: number; height: number }): { width: number; height: number } {
   const scale = Math.min(ART_BOX.width / size.width, ART_BOX.height / size.height);
   return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
 }
 
-// `.backdrop` in `ProjectStory.astro`, as its left head sets it: the project's own art stands at
-// the right on the line the text ends on. The file is white on a clear ground, so the card only
-// dims it. The tone is above the page's 0.3 because a card is seen far smaller than a page.
 function artwork(picture: Art): SatoriNode {
   const { width, height } = fitArt(picture);
   return { type: 'img', props: { src: picture.src, width, height, style: { position: 'absolute', right: 64, bottom: 56, width, height, opacity: 0.42 } } };
@@ -140,9 +110,6 @@ function figure(t: Tokens, digits: string): SatoriNode {
   );
 }
 
-// The band between the wordmark and the footer is about 376 px tall. The eyebrow and its gap
-// take 78 of it, and a blurb (two lines at most, plus its gap) takes 114 more; the title gets
-// what is left.
 const BAND = 376;
 
 function copy(t: Tokens, card: Card, width: number): SatoriNode {
@@ -165,7 +132,6 @@ function footer(t: Tokens, card: Card, width: number): SatoriNode {
 }
 
 export function layout(t: Tokens, card: Card, art?: Art): SatoriNode {
-  // The column ends before the art begins, at 736.
   const width = art ? 640 : 960;
   return box(
     { position: 'relative', width: CARD_WIDTH, height: CARD_HEIGHT, background: t.ground, color: t.cream, fontFamily: 'Onest', overflow: 'hidden' },
@@ -178,10 +144,6 @@ export function layout(t: Tokens, card: Card, art?: Art): SatoriNode {
   );
 }
 
-/**
- * The site icon: the nav's `zs` wordmark on the ground, with the ember glow low on the left like
- * the page. Square and opaque, because iOS fills transparency on a home-screen icon with black.
- */
 export function iconLayout(t: Tokens, size: number): SatoriNode {
   return box(
     { position: 'relative', width: size, height: size, background: t.ground, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },

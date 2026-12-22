@@ -1,6 +1,4 @@
 ---
-// A tile map of the states: one square each, placed roughly where the state is, shaded by a
-// made-up event count. Drawn this way so the picture is about the shading, not the borders.
 interface Props { still?: boolean }
 const { still } = Astro.props;
 const rows: number[][] = [
@@ -13,7 +11,6 @@ const rows: number[][] = [
   [3, 4, 5, 6, 7],
   [0, 3, 8],
 ];
-// A fixed shade per tile (0 to 3), so the build is the same every time.
 const tiles = rows.flatMap((cols, row) =>
   cols.map((col) => ({ col, row, shade: (col * 7 + row * 3 + col * row) % 4 })),
 );

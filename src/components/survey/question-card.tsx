@@ -16,7 +16,6 @@ type Props = {
   onNext: () => void;
 };
 
-/** One question, the whole screen. The survey is answered on a phone, so nothing sits beside it. */
 export function QuestionCard(props: Props) {
   const { question, position, total, canGoBack, isLast } = props;
   const phase = PHASE_COPY[question.phase];

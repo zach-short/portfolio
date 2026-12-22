@@ -1,10 +1,3 @@
-// The one description of a project on this site (PLAN.md BD-3). The home page and the story
-// page both read it; nothing else describes a project, but a share image the blurb does not fit
-// shows a shorter form of it (`cardLine`). The eight blurbs were rewritten plainly
-// on 2026-12-06 at Zach's request ("An iOS and Mac app to block apps on a schedule and with an
-// NFC tag" was his model), and every frame's eyebrow, headline and sub after them, so none of
-// this copy comes from docs/incomplete/project-stories/DESIGN.md any more. The terminal
-// transcripts are unchanged: they are real output.
 import furlough01 from '@/src/assets/projects/furlough/01.png';
 import furlough02 from '@/src/assets/projects/furlough/02.png';
 import furlough03 from '@/src/assets/projects/furlough/03.png';
@@ -44,10 +37,6 @@ import deedBackdrop from '@/src/assets/projects/us-deed/backdrop.png';
 import pcBackdrop from '@/src/assets/projects/personal-config/backdrop.png';
 import agentStatusBackdrop from '@/src/assets/projects/agent-status/backdrop.png';
 
-/**
- * A drawn picture for a card, in place of its capture: a simplified screen or a diagram that shows
- * only the part the card talks about. Each id is one component in `src/components/art/`.
- */
 export type ArtId =
   | 'furlough-block'
   | 'furlough-nfc'
@@ -102,24 +91,16 @@ export type ArtId =
   | 'am-minigames'
   | 'am-players';
 
-/** One panel of a story: the copy on the left, the screen that proves it on the phone. */
 export interface Frame {
   eyebrow: string;
   headline: string;
   sub: string;
-  /** A real capture of the product (D4). Its `alt` is the headline — BD-8. Phone stories only. */
   screen?: ImageMetadata;
-  /**
-   * A terminal story's panel: real output from the tool, run against a throwaway repo under a
-   * stand-in home folder. A line that starts with `$ ` is a command the reader types.
-   */
   terminal?: { title: string; body: string };
-  /** When set, the card draws this in place of `screen` or `terminal`. The hero still uses them. */
   art?: ArtId;
 }
 
 export interface Project {
-  /** Published at `/projects/<slug>` the moment Zach deploys, and only redirectable after — BD-2. */
   slug:
     | 'furlough'
     | 'ezhomesteading'
@@ -133,71 +114,19 @@ export interface Project {
     | 'us-deed'
     | 'agent-status';
   title: string;
-  /**
-   * Two or three words for the home page's index row and the project page's label. Added
-   * 2026-12-06 with the mono redesign, whose home page lists titles only; Zach saw these on the
-   * "Portfolio redesign directions" canvas before they went in.
-   */
   tag: string;
   blurb: string;
-  /**
-   * The description on the share image, for a project whose first blurb sentence is cut there:
-   * the image has two lines of 640 px beside the art. A shorter form of that sentence, in its
-   * own words and with no new fact.
-   */
   cardLine?: string;
   tech: string[];
-  /**
-   * Where a reader can get the thing. Optional since 2026-10-16 because wk has no public home
-   * yet (its repo is private), and a link a reader cannot open is worse than none.
-   */
   link?: string;
-  /** Per project, because Furlough's link is a store page and not a site — Zach, 2026-09-16. */
   linkLabel?: string;
-  /** The public source repository, shown on the story page beside the main link. */
   source?: string;
-  /**
-   * The story's own path when it is not `/projects/<slug>`. wk answers at `/wk`, and
-   * personal-config's story heads the page that was `/setup`, which also carries the survey.
-   */
   page?: string;
-  /**
-   * Five (D8); S-1 is this array's length and is written nowhere else. Empty means the story
-   * is not built yet: the project gets a home-page card and no `/projects/<slug>` page.
-   */
   frames: Frame[];
-  /**
-   * `phone` (the default) shows each frame's `screen` on a phone. `terminal` is for command-line
-   * tools, which have no phone screen: each frame's `terminal` shows in a wide window instead.
-   * `desktop` is for a web app captured at desktop width: each frame's `screen` shows in a
-   * browser window.
-   */
   display?: 'phone' | 'terminal' | 'desktop';
-  /**
-   * A phone-shaped picture for a story that has no `screen`s. Nothing reads it since 2026-12-08:
-   * the home page shows no pictures, and a share image shows the `backdrop`.
-   */
   cover?: ImageMetadata;
-  /**
-   * How the page lays out its frames, so pages next to each other do not look the same. `grid`
-   * (the default) is two columns of cards. `rows` is one full-width row for each frame, with the
-   * picture on alternate sides. `staggered` is rows of one wide and one narrow card, the wide one
-   * on alternate sides. `tabs` lists the headlines beside one large picture of the chosen frame.
-   */
   layout?: 'grid' | 'rows' | 'staggered' | 'tabs';
-  /**
-   * How the page's head is set, so a project page shows what kind of thing it is before a word
-   * is read. `center` (the default) sets the name large and italic in the middle of an open
-   * screen. `left` sets it upright against the left edge, with the facts in a column beside the
-   * blurb. `prompt` is for a tool a reader types: the name is set in the mono face after a
-   * prompt and is typed in when the page loads.
-   */
   hero?: 'center' | 'left' | 'prompt';
-  /**
-   * One sentence of opinion under the name: why the thing exists, in Zach's words. The blurb
-   * says what it is. Optional, and a project with none shows the blurb alone. The four set on
-   * 2026-12-07 are sentences from the copy this site had before the plain rewrite of 2026-12-06.
-   */
   line?: string;
   /**
    * A picture from the project's own art, shown dim behind the name: the app icon, an
@@ -213,8 +142,6 @@ export interface Project {
   backdrop?: ImageMetadata;
 }
 
-// Furlough's five are frames 1, 2, 6, 8 and 10 of its ten (D8), renumbered 01–05 in source
-// order.
 const furlough: Project = {
   layout: 'rows',
   slug: 'furlough',
@@ -267,15 +194,6 @@ const furlough: Project = {
   ],
 };
 
-// EZHomesteading ships **four** frames, not five. DESIGN §7.4's fallback 4' — "A neighborhood
-// stand", whose sub-line ends "and whatever the growers around them dropped off" — was cut by
-// Zach on 2026-09-16 after P2 walked all eight store pages reachable from the market feed and
-// found every listing on each one attributed to that store itself: nothing public shows a
-// stand carrying another grower's goods, and PLAN §5 H2 says a claim that fails its check is
-// cut, never softened. The evidence is PLAN.md §5.1; it is not restated here, because G12 bans
-// this file from carrying the two words the stores' own badges use. Recorded as an `As built:`
-// under D4, which already allows a four-frame story. The surviving fallbacks keep their design
-// numbers in the docs (3', 5') and ship here as frames 3 and 4.
 const ezhomesteading: Project = {
   slug: 'ezhomesteading',
   hero: 'center',
@@ -285,9 +203,6 @@ const ezhomesteading: Project = {
   tag: 'Local food marketplace',
   blurb:
     'A marketplace for buying produce from people who grow food nearby. A web and mobile app with a Go backend.',
-  // DESIGN §7.2's table, which the blurb's "on a Go backend" agrees with. Its note calls these
-  // "the existing ones (src/pages/index.astro:12,18)" and that note is wrong about line 12,
-  // which still reads MongoDB — the table is the copy, so the table wins. Raised, not fixed.
   tech: ['Next.js', 'Expo', 'Go'],
   link: 'https://ezhomesteading.com',
   linkLabel: 'Go to site',
@@ -433,17 +348,6 @@ const pdfmailer: Project = {
   ],
 };
 
-// wk and personal-config were added 2026-10-16 and brought up to date 2026-10-20, to wk's
-// README and the 0.9.0 source of personal-config. Nothing here says why they were built or how
-// well they work; that is Zach's to write. They are command-line tools, so their stories use
-// `display: 'terminal'` and show their own output, not a phone. Each panel is a real run against
-// a throwaway repo under a stand-in home folder, so no real repo, file content or private path is
-// in it. Where a line was trimmed it was cut whole, never reworded; the demo repo's path is
-// shortened to ~/code/demo.
-//
-// wk's repo is private on 2026-10-20, so it has no `link` and no `source`. Making it public is
-// one line here: `source: 'https://github.com/zach-short/wk'` (and a `link` if the CTA should
-// show too).
 const wk: Project = {
   layout: 'rows',
   slug: 'wk',
@@ -554,8 +458,6 @@ $ jq '.hooks | keys' .claude/settings.local.json
   ],
 };
 
-// The page at `/personal-config` was the survey at `/setup` until 2026-10-16; `/setup` now
-// redirects to it (astro.config.mjs). The story heads that page and the survey follows it.
 const personalConfig: Project = {
   layout: 'staggered',
   slug: 'personal-config',
@@ -693,10 +595,6 @@ personal-config 0.9.0 is up to date.`,
   ],
 };
 
-// Kessik was added 2026-10-20. Its five captures are the app running in the iPhone 17 Pro Max
-// simulator, logged in over SSH to a throwaway server on localhost, with demo folders and made-up
-// build output. The sentences below are checked against Kessik's README. None of the five shows
-// Claude Code itself: the demo sessions are plain shells, so no caption claims a Claude screen.
 const kessik: Project = {
   layout: 'tabs',
   slug: 'kessik',
@@ -755,12 +653,6 @@ const kessik: Project = {
   ],
 };
 
-// Automachy was added 2026-12-04 (the game repository's board item 142). Its four captures are
-// real screens of the game at 1280 x 720, copied from the game repository's own proof pictures:
-// the main menu, the Cinder Works board, a first-person minigame with CPU players, and four
-// players in split screen. The cover is a tall slice of the board picture. The facts in the copy
-// are from the game's README. It has no `link`: the downloads come from the manifest at request
-// time, and its page (`pages/projects/automachy.astro`) carries them, so the slug route skips it.
 const automachy: Project = {
   slug: 'automachy',
   hero: 'center',
@@ -806,8 +698,6 @@ const automachy: Project = {
   ],
 };
 
-// Added 2026-12-06 at Zach's request. Neither has captures, so every card draws its picture
-// (`art`). Every fact here is from the repo's README.
 const buyIn: Project = {
   layout: 'staggered',
   slug: 'buy-in',
@@ -890,10 +780,6 @@ const usDeed: Project = {
   ],
 };
 
-// Module order is card order (D5). The two added 2026-10-16 go last until Zach says otherwise,
-// and Automachy goes after them on the same terms.
-// agent-status.nvim, added 2026-12-07. Drawings only: it is a plugin with no screen of its own
-// to capture.
 const agentStatus: Project = {
   layout: 'rows',
   slug: 'agent-status',
@@ -945,7 +831,6 @@ export function hasStory(project: Project): boolean {
   return project.frames.length > 0;
 }
 
-/** Where a project's story is published, or nothing when it has no story yet. */
 export function storyPath(project: Project): string | undefined {
   if (!hasStory(project)) return undefined;
   return project.page ?? `/projects/${project.slug}`;

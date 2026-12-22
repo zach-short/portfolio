@@ -6,11 +6,6 @@ import { cardPath } from '@/src/lib/og/card-path';
 import { chipWidth, firstSentence, fitChips } from '@/src/lib/og/text';
 import { readTokens, withAlpha } from '@/src/lib/og/tokens';
 
-/**
- * The pure parts of the share-image pipeline: the palette read out of the stylesheet, the page
- * path to image path rule, and the two text helpers the layout leans on. The rendering itself is
- * checked by the build, which fails if any page's `og:image` names a file that was not written.
- */
 describe('readTokens, against the real stylesheet', () => {
   const tokens = readTokens(readFileSync('src/styles/global.css', 'utf8'));
 

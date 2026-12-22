@@ -1,10 +1,8 @@
 ---
 interface Props {
-  /** Top to bottom. A node's `strong` marks the one the card is about. */
   nodes: { label: string; note?: string; strong?: boolean }[];
 }
 
-// Keep the input visible while each dependent step appears.
 const { nodes } = Astro.props;
 ---
 
@@ -32,7 +30,6 @@ const { nodes } = Astro.props;
   }
   .node small { color: var(--faint); font-size: 11px; }
   .node.strong { border-color: var(--signal); color: var(--cream); }
-  /* A 1px line with an arrowhead where it meets the next box. */
   .link { position: relative; width: 0; height: 24px; border-left: 1px solid var(--line); }
   .link::after { content: ''; position: absolute; left: -4px; bottom: 0; border: 3.5px solid transparent; border-top: 5px solid var(--line); border-bottom: 0; }
 </style>

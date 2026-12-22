@@ -14,11 +14,6 @@ import {
 } from '@/src/lib/automachy';
 import * as route from '@/src/pages/automachy/manifest.json';
 
-/**
- * `GET /automachy/manifest.json` and the page's reading of it. The game asks this address at each
- * start and treats any failure as silent, so a wrong answer here does not crash anything: it
- * just never offers an update. These tests are the only thing that sees it.
- */
 const base = 'https://github.com/zach-short/automachy-releases/releases/download/v2026.12.3';
 const manifest = {
   version: '2026.12.3',
@@ -52,13 +47,11 @@ function answering(response: Response | Error): { fetcher: Fetcher; asked: Asked
   return { fetcher, asked };
 }
 
-/** A manifest body of exactly `bytes` bytes, padded inside the JSON so it still parses. */
 function sized(bytes: number): string {
   const empty = JSON.stringify({ ...manifest, pad: '' });
   return JSON.stringify({ ...manifest, pad: 'x'.repeat(bytes - empty.length) });
 }
 
-/** The Workers cache, in memory: what `put` was given, by key. */
 function memoryCache(): EdgeCache & { kept: Map<string, Response> } {
   const kept = new Map<string, Response>();
   return {

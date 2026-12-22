@@ -2,11 +2,6 @@ import { describe, expect, test } from 'bun:test';
 
 import { ART_BOX, fitArt } from '@/src/lib/og/card';
 
-/**
- * The art on a project's share image. The backdrops have very different shapes (a tall
- * hourglass, a wide laptop and phone), and each must fill the room the card gives it without a
- * change of shape and without leaving that room, or it runs under the text column.
- */
 describe('fitArt', () => {
   test('a tall picture takes the full height', () => {
     expect(fitArt({ width: 402, height: 702 })).toEqual({ width: 252, height: ART_BOX.height });

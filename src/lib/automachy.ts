@@ -10,29 +10,17 @@
 //                  "windows": {...}, "linux": {...}}}
 // Only `version` and each platform's `download` matter here. The game checks the rest itself.
 
-/** GitHub answers this with the asset of the newest release that is not a draft or a pre-release. */
 export const RELEASE_MANIFEST_URL =
   'https://github.com/zach-short/automachy-releases/releases/latest/download/manifest.json';
 
-/** The list of every release, for a visitor whose browser runs no script. */
 export const RELEASES_PAGE_URL = 'https://github.com/zach-short/automachy-releases/releases';
 
 export const MANIFEST_PATH = '/automachy/manifest.json';
 
-/**
- * The one key the checked answer is kept under in the Workers cache. Fixed, so the apex and `www`
- * share it; the cache never sends it anywhere, it is only a name.
- */
 export const CACHE_KEY = 'https://zacharyshort.com/automachy/manifest.json';
 
-/**
- * The hosts a download button may point at. Item 141 of the game repository writes each download
- * as `https://github.com/zach-short/automachy-releases/releases/download/v<version>/<file>`, and
- * GitHub redirects it to its own file host from there. Anything else in a manifest gets no button.
- */
 export const DOWNLOAD_HOSTS = ['github.com'];
 
-// The game refuses a larger manifest (update.gd, MANIFEST_MAX_BYTES), so the route does too.
 export const MANIFEST_MAX_BYTES = 64 * 1024;
 // The game gives its whole check 5 seconds. A slower answer from GitHub is a failed check for
 // the game anyway, so the route gives up first and says so.
@@ -45,18 +33,11 @@ const UPSTREAM_TIMEOUT_MS = 4000;
 // signed address that changes each time. A 503 is never kept. The Cache API works only on a custom
 // domain, and this Worker is served only on `zacharyshort.com` and `www` (`wrangler.jsonc`).
 const CACHE_SECONDS = 60;
-// The same rule as update.gd: the version is also a part of a file name.
 const VERSION = /^[0-9]{1,9}(\.[0-9]{1,9}){0,5}$/;
 
-/** The two systems the game is released for (the game repository's CLAUDE.md, Stack). */
 export type System = 'macos' | 'windows';
 export const SYSTEMS: System[] = ['macos', 'windows'];
 
-/**
- * How a download is packed. Since 2026.12.7 the Mac download is a notarized disk image (the game
- * repository's `tools/notarize.sh`); the releases before it, and every Windows release, are a zip.
- * The install steps differ, so the page picks them by this.
- */
 export type Package = 'dmg' | 'zip';
 
 export interface Download {
@@ -66,7 +47,6 @@ export interface Download {
   package: Package;
 }
 
-/** The package of a download address, read from the end of its path. */
 export function packageOf(url: string): Package {
   return new URL(url).pathname.toLowerCase().endsWith('.dmg') ? 'dmg' : 'zip';
 }
@@ -78,7 +58,6 @@ export interface Release {
 
 export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 
-/** The two calls of the Workers cache (`caches.default`) that the route makes. */
 export interface EdgeCache {
   match(key: string): Promise<Response | undefined>;
   put(key: string, response: Response): Promise<void>;
@@ -88,7 +67,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** An https address on one of DOWNLOAD_HOSTS. */
 export function allowedDownload(url: string): boolean {
   try {
     const parsed = new URL(url);
@@ -108,7 +86,6 @@ function downloadOf(platforms: Record<string, unknown>, system: System): Downloa
   return { system, url, size, package: packageOf(url) };
 }
 
-/** The version and the downloads of a parsed manifest, or null for anything else. */
 export function readRelease(value: unknown): Release | null {
   if (!isRecord(value) || typeof value.version !== 'string' || !VERSION.test(value.version)) return null;
   const platforms = isRecord(value.platforms) ? value.platforms : {};
@@ -116,7 +93,6 @@ export function readRelease(value: unknown): Release | null {
   return { version: value.version, downloads };
 }
 
-/** Build links only for published installers at the expected location in the official repository. */
 export function readGitHubRelease(value: unknown): Release | null {
   if (!isRecord(value) || value.draft !== false || value.prerelease !== false) return null;
   if (typeof value.tag_name !== 'string' || !value.tag_name.startsWith('v')) return null;
@@ -134,7 +110,6 @@ export function readGitHubRelease(value: unknown): Release | null {
   return readRelease({ version, platforms });
 }
 
-/** "412 MB", "1.2 GB", in decimal units. A visitor needs only a rough size before a download. */
 export function formatSize(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
   if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
@@ -157,7 +132,6 @@ export function systemOf(userAgent: string, platform = '', touchPoints = 0): Sys
   return null;
 }
 
-/** The downloads with the visitor's own system first, and otherwise in SYSTEMS order. */
 export function ordered(downloads: Download[], system: System | null): Download[] {
   return [...downloads].sort((a, b) => Number(b.system === system) - Number(a.system === system));
 }
@@ -179,7 +153,6 @@ function problem(error: string, status: 404 | 503): Response {
 const NO_RELEASE = 'no release yet';
 const NO_ANSWER = 'the release list did not answer';
 
-/** A manifest body that the game would take, judged on its size, its JSON and its version. */
 function usable(body: ArrayBuffer): boolean {
   if (body.byteLength === 0 || body.byteLength > MANIFEST_MAX_BYTES) return false;
   try {
@@ -189,7 +162,6 @@ function usable(body: ArrayBuffer): boolean {
   }
 }
 
-/** What the cache keeps: the manifest bytes as a 200, or an empty 404. Nothing else. */
 type Checked = { status: 200; body: ArrayBuffer } | { status: 404 };
 
 function answerOf(checked: Checked): Response {
@@ -214,7 +186,6 @@ async function toCache(cache: EdgeCache | undefined, checked: Checked): Promise<
   await cache?.put(CACHE_KEY, kept).catch(() => undefined);
 }
 
-/** GitHub's answer, checked: a manifest, no release, or null for every kind of failure. */
 async function fromGitHub(fetcher: Fetcher): Promise<Checked | null> {
   let upstream: Response;
   try {

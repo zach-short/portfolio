@@ -17,8 +17,6 @@ import { findProject } from '@/src/lib/projects';
 const project = findProject('automachy');
 if (!project) throw new Error('automachy.astro: no project with slug "automachy" in src/lib/projects.ts');
 
-// The install steps for each package (`Package` in `src/lib/automachy.ts`). The script shows the
-// list that matches the download of the newest release and hides the other.
 const steps = {
   macos: {
     dmg: ['Open the disk image you downloaded.', 'Drag Automachy onto the Applications folder.', 'Open Automachy from the Applications folder.'],
@@ -64,8 +62,6 @@ const cards = [
     </ProjectStory>
 
     <section class="wrap dl" id="download" aria-labelledby="download-heading">
-      {/* The app icon of the game, so the download reads as the app a visitor will see in the Dock
-          or the Start menu. Copied from the game repository's `art/icon.svg`. */}
       <img class="dl-icon" src="/automachy/icon.svg" alt="" width="72" height="72" />
       <p class="eyebrow">Download</p>
       <h2 class="display" id="download-heading">Get Automachy</h2>
@@ -123,8 +119,6 @@ const cards = [
 <script>
   import { startDownloads } from '@/src/lib/automachy-downloads';
 
-  // astro:page-load fires on the first load and after every ClientRouter navigation, and each
-  // navigation brings fresh markup, so each visit asks for the manifest again.
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-automachy]');
     if (root) void startDownloads(root);
@@ -142,7 +136,6 @@ const cards = [
     flex-direction: column;
     gap: 14px;
     padding: clamp(56px, 10vh, 104px) 0 clamp(48px, 9vh, 96px);
-    /* The sticky nav is 64 px; a jump to #download should not put the eyebrow under it. */
     scroll-margin-top: 72px;
   }
   .dl .display { margin: 0 0 4px; }
@@ -158,7 +151,6 @@ const cards = [
   .dl-card { display: flex; flex-direction: column; gap: 18px; height: 100%; padding: 26px 28px; }
   .dl-name { margin: 0; font: 600 22px/1.2 var(--display-mid); }
   .dl-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
-  /* The flex display above would beat the hidden attribute of the list that does not match. */
   .dl-steps[hidden] { display: none; }
   .dl-report { margin-top: 24px; scroll-margin-top: 80px; }
   .dl-report p { max-width: 62ch; margin: 12px 0 18px; line-height: 1.5; }

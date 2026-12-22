@@ -38,8 +38,6 @@ const rows = projects.map((project, i) => {
       </ol>
     </section>
 
-    {/* The panel explains the row under the pointer in the project's own blurb. It only repeats
-        what the project page says, so it is hidden from assistive technology. */}
     <aside class="panel" aria-hidden="true">
       {
         rows.map((row, i) => (
@@ -55,8 +53,6 @@ const rows = projects.map((project, i) => {
 </Base>
 
 <script>
-  // Hover or focus on a row shows its explanation. Without the script the first project's stays
-  // up, which the markup already marks active.
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-index]');
     if (!root) return;
@@ -75,7 +71,6 @@ const rows = projects.map((project, i) => {
 
 <style>
   .home { --ease: cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-wrap: wrap; gap: 0 64px; align-items: flex-start; padding: clamp(72px, 16vh, 168px) 0 0; }
-  /* The one sentence the page says, set as large as a title and given the whole first row. */
   .intro {
     flex: 0 0 100%; margin: 0 0 clamp(72px, 14vh, 144px); max-width: 18ch;
     font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking);
@@ -84,7 +79,6 @@ const rows = projects.map((project, i) => {
   }
   .list { flex: 999 1 560px; min-width: 0; }
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge); }
-  /* The rows arrive one after the other, once, when the page loads. */
   .row {
     display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
     padding: 24px 0; border-bottom: 1px solid var(--edge); color: var(--faint);
@@ -94,7 +88,6 @@ const rows = projects.map((project, i) => {
   .row:hover, .row:focus-visible { text-decoration: none; }
   .row.is-active { color: var(--cream); }
   .num { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  /* The row under the pointer turns italic where the title face has an italic. */
   .title {
     font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking);
     font-size: calc(clamp(28px, 3.4vw, 40px) * var(--display-scale)); line-height: 1.05;
@@ -105,8 +98,6 @@ const rows = projects.map((project, i) => {
   @keyframes home-row { from { opacity: 0; transform: translateY(10px); } }
 
   .panel { flex: 1 1 360px; min-width: 0; position: sticky; top: 104px; display: grid; padding-top: 24px; }
-  /* Every explanation sits in the same grid cell, so the panel is as tall as the longest one and
-     the list beside it does not jump when the text changes. */
   .pv {
     grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px;
     opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.2s var(--ease);
@@ -116,7 +107,6 @@ const rows = projects.map((project, i) => {
   .pv-blurb { font-size: 20px; line-height: 1.5; color: var(--cream); max-width: 34ch; text-wrap: pretty; }
   .pv-tech { font-size: 13px; color: var(--faint); }
 
-  /* Below the two columns the list stands alone: an explanation under eight rows helps no one. */
   @media (max-width: 1023px) {
     .panel { display: none; }
     .row { grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px; color: var(--cream); }

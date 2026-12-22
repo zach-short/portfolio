@@ -15,19 +15,10 @@ export type Profile = {
   answers: Answers;
 };
 
-/**
- * `commit-policy-practice` is the hidden derived question: `when: { never: true }`, so neither
- * the wizard nor this survey ever shows it. personal-config's renderer derives it from the
- * `you` phase's commit answer (`src/render/standard.ts:79-83`), and the profile carries the
- * same derivation so a survey-produced profile cannot disagree with what gets rendered from it.
- * A hand-written profile POSTed straight at the endpoint can disagree — `parseProfile` does not
- * check answers against the catalog — and that is fine, for the reason recorded there.
- */
 const DERIVED = 'practices.commit-policy-practice';
 
 const DERIVED_FROM = 'commitPolicy';
 
-/** Everything the survey collected, in the shape `--from` takes. */
 export function toProfile(answers: Answers): Profile {
   const given = askedQuestions(answers)
     .map((question) => [question.configKey, answers[question.configKey]] as const)
@@ -46,7 +37,6 @@ function isGiven(value: AnswerValue | undefined): boolean {
   return value !== undefined && value !== '';
 }
 
-/** The stored body is capped well above a full profile — 30 answers is roughly a kilobyte. */
 export const MAX_PROFILE_BYTES = 16 * 1024;
 
 /**

@@ -4,8 +4,6 @@ import { format } from 'date-fns';
 import Base from '@/src/layouts/Base.astro';
 import { formatSlug } from '@/src/lib/format-slug';
 
-// Sorted by date descending — the current loader's order (utils/get-leetcode-posts.ts:32),
-// which a gate cannot see (PLAN.md Phase 2 done-when #5).
 const posts = (await getCollection('leetcode')).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
 );

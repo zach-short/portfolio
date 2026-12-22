@@ -1,5 +1,3 @@
-/** The two shapes every endpoint here answers in, so no route hand-rolls a header set. */
-
 export function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -21,7 +19,6 @@ export function immutableJson(body: string): Response {
   });
 }
 
-/** JSON that came off the wire: a syntax error is a 400, not a 500. */
 export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);

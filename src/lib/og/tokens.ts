@@ -1,11 +1,3 @@
-/**
- * The card palette, read from `src/styles/global.css` rather than copied out of it (S1).
- *
- * Satori paints with literal colours and cannot resolve `var(--accent)`, so the cards need the
- * values themselves. Reading them from the stylesheet keeps the "re-skinning the site is editing
- * two lines" promise at the head of `:root` true for the previews too: change `--accent` and the
- * next build repaints every card.
- */
 export interface Tokens {
   ground: string;
   cream: string;
@@ -17,8 +9,6 @@ export interface Tokens {
   edgeStrong: string;
 }
 
-// Only plain values: the derived tokens (`--accent-deep` and friends) are `color-mix` calls,
-// which this reader cannot evaluate, so the cards derive their shades with `withAlpha` instead.
 const NEEDED: Record<keyof Tokens, string> = {
   ground: '--ground',
   cream: '--cream',
@@ -50,7 +40,6 @@ export function readTokens(css: string): Tokens {
   return tokens;
 }
 
-/** `#0FA79A` and `0.5` become `rgba(15, 167, 154, 0.5)`. Hex only: a token that is not hex fails loudly. */
 export function withAlpha(hex: string, alpha: number): string {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!match) throw new Error(`og tokens: expected a 6-digit hex colour, got "${hex}"`);

@@ -26,7 +26,6 @@ export interface RenderKit {
   art: Map<string, Art>;
 }
 
-/** Everything a render needs that does not change from card to card, read once per build. */
 export async function loadKit(root: string): Promise<RenderKit> {
   const fontDir = join(root, 'src/lib/og/fonts');
   const fonts = await Promise.all(
@@ -36,14 +35,10 @@ export async function loadKit(root: string): Promise<RenderKit> {
   return { root, tokens: readTokens(css), fonts, grain: await grainTile(root), art: new Map() };
 }
 
-// `.wall-grain`: the site's noise tile, 85 px, laid over the frame at 7 % with an overlay blend.
-// Besides matching the page, it breaks up the banding a dark radial gradient shows at 8 bits.
 async function grainTile(root: string): Promise<Buffer> {
   return sharp(join(root, 'public/noise.png')).resize(85, 85).toColourspace('srgb').ensureAlpha(0.07).png().toBuffer();
 }
 
-// The art goes into the card's SVG as data, so it is cut to the room the card gives it, twice
-// over to stay sharp. It stays a PNG because its ground is clear.
 async function artData(kit: RenderKit, path: string): Promise<Art> {
   const cached = kit.art.get(path);
   if (cached) return cached;
@@ -69,7 +64,6 @@ export async function renderCard(kit: RenderKit, card: Card): Promise<Buffer> {
     .toBuffer();
 }
 
-/** A square PNG of the site icon. Satori draws the text as paths, so a small size stays crisp. */
 export async function renderIcon(kit: RenderKit, size: number): Promise<Buffer> {
   const svg = await satori(iconLayout(kit.tokens, size) as Parameters<typeof satori>[0], { width: size, height: size, fonts: kit.fonts });
   return sharp(Buffer.from(svg)).png().toBuffer();

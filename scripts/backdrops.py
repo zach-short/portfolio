@@ -21,14 +21,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 SRC = Path(sys.argv[1]).expanduser()
 OUT = Path(sys.argv[2])
-# The site's mono face, for the two marks that show text a terminal shows.
 MONO = Path(__file__).resolve().parent.parent / 'src/lib/og/fonts/GeistMono-Medium.ttf'
-# The drawn marks share these: one line weight, and three fills for clear, marked and main.
 LINE, MARKED, MAIN = 235, 46, 150
 
-# Slug: (source, options). `black` and `white` are the levels of lightness that become clear and
-# solid, so a dark ground falls away. `gain` turns a solid shape down, because it is louder than
-# line art at the same dimness. `fade` is for a picture that runs to the edge of its file.
 JOBS = {
     'ezhomesteading': ('dan-short/ezhomesteading/web/public/images/celebrations/store-goes-live-dark.webp', {}),
     'furlough': ('zach-short/furlough/site/public/icon-1024.png', {'crop': (290, 150, 734, 870), 'black': 0.17}),
@@ -93,7 +88,7 @@ def wk_hive():
     labels, which turn to noise at the size of a backdrop. This keeps its shape: 19 cells, the
     base in the middle, three cells marked as the ones that wait to land.
     """
-    ss = 4  # drawn large, then reduced, for smooth lines
+    ss = 4
     radius = 62 * ss
     gap = 7 * ss
     size = int(radius * math.sqrt(3) * 5 + gap * 6)
@@ -135,7 +130,6 @@ def agent_status_signal():
     for row, (mark, fill, ink) in enumerate((('!', MAIN, 0), ('*', MARKED, LINE), ('ok', 0, LINE))):
         top = pad + row * (cell + gap)
         draw.rounded_rectangle((pad, top, width - pad, top + cell), radius=34 * ss, fill=fill, outline=LINE, width=stroke)
-        # Centred on the ink, not on the line box: the face sets "*" high, as a raised mark.
         ink_left, ink_top, ink_right, ink_bottom = draw.textbbox((0, 0), mark, font=font)
         at = (width / 2 - (ink_left + ink_right) / 2, top + cell / 2 - (ink_top + ink_bottom) / 2)
         draw.text(at, mark, font=font, fill=ink)
@@ -161,7 +155,6 @@ def personal_config_pages():
         x, y = left * ss, top * ss
         outline = [(x, y), (x + page_w - fold, y), (x + page_w, y + fold), (x + page_w, y + page_h), (x, y + page_h)]
         front = index == len(pages) - 1
-        # A page hides the ones behind it, so its own area is cleared before its lines go on.
         draw.polygon(outline, fill=MARKED if front else 0)
         draw.line(outline + [outline[0]], fill=LINE, width=stroke, joint='curve')
         draw.line([(x + page_w - fold, y), (x + page_w - fold, y + fold), (x + page_w, y + fold)], fill=LINE, width=stroke, joint='curve')

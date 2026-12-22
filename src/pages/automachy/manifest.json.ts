@@ -14,7 +14,6 @@ import { manifestResponse, type EdgeCache } from '@/src/lib/automachy';
  */
 export const prerender = false;
 
-/** The Workers cache, where one exists. `astro dev` and the tests run with none. */
 function edgeCache(): EdgeCache | undefined {
   const storage = globalThis.caches as (CacheStorage & { default?: EdgeCache }) | undefined;
   return storage?.default;

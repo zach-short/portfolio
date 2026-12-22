@@ -2,12 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { readRelease, type Release } from '@/src/lib/automachy';
 import { planOf, stateOf, visitorSystem } from '@/src/lib/automachy-downloads';
 
-/**
- * The choices of the download buttons on `/projects/automachy`: which state the page shows, the
- * order of the cards and the top button. The DOM half of `automachy-downloads.ts` (`show`,
- * `fillCards`, `fillTop`) is not run here: the repository has no DOM for tests, and adding one is
- * a new dependency. The pictures of the item's proof show that half on a real page.
- */
 const url = (system: string) => `https://github.com/zach-short/automachy-releases/releases/download/v2026.12.3/Automachy-2026.12.3-${system}.zip`;
 const manifest = {
   version: '2026.12.3',

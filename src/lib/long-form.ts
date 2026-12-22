@@ -1,14 +1,3 @@
-/**
- * The 28 long forms arrive as markdown bodies inside `catalog.json` (D6), and they are parsed
- * into blocks rather than into HTML on purpose: the island renders the result as Preact nodes,
- * so nothing ever reaches `dangerouslySetInnerHTML` and the `<repo>` placeholders that appear
- * in several bodies escape themselves.
- *
- * The grammar is only what the bodies actually use, counted 2026-09-16 across all 28: 28 `#`
- * headings, 134 `##`, 13 `- ` bullets, paragraphs, and inline `**bold**`, `*italic*` and
- * `` `code` ``. No links, no fences, no tables, no block quotes — so none are parsed, and a
- * body that later grows one renders as plain text rather than as broken markup.
- */
 export type Inline = { kind: 'text' | 'bold' | 'italic' | 'code'; text: string };
 
 export type Block =
@@ -31,7 +20,6 @@ function toBlock(chunk: string): Block {
   if (lines.every((line) => line.startsWith('- '))) {
     return { kind: 'list', items: lines.map((line) => parseInline(line.slice(2))) };
   }
-  // Markdown hard-wraps at ~95 columns here, so a paragraph's own newlines are not breaks.
   return { kind: 'paragraph', spans: parseInline(lines.join(' ')) };
 }
 
@@ -41,11 +29,6 @@ function headingLevel(hashes: string): 1 | 2 {
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
 
-/**
- * Also used for a question's `ask` and its options' `label` and `example`. Those are markdown
- * too — the terminal wizard renders `` `git commit` `` as a code span — so a browser that
- * printed the backticks would be showing the source rather than the question.
- */
 export function parseInline(text: string): Inline[] {
   return text
     .split(INLINE)

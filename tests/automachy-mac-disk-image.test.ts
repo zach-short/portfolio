@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { packageOf, readRelease } from '@/src/lib/automachy';
 
-/**
- * The page shows the install steps of the package the newest release names: a disk image for the
- * Mac since 2026.12.7, a zip before it and on Windows. The steps of a zip tell a visitor to unzip,
- * which a disk image cannot be.
- */
 const base = 'https://github.com/zach-short/automachy-releases/releases/download/v2026.12.7/';
 
 describe('the package of a download', () => {

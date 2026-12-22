@@ -51,8 +51,6 @@ export function Survey() {
     setStage('saved');
   }, []);
 
-  // Only after the visitor has moved: focusing on first paint would yank the page down past
-  // the heading and lede before they have read either.
   useEffect(() => {
     if (moved) document.querySelector<HTMLElement>('#survey-question')?.focus();
   }, [index, moved]);
@@ -61,9 +59,6 @@ export function Survey() {
     setStage('saving');
     try {
       const saved = await storeProfile(toProfile(answers));
-      // The id goes into the URL so a refresh, a bookmark or a reopened tab still lands on the
-      // three rungs. Only the id: everything the result page shows is derived from it, so there
-      // is nothing to re-fetch and no second way for this page to fail.
       window.history.replaceState(null, '', `?p=${saved}`);
       setId(saved);
       setStage('saved');
@@ -108,11 +103,6 @@ export function Survey() {
   );
 }
 
-/**
- * The next question whose condition holds. This walks the catalog rather than a pre-filtered
- * list because the filter moves under it: answering `mode: team` adds `tracker` three questions
- * later, and answering it again as `solo` takes it away.
- */
 function firstAskable(from: number, answers: Answers): number {
   const questions = catalog.questions;
   for (let at = from; at < questions.length; at += 1) {
@@ -125,7 +115,6 @@ function isLastAskable(index: number, answers: Answers): boolean {
   return firstAskable(index + 1, answers) >= catalog.questions.length;
 }
 
-/** `?p=<id>` on arrival means this tab already finished; show the rungs, not question one. */
 function restoredId(): string {
   return new URLSearchParams(window.location.search).get('p') ?? '';
 }
