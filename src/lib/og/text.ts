@@ -1,8 +1,7 @@
 export function firstSentence(blurb: string): string {
   const end = /[.!?:](\s|$)/.exec(blurb);
   if (!end) return blurb;
-  const sentence = blurb.slice(0, end.index);
-  return blurb[end.index] === ':' ? `${sentence}.` : `${sentence}${blurb[end.index]}`;
+  return blurb.slice(0, end.index + 1).replace(/:$/, '.');
 }
 
 export function chipWidth(label: string): number {

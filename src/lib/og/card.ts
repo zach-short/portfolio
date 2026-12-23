@@ -52,8 +52,8 @@ function wall(t: Tokens): SatoriNode[] {
 
 const TITLE_FACE = { fontFamily: 'Newsreader', fontWeight: 300 } as const;
 
-function wordmark(t: Tokens): SatoriNode {
-  return text({ fontFamily: 'Bricolage Display', fontWeight: 700, fontSize: 52, letterSpacing: '-0.03em', color: t.cream }, 'zs');
+function wordmark(t: Tokens, fontSize = 52): SatoriNode {
+  return text({ fontFamily: 'Bricolage Display', fontWeight: 700, fontSize, letterSpacing: '-0.03em', color: t.cream }, 'zs');
 }
 
 function eyebrow(t: Tokens, label: string): SatoriNode {
@@ -151,6 +151,6 @@ export function iconLayout(t: Tokens, size: number): SatoriNode {
       position: 'absolute', width: size * 1.4, height: size * 1.1, left: -size * 0.7, top: size * 0.4,
       backgroundImage: `radial-gradient(ellipse ${Math.round(size * 0.7)}px ${Math.round(size * 0.55)}px at 50% 50%, ${withAlpha(t.accent, 0.6)} 0%, ${withAlpha(t.ground, 0)} 62%)`,
     }),
-    text({ fontFamily: 'Bricolage Display', fontWeight: 700, fontSize: Math.round(size * 0.52), letterSpacing: '-0.03em', color: t.cream }, 'zs'),
+    wordmark(t, Math.round(size * 0.52)),
   );
 }

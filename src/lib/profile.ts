@@ -61,10 +61,13 @@ export const MAX_PROFILE_BYTES = 16 * 1024;
  * consumer's merge stays shallow — a deep-merge helper over there would reopen it.
  */
 export function parseProfile(parsed: unknown): Profile | null {
-  if (!isRecord(parsed) || !isRecord(parsed.answers)) return null;
-  if (typeof parsed.catalogVersion !== 'string') return null;
-  if (!Object.values(parsed.answers).every(isAnswerValue)) return null;
-  return { catalogVersion: parsed.catalogVersion, answers: parsed.answers as Answers };
+  if (!isRecord(parsed) || typeof parsed.catalogVersion !== 'string') return null;
+  if (!isAnswers(parsed.answers)) return null;
+  return { catalogVersion: parsed.catalogVersion, answers: parsed.answers };
+}
+
+function isAnswers(value: unknown): value is Answers {
+  return isRecord(value) && Object.values(value).every(isAnswerValue);
 }
 
 function isAnswerValue(value: unknown): boolean {

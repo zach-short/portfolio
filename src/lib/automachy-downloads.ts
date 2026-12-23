@@ -116,7 +116,7 @@ export async function startDownloads(root: HTMLElement): Promise<void> {
   show(root, 'loading');
   const release = await fetchRelease();
   if (release === 'soon' || release === 'error') return show(root, release);
-  const plan = planOf(release, visitorSystem(navigator as Navigator & Visitor));
+  const plan = planOf(release, visitorSystem(navigator));
   fillCards(root, plan, release.version);
   show(root, 'ready');
   fillTop(root, plan, release.version);
