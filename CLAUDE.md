@@ -4,12 +4,7 @@
 Zach's portfolio site: Astro 7 static output on Cloudflare Workers, bun, 61 LeetCode posts as MDX
 and one Preact survey island. No CI, no tests, no lint.
 
-> **Before writing or editing code, read `docs/conventions-typescript.md` in full.** Not optional,
-> not conditional on task size.
-
-> **Before scoping, planning or building a feature, read `docs/AGENT-PRACTICES.md`.** It is the
-> process standard. Do not ask how the flow works. (It is gitignored, so it may exist only in
-> the main working tree.)
+Read `docs/conventions-typescript.md` before you write code here.
 
 ## Rules that get broken
 
@@ -23,10 +18,8 @@ and one Preact survey island. No CI, no tests, no lint.
 4. Never pipe a gate into `head`, `tail` or `grep` and read `$?`. Redirect to a file, echo `$?`,
    then read the file.
 5. There is no lint gate. `bun run lint` is gone. Do not add one without a decision.
-6. No drive-by fixes. Note what you find and raise it.
-7. A git command for work in a worktree carries its own `cd` in the same command. Do not
+6. A git command for work in a worktree carries its own `cd` in the same command. Do not
    describe the directory in prose.
-8. Ask Zach in one batched message, in chat, in the same turn, before building.
 
 ## Gates
 
@@ -84,7 +77,6 @@ for the KV routes). Details: `docs/agents/gates.md`.
 | File | Question it answers |
 |---|---|
 | `docs/conventions-typescript.md` | How do I write TypeScript here? |
-| `docs/AGENT-PRACTICES.md` | How does scoping, planning and building a feature work? |
 | `docs/agents/stack-and-architecture.md` | Which versions and deps? How does static, on-demand, MDX, survey, trailing-slash or og-image work? Full directory map? |
 | `docs/agents/gates.md` | Which dev server commands exist? Why can a gate lie? How and where does it deploy, which account, which host? |
 | `docs/agents/incidents.md` | Why does each rule exist? What happened with the npm publish, the worktree `cd`, the PNGs? Where do HANDOFF and PASSOFF live? |
