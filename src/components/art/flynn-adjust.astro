@@ -1,7 +1,7 @@
 ---
 const controls = [
   { name: 'Volume', level: 45 },
-  { name: 'Brightness', level: 60 },
+  { name: 'Brightness', level: 50 },
   { name: 'Keyboard light', level: 30 },
 ];
 const adjusted = 'Brightness';
@@ -33,5 +33,5 @@ const adjusted = 'Brightness';
   @media (prefers-reduced-motion: no-preference) {
     :global(.playing) .adjusted { animation: flynn-adjust var(--cycle) var(--ease) infinite both; }
   }
-  @keyframes flynn-adjust { 0%, 30% { transform: none; } 38%, 52% { transform: scaleX(1.25); } 60%, 100% { transform: none; } }
+  @keyframes flynn-adjust { 0%, 30% { transform: none; } 38%, 52% { transform: scaleX(1.2); } 60%, 100% { transform: none; } }
 </style>

@@ -1,19 +1,38 @@
----
-const tools = ['Timer', 'Notes', 'Calculator', 'Calendar'];
----
-
 <div class="scene">
-  <p class="text"><span data-beat="1">Dinner is at seven.</span> <span data-beat="2">Bring the blue folder.</span><i></i></p>
-  <ul>
-    {tools.map((tool) => <li>{tool}</li>)}
-  </ul>
+  <div class="note">
+    <b>Notes</b>
+    <p>
+      {['The', 'meeting', 'has', 'moved', 'to'].map((word, index) => (
+        <span class="word" style={`--delay: ${index * 210}ms`}>{word} </span>
+      ))}
+      <span class="day"><span>Monday.</span><span>Tuesday.</span></span>
+    </p>
+  </div>
+  <p class="correction">“Flynn, replace Monday with Tuesday.”</p>
 </div>
 
 <style>
-  .scene { align-self: center; width: min(100%, 300px); display: grid; gap: 12px; }
-  .text { min-height: 104px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); font-size: 15px; line-height: 1.6; color: var(--cream); }
-  .text span { display: inline-block; }
-  .text i { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; background: var(--signal); }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  li { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--ground); font-size: 13px; color: var(--muted); }
+  .scene { width: min(100%, 330px); }
+  .note { padding: 20px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
+  b { color: var(--wait); font-size: 14px; }
+  .note p { margin-top: 14px; font-size: 21px; line-height: 1.45; }
+  .word { white-space: pre-wrap; }
+  .day { display: inline-grid; color: var(--signal); }
+  .day span { grid-area: 1 / 1; }
+  .day span:first-child { opacity: 0; }
+  .correction { margin-top: 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .word { animation: write 180ms ease var(--delay) both; }
+    :global(.playing) .day { animation: write 180ms ease 1050ms both; }
+    :global(.playing) .correction { animation: speak 400ms var(--ease) 1.7s both; }
+    :global(.playing) .day span:first-child { animation: replace 3.6s var(--ease) both; }
+    :global(.playing) .day span:last-child { animation: speak 340ms var(--ease) 3.35s both; }
+  }
+  @keyframes write { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes replace {
+    0%, 70% { opacity: 1; }
+    78%, 91% { opacity: 1; color: var(--ground); background: var(--signal); }
+    100% { opacity: 0; transform: translateY(-6px); }
+  }
+  @keyframes speak { from { opacity: 0; transform: translateY(6px); } }
 </style>

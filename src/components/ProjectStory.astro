@@ -49,10 +49,10 @@ const transcript = (body: string) =>
 
 ---
 
-<article class="story-page wrap">
+<article class:list={["story-page", "wrap", { showcase: hero === "demo" }]}>
   <header class:list={['head', `hero-${hero}`]} style={`--len: ${project.title.length}`}>
     {
-      backdrop && (
+      backdrop && hero !== "demo" && (
         <div class="backdrop" aria-hidden="true">
           <Image
             src={backdrop}
@@ -396,6 +396,25 @@ const transcript = (body: string) =>
   /* Below that width the tabs read as plain stacked frames, all open. */
   @media (max-width: 859px) {
     .layout-tabs .feat { opacity: 1; transform: none; }
+  }
+
+  .showcase { padding-top: clamp(40px, 10vh, 120px); }
+  .hero-demo { display: grid; gap: 22px; }
+  .hero-demo .name { font-size: min(34cqw, 148px); line-height: .9; }
+  .hero-demo .spec { gap: 6px; }
+  .showcase .hero-visual { margin: 0; padding: 32px 0 4px; }
+  .showcase .how { padding-top: clamp(72px, 12vh, 144px); }
+  @media (max-width: 899px) {
+    .showcase { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+    .hero-demo { display: contents; }
+    .hero-demo .name { font-size: min(27vw, 120px); margin-bottom: 16px; }
+    .showcase .hero-visual { grid-row: 3; padding: 24px 0; }
+    .hero-demo .spec { margin-top: 18px; }
+  }
+  @media (min-width: 900px) {
+    .showcase { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 5%; align-items: center; }
+    .showcase .hero-visual { padding-top: 0; }
+    .showcase .how, .showcase .next { grid-column: 1 / -1; }
   }
 
   .next {

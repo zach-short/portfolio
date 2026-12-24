@@ -1,32 +1,39 @@
 ---
-const measurements = [
-  { name: 'Median', milliseconds: 0.3 },
-  { name: '95th percentile', milliseconds: 1.2 },
-];
-const longest = Math.max(...measurements.map((measurement) => measurement.milliseconds));
+import Mark from './flynn-mark.astro';
 ---
 
-<div class="panel">
-  <p class="title">Time to decide a typed request</p>
-  {
-    measurements.map(({ name, milliseconds }) => (
-      <div class="measurement">
-        <span>{name}</span>
-        <b>{milliseconds} ms</b>
-        <i style={`width: ${(milliseconds / longest) * 100}%`} />
-      </div>
-    ))
-  }
+<div class="scene">
+  <div class="browser"><span>Chrome</span>
+    <svg viewBox="0 0 240 100">
+      {Array.from({ length: 18 }, (_, i) => (
+        <path d={`M0 ${25 + 3*i} C80 ${-50 + i*7} 120 ${150 - i*4} 240 ${15 + 4*i}`} />
+      ))}
+    </svg>
+  </div>
+  <div class="request"><Mark /><span>Chrome</span><span>Bigger</span></div>
 </div>
 
 <style>
-  .panel { align-self: center; width: min(100%, 300px); padding: 20px; display: grid; gap: 20px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
-  .title { padding-bottom: 14px; border-bottom: 1px solid var(--edge); font-size: 13px; color: var(--muted); }
-  .measurement { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
-  .measurement b { font: 500 18px/1 var(--mono); }
-  .measurement i { grid-column: 1 / -1; height: 6px; border-radius: var(--r-1); background: var(--signal); transform-origin: left; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .measurement i { animation: flynn-measure var(--cycle) var(--ease) infinite both; }
+  .scene { width: min(90%, 360px); display: grid; justify-items: center; gap: 14px; }
+  .browser {
+    width: 100%; border-radius: var(--r-3); background: var(--raised); border: 1px solid var(--line); overflow: hidden;
+    text-align: center; font-size: 13px; padding-top: 8px;
   }
-  @keyframes flynn-measure { 0% { transform: scaleX(0); } 14%, 96% { transform: none; } 100% { transform: scaleX(0); } }
+  svg { display: block; background: var(--surface); margin-top: 8px; fill: none; stroke: var(--signal); stroke-width: .75; }
+  .request { display: grid; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 28px; background: var(--raised); font-size: 15px; }
+  .request span { grid-area: 1 / 2; }
+  .request span:first-of-type { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .scene { --duration: 4.8s; }
+    :global(.playing) .browser { animation: resize var(--duration) var(--ease) both; }
+    :global(.playing) .request span { animation: change var(--duration) steps(1) both; }
+    :global(.playing) .request span:first-of-type { animation-name: first; }
+  }
+  @keyframes resize {
+    0%, 6% { transform: translateY(24px) scale(.5); opacity: 0; }
+    21%, 50% { transform: scale(.72); opacity: 1; }
+    68%, 100% { transform: none; }
+  }
+  @keyframes first { 0% { opacity: 1; } 44%, 100% { opacity: 0; } }
+  @keyframes change { 0% { opacity: 0; } 44%, 100% { opacity: 1; } }
 </style>

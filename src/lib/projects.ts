@@ -92,6 +92,7 @@ export type ArtId =
   | 'am-minigames'
   | 'am-players'
   | 'flynn-ask'
+  | 'flynn-workspace'
   | 'flynn-click'
   | 'flynn-adjust'
   | 'flynn-dictate'
@@ -135,7 +136,7 @@ export interface Project {
   display?: 'phone' | 'terminal' | 'desktop';
   cover?: ImageMetadata;
   layout?: 'grid' | 'rows' | 'staggered' | 'tabs';
-  hero?: 'center' | 'left' | 'prompt';
+  hero?: 'center' | 'left' | 'prompt' | 'demo';
   line?: string;
   /**
    * A picture from the project's own art, shown dim behind the name: the app icon, an
@@ -837,55 +838,61 @@ const agentStatus: Project = {
 const flynn: Project = {
   slug: 'flynn',
   page: '/projects/flynn',
-  hero: 'left',
+  hero: 'demo',
   backdrop: flynnBackdrop,
   title: 'Flynn',
-  tag: 'Mac command bar',
+  tag: 'Voice assistant',
   blurb:
-    'A command bar for the Mac that you talk to or type in. It opens apps, arranges windows, controls playback and dictates text.',
-  tech: ['Swift', 'SwiftUI', 'AppKit', 'macOS 14+'],
+    'Flynn is a free voice assistant for macOS. It opens apps, arranges windows and takes dictation. Speech recognition runs on your Mac.',
+  tech: ['Swift', 'SwiftUI', 'AppKit'],
   frames: [
     {
-      eyebrow: 'Requests',
-      headline: 'Say it or type it',
-      art: 'flynn-ask',
-      sub: 'Say “Flynn” and a request, or press the shortcut and type. When nothing is playing, you can usually leave out the name. You can use more than one wake word.',
+      eyebrow: 'Voice',
+      headline: 'One-word commands',
+      art: 'flynn-speed',
+      sub: 'Flynn recognizes app names and short commands for volume, playback and window size. When Flynn is listening and no audio is playing, you can usually skip the wake word.',
     },
     {
-      eyebrow: 'Apps and windows',
-      headline: 'Open, arrange and click',
-      art: 'flynn-click',
-      sub: 'Open or switch between apps, sites and tabs, arrange windows, and use named workspaces. You can also scroll, and click a control by its number.',
-    },
-    {
-      eyebrow: 'Controls',
-      headline: 'Control video, sound and light',
+      eyebrow: 'Context',
+      headline: 'Follow-up commands',
       art: 'flynn-adjust',
-      sub: 'Play and pause video, or change the volume, brightness and keyboard light. Flynn can also control an Android TV.',
+      sub: 'Flynn remembers the last setting you changed. You can adjust it again or undo the change.',
     },
     {
-      eyebrow: 'Text and tools',
-      headline: 'Dictate and edit text',
+      eyebrow: 'Workspaces',
+      headline: 'Project workspaces',
+      art: 'flynn-workspace',
+      sub: 'Each project can have its own shortcuts to windows, tabs and conversations. The same name can open a different Claude conversation in each workspace.',
+    },
+    {
+      eyebrow: 'Dictation',
+      headline: 'Dictation and editing',
       art: 'flynn-dictate',
-      sub: 'Speak to write text and to edit it. Flynn also has timers, notes, a calculator and a calendar.',
+      sub: 'Flynn types in the active text field or in an app you name. During dictation, start a correction with “Flynn” so it stays out of the text.',
     },
     {
       eyebrow: 'Assistants',
-      headline: 'Move an answer to another assistant',
+      headline: 'AI conversations',
       art: 'flynn-paste',
-      sub: 'Copy an answer from one assistant and paste it into another, or go to a conversation in Claude, Codex or Antigravity. Flynn never sends a pasted message by itself, and it asks before risky actions.',
+      sub: 'Flynn lists conversations that need a reply. You can open one by number or copy a response from Claude into a Codex draft. Flynn leaves the draft unsent.',
     },
     {
-      eyebrow: 'Speech',
-      headline: 'Speech stays on your Mac',
+      eyebrow: 'Navigation',
+      headline: 'App controls',
+      art: 'flynn-click',
+      sub: 'Flynn labels buttons and links with numbers. You can select a control by name or number, switch tabs and scroll by voice.',
+    },
+    {
+      eyebrow: 'Keyboard',
+      headline: 'Command bar',
+      art: 'flynn-ask',
+      sub: 'A keyboard shortcut opens the command bar. It accepts the same requests as voice input and keeps a history of recent commands.',
+    },
+    {
+      eyebrow: 'Privacy',
+      headline: 'Local speech recognition',
       art: 'flynn-local',
-      sub: 'The Parakeet model turns speech into text on the Mac, and none of it goes to a server. The microphone stays off until you turn it on.',
-    },
-    {
-      eyebrow: 'Speed',
-      headline: 'Decides in about 0.3 ms',
-      art: 'flynn-speed',
-      sub: 'That is the median time to decide what to do with a typed request on my Mac mini. The 95th percentile is 1.2 ms. Neither includes speech recognition or the time until you see the result.',
+      sub: 'The microphone stays off until you turn it on. Parakeet converts speech to text on your Mac. Everyday controls work offline. A web search sends your query to the search engine.',
     },
   ],
 };

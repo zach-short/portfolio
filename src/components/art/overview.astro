@@ -28,9 +28,7 @@ const demos = {
     <Race />
   </div>
 ) : slug === 'flynn' ? (
-  <div role="img" aria-label="Flynn opens Notes, then moves it to the left half of the screen.">
-    <FlynnDesktop />
-  </div>
+  <FlynnDesktop />
 ) : (
   <div class:list={['demo', slug]}>
     <div class="heading">{demos[slug]}</div>

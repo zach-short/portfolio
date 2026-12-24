@@ -1,50 +1,221 @@
 ---
 import Mark from './flynn-mark.astro';
+
+const steps = [
+  ['notes', 'Notes', 'Notes opens.'],
+  ['left', 'Left half', 'Notes moves to the left half.'],
+  ['chrome', 'Chrome', 'Chrome opens in front of Notes.'],
+  ['split', 'Side by side', 'Chrome and Notes share the screen.'],
+  ['swap', 'Swap them', 'The two windows switch sides.'],
+  ['restore', 'Put them back', 'Both windows return to their previous positions.'],
+];
 ---
 
-<div class="screen">
-  <div class="window">
-    <p>Notes</p>
-    <span style="width: 72%"></span>
-    <span style="width: 88%"></span>
-    <span style="width: 54%"></span>
+<flynn-demo data-step="notes" role="group" aria-label="Animated Mac desktop">
+  <div class="screen" aria-hidden="true">
+    <svg class="night" viewBox="0 0 800 500" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="moonlight" cx=".78" cy=".35" r=".75">
+          <stop stop-color="var(--signal)" />
+          <stop offset=".38" stop-color="var(--dusk)" />
+          <stop offset="1" stop-color="var(--ground)" />
+        </radialGradient>
+        <linearGradient id="ridge" x2="0" y2="1">
+          <stop stop-color="var(--haze)" />
+          <stop offset="1" stop-color="var(--ground)" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#moonlight)" />
+      {Array.from({ length: 90 }, (_, i) => (
+        <circle cx={i * 317 % 800} cy={i * i * 17 % 257} r={0.55 + i % 4 * .22} opacity={.25 + i % 6 * .12} />
+      ))}
+      <circle cx="624" cy="155" r="43" />
+      <g fill="url(#ridge)">
+        <path d="M0 220 135 152 285 254 456 200 490 210 574 180 727 241 800 201V500H0Z" />
+        <path d="M0 259 155 208 429 302 558 260 608 258 800 155V500H0Z" />
+      </g>
+      <g fill="var(--ground)" stroke="var(--signal)" stroke-width=".85">
+        {Array.from({ length: 44 }, (_, i) => (
+          <path opacity={.78 - i * .016} d={`M-10 ${195 + i * 6} C215 ${170 + i * 8} 325 ${435 - i} 550 ${310 + i * 4} S750 ${230 + i * 7} 820 ${212 + i * 9} V510H-10Z`} />
+        ))}
+      </g>
+    </svg>
+    <div class="menu"><b>Notes</b> File &nbsp; Edit &nbsp; View &nbsp; Window <Mark /> 9:41 AM</div>
+    <div class="window notes">
+      <div class="title">Notes</div>
+      <strong>Night hike</strong>
+      {['Headlamp', 'Water', 'Camera', 'Tripod'].map(item => <div class="item">{item}</div>)}
+    </div>
+    <div class="window chrome">
+      <div class="title">Chrome</div>
+      <div class="map">
+        <svg viewBox="0 0 200 120">
+          <path d="M35 99C31 69 108 85 86 62S144 58 158 22" />
+          <circle cx="35" cy="99" r="5" /><circle cx="158" cy="22" r="5" />
+        </svg>
+      </div>
+      <strong>Summit Trail</strong>
+    </div>
+    <div class="voice">
+      <div class="wave">{[6,14,22,12,26,18,9,15,6].map(h => <i style={`height:${h / 6}cqw`} />)}</div>
+      <span>Notes</span>
+    </div>
   </div>
-  <div class="bar">
-    <Mark />
-    <div class="requests"><span class="open">open Notes</span><span class="move">left half</span></div>
+  <div class="controls" hidden>
+    <button class="play" aria-label="Play animation"></button>
+    {steps.map(([key, label, result], i) => (
+      <button data-key={key} data-result={result} aria-pressed={i === 0}>{label}</button>
+    ))}
   </div>
-</div>
+  <p aria-live="polite">Notes opens.</p>
+</flynn-demo>
+
+<script>
+  class FlynnDemo extends HTMLElement {
+    private controller = new AbortController();
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-key]')];
+      const play = this.querySelector<HTMLButtonElement>('.play')!;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+      let running = !motion.matches;
+      let visible = false;
+      let timer: number;
+
+      const pulse = () => {
+        if (motion.matches) return;
+        for (const [position, bar] of this.querySelectorAll('.wave i').entries()) {
+          bar.animate([{ transform: 'scaleY(.25)' }, { transform: 'scaleY(1.3)' }, { transform: 'none' }],
+            { duration: 390, delay: position * 44, easing: 'ease-out' });
+        }
+      };
+
+      const show = (next: number) => {
+        index = next;
+        const selected = buttons[index];
+        this.dataset.step = selected.dataset.key;
+        this.querySelector('.menu b')!.textContent = index < 2 ? 'Notes' : 'Chrome';
+        this.querySelector('.voice span')!.textContent = selected.textContent;
+        this.querySelector('p')!.textContent = selected.dataset.result!;
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+        pulse();
+      };
+
+      const sync = () => {
+        clearTimeout(timer);
+        play.setAttribute('aria-label', running ? 'Pause animation' : 'Play animation');
+        if (!running || !visible || document.hidden) return;
+        timer = window.setTimeout(() => {
+          show(index + 1);
+          running = index < buttons.length - 1;
+          sync();
+        }, 2300);
+      };
+
+      buttons.forEach((button, i) => button.onclick = () => {
+        running = false;
+        show(i);
+        sync();
+      });
+      play.onclick = () => {
+        running = !running;
+        if (running && index === buttons.length - 1) show(0);
+        sync();
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        if (signal.aborted) return;
+        visible = entry.intersectionRatio >= .5;
+        sync();
+      }, { threshold: .5 });
+      observer.observe(this);
+      motion.addEventListener('change', () => { running = false; sync(); }, { signal });
+      document.addEventListener('visibilitychange', sync, { signal });
+      signal.addEventListener('abort', () => { observer.disconnect(); clearTimeout(timer); });
+      this.querySelector<HTMLElement>('.controls')!.hidden = false;
+      show(0);
+      sync();
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+    }
+  }
+
+  customElements.define('flynn-demo', FlynnDemo);
+</script>
 
 <style>
+  flynn-demo {
+    --dusk: color-mix(in srgb, var(--signal) 41%, var(--ground));
+    --haze: color-mix(in srgb, var(--signal) 69%, var(--ground));
+    --glass: color-mix(in srgb, var(--surface) 91%, transparent);
+    --glint: color-mix(in srgb, var(--cream) 23%, transparent);
+    display: block; container-type: inline-size;
+  }
   .screen {
-    container-type: inline-size; position: relative; overflow: hidden; width: min(100%, 640px); aspect-ratio: 16 / 10; margin-inline: auto;
-    border: 1px solid var(--line); border-radius: var(--r-4); background: var(--surface);
+    position: relative; overflow: hidden; aspect-ratio: 1.6; border: 1px solid var(--line);
+    border-radius: 2.6cqw; font-size: 2.25cqw; line-height: 1.2;
   }
+  .night { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--accent-2); }
+  .menu {
+    position: relative; display: flex; align-items: center; gap: 2cqw; padding: 1cqw 2.4cqw;
+    background: var(--glass); font-size: 2cqw;
+  }
+  .menu :global(svg) { margin-left: auto; width: 3.4cqw; }
   .window {
-    position: absolute; left: 0; top: 0; width: 50%; height: 100%; padding: 4cqw;
-    display: flex; flex-direction: column; gap: 2.4cqw; border: 1px solid var(--signal); border-radius: var(--r-4); background: var(--raised);
+    position: absolute; top: 13%; left: 3%; width: 46%; height: 64%;
+    border: 1px solid var(--glint); border-radius: 1.9cqw; background: var(--glass);
+    box-shadow: 0 2cqw 5cqw var(--glass), inset 0 1px var(--glint);
+    overflow: hidden; backdrop-filter: blur(14px);
   }
-  .window p { margin-bottom: 1cqw; font-weight: 600; font-size: clamp(13px, 2.8cqw, 18px); color: var(--cream); }
-  .window span { height: clamp(5px, 1.3cqw, 8px); border-radius: var(--r-1); background: var(--edge-strong); }
-  .bar {
-    position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: min(76%, 380px); padding: 12px 18px;
-    display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--ground); color: var(--cream);
-    font-size: clamp(14px, 2.8cqw, 18px);
+  .title {
+    position: relative; padding: 1.55cqw; text-align: center; font-weight: 500;
+    border-bottom: 1px solid var(--glint); background: var(--raised); font-size: 2.1cqw;
   }
-  .requests { display: grid; }
-  .requests span { grid-area: 1 / 1; }
-  .open { opacity: 0; }
+  .title::before {
+    content: ''; position: absolute; top: 2.2cqw; left: 2cqw; width: 1.45cqw; height: 1.45cqw;
+    border-radius: 50%; background: var(--muted); box-shadow: 2.35cqw 0 var(--muted), 4.7cqw 0 var(--muted);
+  }
+  strong { display: block; margin: 2.5cqw 3cqw 1.3cqw; font-size: 3.3cqw; }
+  .item { display: flex; align-items: center; gap: 1.4cqw; margin: 0 3cqw; height: 5.6cqw; border-bottom: 1px solid var(--glint); }
+  .item::before { content: ''; width: 2cqw; height: 2cqw; border-radius: 50%; border: 1px solid var(--muted); }
+  .item:nth-child(-n+4)::before { background: var(--wait); border-color: var(--wait); box-shadow: inset 0 0 0 .35cqw var(--raised); }
+  .chrome { transform: translateX(104.35%); }
+  .map {
+    background: repeating-radial-gradient(ellipse at 90% 100%, transparent 0 1.3cqw, var(--glint) 1.4cqw, transparent 1.5cqw), var(--dusk);
+    height: 23cqw;
+  }
+  .map svg { width: 100%; height: 100%; stroke: var(--cream); fill: var(--signal); stroke-width: 2; }
+  .map path { stroke-dasharray: 4 3; fill: none; }
+  [data-step="notes"] .notes { transform: translate(42%, 4%); }
+  :is([data-step="notes"], [data-step="left"]) .chrome { transform: translate(114%, 42%) scale(.6); opacity: 0; }
+  [data-step="chrome"] .chrome { transform: translate(78%, 6%); }
+  [data-step="swap"] .chrome { transform: none; }
+  [data-step="swap"] .notes { transform: translateX(104.35%); }
+  .voice {
+    position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2cqw;
+    background: var(--glass); border-radius: 6cqw; border: 1px solid var(--glint); padding: 1.6cqw 3cqw;
+    font-weight: 500; font-size: 3cqw; white-space: nowrap; box-shadow: 0 0 4cqw var(--dusk);
+  }
+  .wave { display: flex; align-items: center; gap: .45cqw; }
+  i { width: .45cqw; border-radius: 1cqw; background: var(--signal); }
+  .controls:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 16px; }
+  button {
+    border: 1px solid var(--edge-strong); border-radius: 24px; background: var(--surface); color: var(--muted);
+    padding: 0 11px; min-height: 36px; font: 500 13px var(--body); cursor: pointer;
+  }
+  button:hover { color: var(--cream); border-color: var(--muted); }
+  button[aria-pressed="true"] { color: var(--ground); background: var(--signal); border-color: var(--signal); }
+  .play { display: grid; place-items: center; width: 36px; color: var(--cream); }
+  .play::before { content: ''; border: 6px solid transparent; border-left: 10px solid; margin-right: -8px; }
+  .play[aria-label="Pause animation"]::before { width: 4px; height: 12px; border: 0; border-inline: 3px solid; margin: 0; }
+  p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .window { animation: flynn-window var(--cycle) var(--ease) infinite both; }
-    :global(.playing) .open { animation: flynn-open var(--cycle) steps(1) infinite both; }
-    :global(.playing) .move { animation: flynn-move var(--cycle) steps(1) infinite both; }
+    .window { transition: transform 640ms var(--ease) 190ms, opacity 240ms ease 190ms; }
+    :global(.playing) [data-step="notes"] .notes { animation: open-note 680ms var(--ease) both; }
+    @keyframes open-note { from { translate: 0 12cqw; scale: .76; opacity: 0; } }
   }
-  @keyframes flynn-window {
-    0%, 12% { opacity: 0; transform: translate(50%, 8%) scale(0.72); }
-    20%, 48% { opacity: 1; transform: translate(50%, 0) scale(0.76); }
-    58%, 94% { opacity: 1; transform: none; }
-    100% { opacity: 0; transform: none; }
-  }
-  @keyframes flynn-open { 0%, 100% { opacity: 1; } 42% { opacity: 0; } }
-  @keyframes flynn-move { 0%, 100% { opacity: 0; } 42% { opacity: 1; } }
 </style>
