@@ -1,0 +1,98 @@
+---
+import Mark from './flynn-mark.astro';
+
+interface Props {
+  title: string;
+  steps: [string, string][];
+}
+
+const { title, steps } = Astro.props;
+---
+
+<flynn-scene role="group" aria-label={title} data-frame="0">
+  <div class="display-area" aria-hidden="true">
+    <div class="toolbar"><i></i>{title}<Mark /></div>
+    <div class="stage"><slot /></div>
+  </div>
+  <div class="steps">
+    {steps.map(([label, result], i) => <button data-result={result} aria-pressed={i === 0}>{label}</button>)}
+  </div>
+  <span class="sr" role="status">{steps[0][1]}</span>
+</flynn-scene>
+
+<script>
+  class FlynnScene extends HTMLElement {
+    private observer?: IntersectionObserver;
+    private timer?: number;
+
+    connectedCallback() {
+      const buttons = [...this.querySelectorAll('button')];
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let frame = 0;
+      let automatic = !motion.matches;
+      const select = (index: number) => {
+        frame = index;
+        this.dataset.frame = String(index);
+        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+        this.querySelector('.sr')!.textContent = buttons[index].dataset.result!;
+      };
+      const advance = () => {
+        if (!automatic || motion.matches || frame === buttons.length - 1) return;
+        this.timer = window.setTimeout(() => {
+          select(frame + 1);
+          advance();
+        }, 2200);
+      };
+      buttons.forEach((button, index) => button.onclick = () => {
+        automatic = false;
+        clearTimeout(this.timer);
+        select(index);
+      });
+      this.observer = new IntersectionObserver(([entry]) => {
+        clearTimeout(this.timer);
+        if (entry.intersectionRatio >= .65) advance();
+      }, { threshold: .65 });
+      this.observer.observe(this);
+      select(0);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      clearTimeout(this.timer);
+    }
+  }
+  customElements.define('flynn-scene', FlynnScene);
+</script>
+
+<style>
+  flynn-scene {
+    --sky: color-mix(in srgb, var(--signal) 38%, var(--surface));
+    --tint: color-mix(in srgb, var(--signal) 14%, var(--surface));
+    --shine: color-mix(in srgb, var(--cream) 18%, transparent);
+    display: block; width: min(100%, 430px); container-type: inline-size; font-size: 15px;
+  }
+  .display-area {
+    border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface);
+    box-shadow: 0 12px 32px var(--ground);
+  }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; color: var(--cream); font-size: 13px; border-bottom: 1px solid var(--edge-strong); }
+  .toolbar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); box-shadow: 11px 0 var(--line), 22px 0 var(--line); }
+  .toolbar :global(svg) { color: var(--signal); }
+  .stage {
+    position: relative; display: grid; place-items: center; height: clamp(168px, 48cqw, 210px);
+    background: radial-gradient(ellipse at 68% 120%, var(--sky), transparent 75%), var(--surface);
+    overflow: hidden;
+  }
+  .steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 16px 2px 4px; }
+  button {
+    border: 1px solid var(--edge-strong); background: var(--surface); color: var(--muted);
+    border-radius: 24px; padding: 8px 13px; min-height: 38px; cursor: pointer; font: 500 13px var(--body);
+  }
+  button:hover:not([aria-pressed="true"]) { color: var(--cream); border-color: var(--muted); }
+  [aria-pressed="true"] { color: var(--ground); background: var(--signal); border-color: var(--signal); }
+  .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: color .2s, background .2s; }
+    .stage :global(*) { transition: transform .58s var(--ease), opacity .28s, background .4s, color .3s, width .6s var(--ease), filter .4s; }
+  }
+</style>

@@ -1,28 +1,29 @@
 ---
-const targets = ['Inbox', 'Drafts', 'Archive', 'Settings'];
-const chosen = 2;
+import Scene from './flynn-scene.astro';
 ---
 
-<div class="scene">
-  <ul>
-    {
-      targets.map((target, i) => (
-        <li>
-          <span class:list={['number', { chosen: i === chosen }]} data-beat={1}>{i + 1}</span>
-          {target}
-        </li>
-      ))
-    }
-  </ul>
-  <p class="request" data-beat="2">click {chosen + 1}</p>
-</div>
+<Scene title="Mail" steps={[['Numbers', 'Inbox is one, Drafts is two, Archive is three.'], ['Click 3', 'Archive opens.'], ['Click 1', 'Inbox opens.']]}>
+  <div class="mail">
+    <div class="folders">
+      {['Inbox','Drafts','Archive'].map((folder,i) => <div><b>{i+1}</b>{folder}</div>)}
+    </div>
+    <div class="messages">
+      <div><b>Inbox</b>Trail map<hr />Weekend plans</div>
+      <div><b>Archive</b>Permit receipt<hr />Gear rental</div>
+    </div>
+  </div>
+</Scene>
 
 <style>
-  .scene { align-self: center; width: min(100%, 290px); display: grid; gap: 12px; }
-  ul { list-style: none; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); }
-  li { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 8px; font-size: 13px; color: var(--muted); }
-  li + li { border-top: 1px solid var(--edge); }
-  .number { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--ground); font: 500 12px/1 var(--mono); color: var(--cream); }
-  .number.chosen { border-color: var(--signal); background: var(--signal); color: var(--ground); }
-  .request { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--ground); font-size: 14px; color: var(--cream); }
+  .mail { width: 92%; display: grid; grid-template-columns: 43% 1fr; background: var(--surface); border: 1px solid var(--shine); border-radius: 12px; padding: 8px; font-size: clamp(12px,3.6cqw,15px); }
+  .folders div { display: flex; align-items: center; gap: 8px; padding: 9px 6px; border-radius: 8px; }
+  .folders b { display: grid; place-items: center; width: 22px; height: 22px; font: 12px var(--mono); color: var(--signal); background: var(--tint); border-radius: 6px; }
+  .messages { display: grid; padding: 10px 0 0 12px; border-left: 1px solid var(--shine); margin-left: 6px; color: var(--muted); }
+  .messages div { grid-area: 1 / 1; }
+  .messages b { display: block; margin-bottom: 14px; color: var(--cream); }
+  hr { border: none; border-top: 1px solid var(--edge-strong); }
+  .messages div:last-child, :global([data-frame="1"]) .messages div:first-child { opacity: 0; transform: translateY(10px); }
+  :global([data-frame="1"]) .messages div:last-child { opacity: 1; transform: none; }
+  :global([data-frame="1"]) .folders div:last-child, :global([data-frame="2"]) .folders div:first-child { background: var(--sky); }
+  :global([data-frame="1"]) .folders div:last-child b, :global([data-frame="2"]) .folders div:first-child b { color: var(--ground); background: var(--signal); transform: scale(1.1); }
 </style>

@@ -1,37 +1,28 @@
 ---
-const controls = [
-  { name: 'Volume', level: 45 },
-  { name: 'Brightness', level: 50 },
-  { name: 'Keyboard light', level: 30 },
-];
-const adjusted = 'Brightness';
+import Scene from './flynn-scene.astro';
 ---
 
-<div class="panel">
-  {
-    controls.map(({ name, level }) => (
-      <div class="control">
-        <span>{name}</span>
-        <div class="track"><i class:list={{ adjusted: name === adjusted }} style={`width: ${level}%`} /></div>
-      </div>
-    ))
-  }
-  <div class="requests">
-    <span data-beat="2">a little higher</span>
-    <span data-beat="3">put it back</span>
+<Scene title="Brightness" steps={[['50%', 'Brightness 50 percent.'], ['Higher', 'Brightness 60 percent.'], ['Undo', 'Brightness returns to 50 percent.']]}>
+  <div class="sun">
+    <svg viewBox="-50 -50 100 100">
+      <circle r="22" />
+      {Array.from({length: 12}, (_,i) => <path transform={`rotate(${i*30})`} d="M0 32V41" />)}
+    </svg>
   </div>
-</div>
+  <div class="slider"><div class="track"><i></i></div><span>50%</span><span>60%</span></div>
+</Scene>
 
 <style>
-  .panel { align-self: center; width: min(100%, 300px); padding: 20px; display: grid; gap: 18px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
-  .control { display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
-  .track { height: 6px; border-radius: var(--r-1); background: var(--edge-strong); overflow: hidden; }
-  .track i { display: block; height: 100%; border-radius: var(--r-1); background: var(--muted); transform-origin: left; }
-  .track .adjusted { background: var(--signal); }
-  .requests { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--edge); font-size: 13px; color: var(--cream); }
-  .requests span { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--ground); }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .adjusted { animation: flynn-adjust var(--cycle) var(--ease) infinite both; }
-  }
-  @keyframes flynn-adjust { 0%, 30% { transform: none; } 38%, 52% { transform: scaleX(1.2); } 60%, 100% { transform: none; } }
+  .sun { width: 100%; height: 100%; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--sky), transparent 58%); }
+  svg { width: 22cqw; fill: var(--cream); stroke: var(--cream); stroke-linecap: round; stroke-width: 4; transform: translateY(-22%); }
+  .slider { position: absolute; bottom: 13%; width: 78%; display: grid; align-items: center; gap: 14px; grid-template-columns: 1fr auto; }
+  .track { background: var(--line); border-radius: 12px; overflow: hidden; }
+  i { display: block; height: 12px; background: var(--signal); transform-origin: left; transform: scaleX(.5); }
+  span { grid-area: 1 / 2; font: 14px var(--mono); }
+  span:last-child { opacity: 0; }
+  :global([data-frame="1"]) .sun { filter: brightness(1.5); }
+  :global([data-frame="1"]) svg { transform: translateY(-22%) rotate(45deg) scale(1.18); }
+  :global([data-frame="1"]) i { transform: scaleX(.6); }
+  :global([data-frame="1"]) span:first-of-type { opacity: 0; }
+  :global([data-frame="1"]) span:last-child { opacity: 1; }
 </style>

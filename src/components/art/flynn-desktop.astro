@@ -1,4 +1,6 @@
 ---
+import { examples } from '@/src/lib/flynn-commands';
+
 import Mark from './flynn-mark.astro';
 
 const steps = [
@@ -12,6 +14,10 @@ const steps = [
 ---
 
 <flynn-demo data-step="notes" role="group" aria-label="Animated Mac desktop">
+  <div class="tabs" role="tablist" aria-label="Demo mode" hidden>
+    <button id="tour-tab" role="tab" aria-selected="true" aria-controls="tour">Watch demo</button>
+    <button id="try-tab" role="tab" aria-selected="false" aria-controls="try" tabindex="-1">Try it yourself</button>
+  </div>
   <div class="screen" aria-hidden="true">
     <svg class="night" viewBox="0 0 800 500" preserveAspectRatio="none">
       <defs>
@@ -40,9 +46,10 @@ const steps = [
         ))}
       </g>
     </svg>
-    <div class="menu"><b>Notes</b> File &nbsp; Edit &nbsp; View &nbsp; Window <Mark /> 9:41 AM</div>
+    <div class="menu"><Mark /> 9:41 AM</div>
     <div class="window notes">
       <div class="title">Notes</div>
+      <div data-note></div>
       <strong>Night hike</strong>
       {['Headlamp', 'Water', 'Camera', 'Tripod'].map(item => <div class="item">{item}</div>)}
     </div>
@@ -56,21 +63,84 @@ const steps = [
       </div>
       <strong>Summit Trail</strong>
     </div>
+    <div class="window video">
+      <video muted playsinline loop></video>
+      <div class="timeline"><span data-clock>Ⅱ 0:00</span><div><i data-progress></i></div>0:12</div>
+    </div>
+    <div class="light-level"><span>☀</span><div><i></i></div></div>
     <div class="voice">
       <div class="wave">{[6,14,22,12,26,18,9,15,6].map(h => <i style={`height:${h / 6}cqw`} />)}</div>
       <span>Notes</span>
     </div>
   </div>
-  <div class="controls" hidden>
+  <div id="tour" class="controls" role="tabpanel" aria-labelledby="tour-tab" hidden>
     <button class="play" aria-label="Play animation"></button>
     {steps.map(([key, label, result], i) => (
-      <button data-key={key} data-result={result} aria-pressed={i === 0}>{label}</button>
+      <button data-key={key} data-result={result} aria-label={label} title={label} aria-pressed={i === 0}></button>
     ))}
+    <span class="sr" aria-live="polite">Notes opens.</span>
   </div>
-  <p aria-live="polite">Notes opens.</p>
+  <div id="try" role="tabpanel" aria-labelledby="try-tab" hidden>
+    <form>
+      <button type="button" data-mic aria-label="Speak a command" aria-describedby="voice-notice" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+      </button>
+      <input aria-label="Demo command or dictation" autocomplete="off" maxlength="160" placeholder="Try “Play video”" />
+      <button class="run" aria-label="Run command">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+    </form>
+    <div class="feedback"><span data-status role="status"></span></div>
+    <div class="options">
+      <button data-disclosure aria-expanded="false" aria-controls="examples">Examples
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button data-reset aria-label="Reset demo" title="Reset demo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+      </button>
+    </div>
+    <p id="voice-notice" data-notice>Your browser may send microphone audio to a speech service.</p>
+    <div id="examples" hidden>
+      <div class="categories" role="group" aria-label="Example commands">
+        {Object.keys(examples).map((name,i) => <button data-category={name} aria-pressed={i===0}>{name}</button>)}
+      </div>
+      {Object.entries(examples).map(([name, commands],i) => (
+        <div class="controls" data-group={name} hidden={i!==0}>
+          {commands.map((text, index) => <button data-example data-dictated={name === 'Dictation' && index === 1 ? '' : undefined}>{text}</button>)}
+        </div>
+      ))}
+    </div>
+  </div>
 </flynn-demo>
 
 <script>
+  import { bindPlayground } from '@/src/lib/flynn-playground';
+
+  function bindTabs(root: HTMLElement, onSelect: (trying: boolean) => void) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (indexToSelect: number) => {
+      const trying = indexToSelect === 1;
+      root.toggleAttribute('data-try', trying);
+      tabs.forEach((tab, i) => {
+        tab.tabIndex = i === indexToSelect ? 0 : -1;
+        tab.setAttribute('aria-selected', String(i === indexToSelect));
+        root.querySelector<HTMLElement>('#' + tab.getAttribute('aria-controls'))!.hidden = i !== indexToSelect;
+      });
+      onSelect(trying);
+    };
+    tabs.forEach((tab, i) => {
+      tab.onclick = () => { if (tab.tabIndex !== 0) select(i); };
+      tab.onkeydown = event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - i;
+        tabs[next].click();
+        tabs[next].focus();
+      };
+    });
+    root.querySelector<HTMLElement>('.tabs')!.hidden = false;
+  }
+
   class FlynnDemo extends HTMLElement {
     private controller = new AbortController();
 
@@ -97,9 +167,8 @@ const steps = [
         index = next;
         const selected = buttons[index];
         this.dataset.step = selected.dataset.key;
-        this.querySelector('.menu b')!.textContent = index < 2 ? 'Notes' : 'Chrome';
-        this.querySelector('.voice span')!.textContent = selected.textContent;
-        this.querySelector('p')!.textContent = selected.dataset.result!;
+        this.querySelector('.voice span')!.textContent = selected.getAttribute('aria-label');
+        this.querySelector('.sr')!.textContent = selected.dataset.result!;
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
         pulse();
       };
@@ -125,14 +194,22 @@ const steps = [
         if (running && index === buttons.length - 1) show(0);
         sync();
       };
+      const playground = bindPlayground(this, pulse, signal);
+      bindTabs(this, trying => {
+        playground.reset();
+        running = !trying && !motion.matches;
+        if (!trying) show(0);
+        sync();
+      });
       const observer = new IntersectionObserver(([entry]) => {
         if (signal.aborted) return;
         visible = entry.intersectionRatio >= .5;
+        if (!entry.isIntersecting) playground.suspend();
         sync();
-      }, { threshold: .5 });
-      observer.observe(this);
+      }, { threshold: [0, .5] });
+      observer.observe(this.querySelector('.screen')!);
       motion.addEventListener('change', () => { running = false; sync(); }, { signal });
-      document.addEventListener('visibilitychange', sync, { signal });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) playground.suspend(); sync(); }, { signal });
       signal.addEventListener('abort', () => { observer.disconnect(); clearTimeout(timer); });
       this.querySelector<HTMLElement>('.controls')!.hidden = false;
       show(0);
@@ -164,7 +241,7 @@ const steps = [
     position: relative; display: flex; align-items: center; gap: 2cqw; padding: 1cqw 2.4cqw;
     background: var(--glass); font-size: 2cqw;
   }
-  .menu :global(svg) { margin-left: auto; width: 3.4cqw; }
+  .menu :global(svg) { margin-right: auto; width: 3.4cqw; }
   .window {
     position: absolute; top: 13%; left: 3%; width: 46%; height: 64%;
     border: 1px solid var(--glint); border-radius: 1.9cqw; background: var(--glass);
@@ -190,16 +267,20 @@ const steps = [
   }
   .map svg { width: 100%; height: 100%; stroke: var(--cream); fill: var(--signal); stroke-width: 2; }
   .map path { stroke-dasharray: 4 3; fill: none; }
-  [data-step="notes"] .notes { transform: translate(42%, 4%); }
-  :is([data-step="notes"], [data-step="left"]) .chrome { transform: translate(114%, 42%) scale(.6); opacity: 0; }
-  [data-step="chrome"] .chrome { transform: translate(78%, 6%); }
-  [data-step="swap"] .chrome { transform: none; }
-  [data-step="swap"] .notes { transform: translateX(104.35%); }
+  :not([data-try])[data-step="notes"] .notes { transform: translate(42%, 4%); }
+  :is(:not([data-try])[data-step="notes"], :not([data-try])[data-step="left"]) .chrome { transform: translate(114%, 42%) scale(.6); opacity: 0; }
+  :not([data-try])[data-step="chrome"] .chrome { transform: translate(78%, 6%); }
+  :not([data-try])[data-step="swap"] .chrome { transform: none; }
+  :not([data-try])[data-step="swap"] .notes { transform: translateX(104.35%); }
   .voice {
     position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2cqw;
     background: var(--glass); border-radius: 6cqw; border: 1px solid var(--glint); padding: 1.6cqw 3cqw;
     font-weight: 500; font-size: 3cqw; white-space: nowrap; box-shadow: 0 0 4cqw var(--dusk);
   }
+  .voice { max-width: 94%; z-index: 2; }
+  [data-try]:not([data-command]) .voice { opacity: 0; }
+  .wave { flex: none; }
+  .voice span, .feedback span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .wave { display: flex; align-items: center; gap: .45cqw; }
   i { width: .45cqw; border-radius: 1cqw; background: var(--signal); }
   .controls:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 16px; }
@@ -209,13 +290,78 @@ const steps = [
   }
   button:hover { color: var(--cream); border-color: var(--muted); }
   button[aria-pressed="true"] { color: var(--ground); background: var(--signal); border-color: var(--signal); }
+  #tour { align-items: center; gap: 0; margin-top: 10px; }
+  [data-key], [data-key][aria-pressed="true"] {
+    display: grid; place-items: center; width: min(10cqw, 48px); padding: 0 3px; border: 0; background: none;
+  }
+  [data-key]::before { content: ''; width: 100%; height: 3px; border-radius: 4px; background: var(--edge-strong); }
+  [data-key]:hover::before { background: var(--muted); }
+  [data-key][aria-pressed="true"]::before { background: var(--signal); }
+  .play { border: 0; background: none; margin-right: 6px; }
   .play { display: grid; place-items: center; width: 36px; color: var(--cream); }
   .play::before { content: ''; border: 6px solid transparent; border-left: 10px solid; margin-right: -8px; }
   .play[aria-label="Pause animation"]::before { width: 4px; height: 12px; border: 0; border-inline: 3px solid; margin: 0; }
-  p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (prefers-reduced-motion: no-preference) {
     .window { transition: transform 640ms var(--ease) 190ms, opacity 240ms ease 190ms; }
-    :global(.playing) [data-step="notes"] .notes { animation: open-note 680ms var(--ease) both; }
+    :global(.playing) :not([data-try])[data-step="notes"] .notes { animation: open-note 680ms var(--ease) both; }
     @keyframes open-note { from { translate: 0 12cqw; scale: .76; opacity: 0; } }
+  }
+  .tabs:not([hidden]) { display: flex; margin: 0 auto 16px; width: fit-content; padding: 4px; background: var(--surface); border-radius: 30px; border: 1px solid var(--edge-strong); }
+  .tabs button, .categories button, [data-reset] { border: 0; background: transparent; }
+  .tabs button { padding-inline: 19px; }
+  .tabs [aria-selected="true"] { background: var(--edge-strong); color: var(--cream); }
+  form { margin: 14px 1px 0; display: flex; align-items: center; gap: 8px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; }
+  form:focus-within { border-color: var(--signal); }
+  input { min-width: 0; flex: 1; padding: 6px; background: none; border: 0; outline: none; color: var(--cream); font: 16px var(--body); }
+  [data-mic] { padding: 8px; height: 40px; width: 40px; color: var(--signal); }
+  button svg { display: block; width: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .run { background: var(--cream); color: var(--ground); padding: 0; width: 40px; height: 40px; }
+  .run:hover { background: var(--signal); color: var(--ground); }
+  .feedback { text-align: center; overflow-wrap: anywhere; color: var(--muted); font-size: 13px; }
+  [data-status]:not(:empty) { display: block; margin-top: 8px; }
+  .options { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .options button { display: flex; align-items: center; gap: 4px; background: none; border: 0; }
+  .options svg { width: 16px; }
+  [aria-expanded="true"] svg { transform: rotate(180deg); }
+  #try { max-width: 540px; margin-inline: auto; position: relative; }
+  #examples { padding: 8px 0; }
+  .categories { display: flex; justify-content: center; border-bottom: 1px solid var(--edge-strong); }
+  .categories button { border-radius: 0; padding: 0 min(2cqw,16px); font-size: clamp(12px, 3.6cqw, 14px); }
+  .categories [aria-pressed="true"] { background: none; color: var(--signal); box-shadow: inset 0 -2px; }
+  [data-notice] { font-size: 12px; color: var(--muted); text-align: center; text-wrap: pretty; margin: 0 auto; max-width: 52ch; }
+  .light-level {
+    position: absolute; left: 50%; top: 41%; transform: translate(-50%, -50%); background: var(--ground);
+    display: flex; gap: 2cqw; align-items: center; padding: 1.4cqw 3cqw; border: 1px solid var(--glint);
+    font-size: 4cqw; border-radius: 6cqw; opacity: 0;
+  }
+  .light-level div { width: 27cqw; overflow: hidden; border-radius: 2cqw; background: var(--line); }
+  .light-level i { display: block; height: 1.3cqw; width: 100%; transform: scaleX(var(--level, 1)); transform-origin: left; }
+  [data-try][data-display] .light-level { opacity: 1; }
+  [data-typing] form { border-color: var(--wait); }
+  @media (prefers-reduced-motion: no-preference) {
+    .light-level { transition: opacity .2s; }
+    .light-level i { transition: transform .5s var(--ease); }
+  }
+  .video { display: none; background: var(--ground); }
+  video { width: 100%; height: 100%; object-fit: cover; }
+  .timeline { position: absolute; inset: auto 0 0; background: var(--glass); padding: 1cqw 2cqw; display: flex; align-items: center; gap: 2cqw; font: 2cqw var(--mono); }
+  .timeline div { flex: 1; background: var(--line); }
+  .timeline i { display: block; height: .6cqw; width: 100%; transform: scaleX(0); transform-origin: left; }
+  [data-note]:not(:empty) { padding: 2cqw; font-size: 3cqw; overflow-wrap: anywhere; max-height: 32cqw; overflow: auto; }
+  [data-note]:not(:empty) ~ * { display: none; }
+  [data-try] .screen { filter: brightness(var(--light)); }
+  [data-try] .window { transform: none; opacity: 0; }
+  [data-try][data-app="Video"] .video { display: block; opacity: 1; }
+  [data-try][data-app="Notes"] .notes, [data-try][data-app="Chrome"] .chrome,
+  [data-try]:is([data-layout="split"],[data-layout="swap"]) .window { opacity: 1; }
+  [data-try][data-layout="big"] .window { width: 94%; }
+  [data-try][data-layout="center"] .window { transform: translateX(52.17%); }
+  [data-try][data-layout="right"] .window, [data-try][data-layout="split"] .chrome, [data-try][data-layout="swap"] .notes { transform: translateX(104.35%); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-try] .window { transition: transform .54s var(--ease), width .52s var(--ease), opacity .23s; }
+    .screen { transition: filter .45s; }
+    [data-mic][aria-pressed="true"] { animation: listen 1.2s infinite; }
+    @keyframes listen { 50% { box-shadow: 0 0 0 5px var(--dusk); } }
   }
 </style>

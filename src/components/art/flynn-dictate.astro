@@ -1,38 +1,31 @@
-<div class="scene">
+---
+import Scene from './flynn-scene.astro';
+---
+
+<Scene title="Notes" steps={[['Dictate', 'The hike is on Monday.'], ['Correct day', 'The hike is on Tuesday.'], ['Done', 'Dictation finished.']]}>
   <div class="note">
-    <b>Notes</b>
-    <p>
-      {['The', 'meeting', 'has', 'moved', 'to'].map((word, index) => (
-        <span class="word" style={`--delay: ${index * 210}ms`}>{word} </span>
-      ))}
-      <span class="day"><span>Monday.</span><span>Tuesday.</span></span>
-    </p>
+    <b>Night hike</b>
+    <p><span>The hike is on </span><span class="day"><span>Monday.</span><span>Tuesday.</span></span><i></i></p>
+    <small>“Flynn, replace Monday with Tuesday”</small>
   </div>
-  <p class="correction">“Flynn, replace Monday with Tuesday.”</p>
-</div>
+</Scene>
 
 <style>
-  .scene { width: min(100%, 330px); }
-  .note { padding: 20px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
+  .note { width: 86%; }
   b { color: var(--wait); font-size: 14px; }
-  .note p { margin-top: 14px; font-size: 21px; line-height: 1.45; }
-  .word { white-space: pre-wrap; }
-  .day { display: inline-grid; color: var(--signal); }
+  p { margin: 14px 0; font-size: clamp(18px, 5cqw, 22px); }
+  .day { display: inline-grid; }
   .day span { grid-area: 1 / 1; }
-  .day span:first-child { opacity: 0; }
-  .correction { margin-top: 16px; text-align: center; color: var(--muted); font-size: 15px; }
+  .day span:first-child { opacity: 0; transform: translateY(-10px); }
+  :global([data-frame="0"]) .day span:first-child { opacity: 1; transform: none; }
+  :global([data-frame="0"]) .day span:last-child { opacity: 0; transform: translateY(10px); }
+  :global([data-frame="1"]) .day span:last-child { background: var(--sky); }
+  i { display: inline-block; width: 2px; height: 1em; background: var(--wait); vertical-align: text-bottom; }
+  :global([data-frame="2"]) i { opacity: 0; }
+  small { display: block; color: var(--signal); opacity: 0; }
+  :global([data-frame="1"]) small { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .word { animation: write 180ms ease var(--delay) both; }
-    :global(.playing) .day { animation: write 180ms ease 1050ms both; }
-    :global(.playing) .correction { animation: speak 400ms var(--ease) 1.7s both; }
-    :global(.playing) .day span:first-child { animation: replace 3.6s var(--ease) both; }
-    :global(.playing) .day span:last-child { animation: speak 340ms var(--ease) 3.35s both; }
+    :global(.playing [data-frame="0"]) p { animation: write 1.2s steps(23) both; }
+    @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   }
-  @keyframes write { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes replace {
-    0%, 70% { opacity: 1; }
-    78%, 91% { opacity: 1; color: var(--ground); background: var(--signal); }
-    100% { opacity: 0; transform: translateY(-6px); }
-  }
-  @keyframes speak { from { opacity: 0; transform: translateY(6px); } }
 </style>

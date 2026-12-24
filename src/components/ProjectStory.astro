@@ -98,10 +98,10 @@ const transcript = (body: string) =>
         )
       }
     </div>
-    <dl class="spec">
+    {hero !== 'demo' && <dl class="spec">
       <div><dt>Kind</dt><dd>{project.tag}</dd></div>
       <div><dt>Built with</dt><dd>{project.tech.join(', ')}</dd></div>
-    </dl>
+    </dl>}
   </header>
 
   <div class="hero-visual" data-reveal>
@@ -123,7 +123,7 @@ const transcript = (body: string) =>
               <h3 class="feat-title">{frame.headline}</h3>
               <p class="feat-sub">{frame.sub}</p>
             </div>
-            <div class:list={['crop', { 'is-art': frame.art }]} aria-hidden="true">
+            <div class:list={['crop', { 'is-art': frame.art }]} aria-hidden={project.slug === 'flynn' ? undefined : 'true'}>
               {frame.art ? (
                 <Art id={frame.art} />
               ) : frame.screen ? (
@@ -401,19 +401,22 @@ const transcript = (body: string) =>
   .showcase { padding-top: clamp(40px, 10vh, 120px); }
   .hero-demo { display: grid; gap: 22px; }
   .hero-demo .name { font-size: min(34cqw, 148px); line-height: .9; }
-  .hero-demo .spec { gap: 6px; }
   .showcase .hero-visual { margin: 0; padding: 32px 0 4px; }
+  .showcase .feat .crop.is-art { height: auto; overflow: visible; }
+  .showcase .feat .crop.is-art > :global(flynn-scene) { zoom: 1; }
+  .showcase .feat.lead .crop.is-art > :global(flynn-scene) { max-width: 520px; width: 100%; }
+  .showcase .hero-visual { overflow: visible; }
   .showcase .how { padding-top: clamp(72px, 12vh, 144px); }
   @media (max-width: 899px) {
     .showcase { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
     .hero-demo { display: contents; }
     .hero-demo .name { font-size: min(27vw, 120px); margin-bottom: 16px; }
     .showcase .hero-visual { grid-row: 3; padding: 24px 0; }
-    .hero-demo .spec { margin-top: 18px; }
   }
   @media (min-width: 900px) {
     .showcase { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 5%; align-items: center; }
-    .showcase .hero-visual { padding-top: 0; }
+    .showcase .hero-visual { padding-top: 0; align-self: start; }
+    .hero-demo { align-self: start; margin-top: clamp(60px, 8vw, 108px); }
     .showcase .how, .showcase .next { grid-column: 1 / -1; }
   }
 

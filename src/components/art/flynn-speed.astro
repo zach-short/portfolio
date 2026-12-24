@@ -1,39 +1,29 @@
 ---
-import Mark from './flynn-mark.astro';
+import Scene from './flynn-scene.astro';
 ---
 
-<div class="scene">
-  <div class="browser"><span>Chrome</span>
-    <svg viewBox="0 0 240 100">
-      {Array.from({ length: 18 }, (_, i) => (
-        <path d={`M0 ${25 + 3*i} C80 ${-50 + i*7} 120 ${150 - i*4} 240 ${15 + 4*i}`} />
+<Scene title="Apps" steps={[['Chrome', 'Chrome opens.'], ['Bigger', 'Chrome expands.'], ['Notes', 'Notes opens in front of Chrome.']]}>
+  <div class="browser">
+    <b>Chrome</b>
+    <svg viewBox="0 0 300 104" preserveAspectRatio="none">
+      {Array.from({ length: 30 }, (_, i) => (
+        <path d={`M0 ${12 + 3*i} C80 ${-54 + i*8} 140 ${175 - i*4} 300 ${3 + 3*i}`} />
       ))}
     </svg>
   </div>
-  <div class="request"><Mark /><span>Chrome</span><span>Bigger</span></div>
-</div>
+  <div class="note"><b>Notes</b><strong>Night hike</strong><span>Meet at 8.</span></div>
+</Scene>
 
 <style>
-  .scene { width: min(90%, 360px); display: grid; justify-items: center; gap: 14px; }
-  .browser {
-    width: 100%; border-radius: var(--r-3); background: var(--raised); border: 1px solid var(--line); overflow: hidden;
-    text-align: center; font-size: 13px; padding-top: 8px;
-  }
-  svg { display: block; background: var(--surface); margin-top: 8px; fill: none; stroke: var(--signal); stroke-width: .75; }
-  .request { display: grid; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 28px; background: var(--raised); font-size: 15px; }
-  .request span { grid-area: 1 / 2; }
-  .request span:first-of-type { opacity: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .scene { --duration: 4.8s; }
-    :global(.playing) .browser { animation: resize var(--duration) var(--ease) both; }
-    :global(.playing) .request span { animation: change var(--duration) steps(1) both; }
-    :global(.playing) .request span:first-of-type { animation-name: first; }
-  }
-  @keyframes resize {
-    0%, 6% { transform: translateY(24px) scale(.5); opacity: 0; }
-    21%, 50% { transform: scale(.72); opacity: 1; }
-    68%, 100% { transform: none; }
-  }
-  @keyframes first { 0% { opacity: 1; } 44%, 100% { opacity: 0; } }
-  @keyframes change { 0% { opacity: 0; } 44%, 100% { opacity: 1; } }
+  .browser, .note { position: absolute; border: 1px solid var(--shine); background: var(--raised); border-radius: 12px; overflow: hidden; box-shadow: 0 14px 30px var(--ground); }
+  .browser { width: 90%; height: 82%; }
+  b { display: block; text-align: center; font-size: 12px; padding: 7px; }
+  svg { width: 100%; height: calc(100% - 30px); fill: none; stroke: var(--signal); stroke-width: .7; background: var(--surface); }
+  .note { width: 65%; padding-bottom: 20px; transform: translate(12%, 6%); }
+  .note b { color: var(--wait); }
+  strong, span { display: block; padding: 3px 14px; }
+  span { font-size: 13px; }
+  :global([data-frame="0"]) .browser { transform: scale(.72); }
+  :global([data-frame="2"]) .browser { transform: translate(-10%, -5%) scale(.8); filter: brightness(.7); }
+  :global([data-frame]:not([data-frame="2"])) .note { transform: translate(12%, 48%) scale(.75); opacity: 0; }
 </style>

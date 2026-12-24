@@ -1,14 +1,35 @@
 ---
-import Flow from './flow.astro';
+import Scene from './flynn-scene.astro';
 ---
 
-<div class="mac">
-  <p>Your Mac</p>
-  <Flow nodes={[{ label: 'Microphone' }, { label: 'Parakeet model', strong: true }, { label: 'Text' }]} />
-</div>
+<Scene title="Speech on your Mac" steps={[['Speech', 'The microphone picks up speech.'], ['Recognition', 'Parakeet processes the speech on your Mac.'], ['Text', 'The words appear in Notes.']]}>
+  <div class="process">
+    <div class="wave">
+      {Array.from({length: 41}, (_,i) => <i style={`height: ${12 + 54*Math.sin(i*1.28)**2*Math.sin(i*.15)**2}px; --delay: ${i*20}ms`}></i>)}
+    </div>
+    <div class="chip"><b>Parakeet</b></div>
+    <div class="text">Meet at the trailhead.</div>
+  </div>
+  <div class="path"><i></i></div>
+</Scene>
 
 <style>
-  .mac { align-self: center; width: min(100%, 280px); padding: 14px 16px 24px; display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--surface); }
-  .mac p { font-size: 13px; color: var(--muted); }
-  .mac :global(.flow) { justify-self: center; }
+  .process { display: grid; width: 90%; place-items: center; margin-bottom: 24px; }
+  .process div { grid-area: 1 / 1; }
+  .wave { display: flex; gap: .9cqw; align-items: center; }
+  i { display: block; background: var(--signal); border-radius: 4px; }
+  .wave i { width: .9cqw; }
+  .chip, .text { transform: scale(.76); opacity: 0; }
+  .chip { display: grid; place-items: center; width: 108px; height: 80px; border-radius: 16px; background: var(--tint); border: 1px solid var(--signal); box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--sky), 0 0 32px var(--sky); }
+  .text { font-size: clamp(18px, 5.5cqw, 24px); }
+  .path { position: absolute; bottom: 14%; width: 75%; height: 3px; background: var(--edge-strong); }
+  .path i { width: 33.333%; height: 100%; }
+  :global([data-frame="1"]) .path i { transform: translateX(100%); }
+  :global([data-frame="2"]) .path i { transform: translateX(200%); }
+  :global([data-frame]:not([data-frame="0"])) .wave { transform: scale(.25); opacity: 0; }
+  :global([data-frame="1"]) .chip, :global([data-frame="2"]) .text { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing [data-frame="0"]) .wave i { animation: pulse .52s ease-in-out var(--delay) 3; }
+    @keyframes pulse { 50% { transform: scaleY(.2); } }
+  }
 </style>

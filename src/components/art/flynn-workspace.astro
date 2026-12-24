@@ -1,35 +1,30 @@
 ---
-import Mark from './flynn-mark.astro';
+import Scene from './flynn-scene.astro';
 
-const spaces = [
-  ['Portfolio', 'Choose a cover photo'],
-  ['Flynn', 'Test voice commands'],
-];
+const projects = [
+  ['Portfolio', 'Choose a cover photo', 'Use the wide shot of the ridge.'],
+  ['Flynn', 'Test voice commands', 'Try undo after moving a window.'],
+  ['Harbor', 'Plan the launch', 'The first ferry leaves at 7.'],
+] satisfies [string, string, string][];
 ---
 
-<div class="scene">
-  <div class="request"><Mark /> Open Claude</div>
-  {spaces.map(([name, topic]) => (
-    <div class="destination">
-      <span>{name}</span>
-      <p>{topic}</p>
-    </div>
-  ))}
-</div>
+<Scene title="Open Claude" steps={projects.map(([name,topic]) => [name, topic])}>
+  <div class="deck">
+    {projects.map(([name,topic,reply]) => (
+      <div class="chat">
+        <small>Claude &nbsp; / &nbsp; {name}</small>
+        <b>{topic}</b><p>{reply}</p>
+      </div>
+    ))}
+  </div>
+</Scene>
 
 <style>
-  .scene { width: min(96%, 320px); display: grid; gap: 12px; }
-  .request, .destination { display: flex; gap: 12px; align-items: center; font-size: 14px; }
-  .request { justify-self: center; padding: 10px 18px; border-radius: 24px; background: var(--raised); }
-  .destination { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); }
-  span { min-width: 65px; color: var(--signal); font-size: 13px; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.playing) .destination { animation: choose 2.6s var(--ease) both; }
-    :global(.playing) .destination:last-child { animation-delay: 2.6s; }
-  }
-  @keyframes choose {
-    0% { transform: translateY(8px); opacity: .5; }
-    22%, 83% { border-color: var(--signal); background: var(--raised); transform: none; opacity: 1; }
-    100% { border-color: var(--line); }
-  }
+  .deck { display: flex; width: 100%; }
+  .chat { flex: none; width: 86%; margin: 0 7%; padding: 16px; border-radius: 12px; background: var(--raised); border: 1px solid var(--shine); }
+  small { color: var(--signal); }
+  b { display: block; margin: 12px 0 4px; }
+  p { font-size: 14px; color: var(--muted); }
+  :global([data-frame="1"]) .deck { transform: translateX(-100%); }
+  :global([data-frame="2"]) .deck { transform: translateX(-200%); }
 </style>
