@@ -1,0 +1,32 @@
+---
+const measurements = [
+  { name: 'Median', milliseconds: 0.3 },
+  { name: '95th percentile', milliseconds: 1.2 },
+];
+const longest = Math.max(...measurements.map((measurement) => measurement.milliseconds));
+---
+
+<div class="panel">
+  <p class="title">Time to decide a typed request</p>
+  {
+    measurements.map(({ name, milliseconds }) => (
+      <div class="measurement">
+        <span>{name}</span>
+        <b>{milliseconds} ms</b>
+        <i style={`width: ${(milliseconds / longest) * 100}%`} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .panel { align-self: center; width: min(100%, 300px); padding: 20px; display: grid; gap: 20px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
+  .title { padding-bottom: 14px; border-bottom: 1px solid var(--edge); font-size: 13px; color: var(--muted); }
+  .measurement { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+  .measurement b { font: 500 18px/1 var(--mono); }
+  .measurement i { grid-column: 1 / -1; height: 6px; border-radius: var(--r-1); background: var(--signal); transform-origin: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .measurement i { animation: flynn-measure var(--cycle) var(--ease) infinite both; }
+  }
+  @keyframes flynn-measure { 0% { transform: scaleX(0); } 14%, 96% { transform: none; } 100% { transform: scaleX(0); } }
+</style>

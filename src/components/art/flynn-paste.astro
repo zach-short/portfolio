@@ -1,0 +1,23 @@
+<div class="scene">
+  <div class="chat">
+    <p>Claude</p>
+    <div class="answer"><i style="width: 90%"></i><i style="width: 74%"></i><i style="width: 82%"></i></div>
+  </div>
+  <span class="arrow" data-beat="1">→</span>
+  <div class="chat">
+    <p>Codex</p>
+    <div class="answer draft" data-beat="2"><i style="width: 90%"></i><i style="width: 74%"></i><i style="width: 82%"></i></div>
+    <span class="state" data-beat="3">Not sent</span>
+  </div>
+</div>
+
+<style>
+  .scene { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; width: min(100%, 340px); }
+  .chat { display: flex; flex-direction: column; gap: 14px; height: 176px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); }
+  .chat p { font-size: 13px; font-weight: 600; color: var(--cream); }
+  .answer { display: grid; gap: 8px; padding: 12px 10px; border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--ground); }
+  .answer i { height: 6px; border-radius: var(--r-1); background: var(--edge-strong); }
+  .draft { border-color: var(--signal); }
+  .arrow { color: var(--signal); }
+  .state { margin-top: auto; font-size: 12px; color: var(--wait); }
+</style>

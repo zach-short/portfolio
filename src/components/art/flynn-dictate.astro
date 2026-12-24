@@ -1,0 +1,19 @@
+---
+const tools = ['Timer', 'Notes', 'Calculator', 'Calendar'];
+---
+
+<div class="scene">
+  <p class="text"><span data-beat="1">Dinner is at seven.</span> <span data-beat="2">Bring the blue folder.</span><i></i></p>
+  <ul>
+    {tools.map((tool) => <li>{tool}</li>)}
+  </ul>
+</div>
+
+<style>
+  .scene { align-self: center; width: min(100%, 300px); display: grid; gap: 12px; }
+  .text { min-height: 104px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); font-size: 15px; line-height: 1.6; color: var(--cream); }
+  .text span { display: inline-block; }
+  .text i { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: text-bottom; background: var(--signal); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  li { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--ground); font-size: 13px; color: var(--muted); }
+</style>

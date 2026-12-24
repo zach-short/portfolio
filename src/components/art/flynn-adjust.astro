@@ -1,0 +1,37 @@
+---
+const controls = [
+  { name: 'Volume', level: 45 },
+  { name: 'Brightness', level: 60 },
+  { name: 'Keyboard light', level: 30 },
+];
+const adjusted = 'Brightness';
+---
+
+<div class="panel">
+  {
+    controls.map(({ name, level }) => (
+      <div class="control">
+        <span>{name}</span>
+        <div class="track"><i class:list={{ adjusted: name === adjusted }} style={`width: ${level}%`} /></div>
+      </div>
+    ))
+  }
+  <div class="requests">
+    <span data-beat="2">a little higher</span>
+    <span data-beat="3">put it back</span>
+  </div>
+</div>
+
+<style>
+  .panel { align-self: center; width: min(100%, 300px); padding: 20px; display: grid; gap: 18px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--raised); }
+  .control { display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
+  .track { height: 6px; border-radius: var(--r-1); background: var(--edge-strong); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: var(--r-1); background: var(--muted); transform-origin: left; }
+  .track .adjusted { background: var(--signal); }
+  .requests { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--edge); font-size: 13px; color: var(--cream); }
+  .requests span { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--ground); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.playing) .adjusted { animation: flynn-adjust var(--cycle) var(--ease) infinite both; }
+  }
+  @keyframes flynn-adjust { 0%, 30% { transform: none; } 38%, 52% { transform: scaleX(1.25); } 60%, 100% { transform: none; } }
+</style>

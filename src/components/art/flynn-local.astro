@@ -1,0 +1,14 @@
+---
+import Flow from './flow.astro';
+---
+
+<div class="mac">
+  <p>Your Mac</p>
+  <Flow nodes={[{ label: 'Microphone' }, { label: 'Parakeet model', strong: true }, { label: 'Text' }]} />
+</div>
+
+<style>
+  .mac { align-self: center; width: min(100%, 280px); padding: 14px 16px 24px; display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--surface); }
+  .mac p { font-size: 13px; color: var(--muted); }
+  .mac :global(.flow) { justify-self: center; }
+</style>

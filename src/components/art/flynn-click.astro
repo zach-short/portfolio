@@ -1,0 +1,28 @@
+---
+const targets = ['Inbox', 'Drafts', 'Archive', 'Settings'];
+const chosen = 2;
+---
+
+<div class="scene">
+  <ul>
+    {
+      targets.map((target, i) => (
+        <li>
+          <span class:list={['number', { chosen: i === chosen }]} data-beat={1}>{i + 1}</span>
+          {target}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="request" data-beat="2">click {chosen + 1}</p>
+</div>
+
+<style>
+  .scene { align-self: center; width: min(100%, 290px); display: grid; gap: 12px; }
+  ul { list-style: none; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); }
+  li { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 8px; font-size: 13px; color: var(--muted); }
+  li + li { border-top: 1px solid var(--edge); }
+  .number { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--ground); font: 500 12px/1 var(--mono); color: var(--cream); }
+  .number.chosen { border-color: var(--signal); background: var(--signal); color: var(--ground); }
+  .request { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--ground); font-size: 14px; color: var(--cream); }
+</style>

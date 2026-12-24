@@ -27,6 +27,13 @@ import DeedAdmin from './deed-admin.astro';
 import DeedBuild from './deed-build.astro';
 import DeedMap from './deed-map.astro';
 import DeedRelease from './deed-release.astro';
+import FlynnAdjust from './flynn-adjust.astro';
+import FlynnAsk from './flynn-ask.astro';
+import FlynnClick from './flynn-click.astro';
+import FlynnDictate from './flynn-dictate.astro';
+import FlynnLocal from './flynn-local.astro';
+import FlynnPaste from './flynn-paste.astro';
+import FlynnSpeed from './flynn-speed.astro';
 import FurloughBlock from './furlough-block.astro';
 import FurloughDelay from './furlough-delay.astro';
 import FurloughLimits from './furlough-limits.astro';
@@ -111,6 +118,13 @@ const byId = {
   'am-board': AmBoard,
   'am-minigames': AmMinigames,
   'am-players': AmPlayers,
+  'flynn-ask': FlynnAsk,
+  'flynn-click': FlynnClick,
+  'flynn-adjust': FlynnAdjust,
+  'flynn-dictate': FlynnDictate,
+  'flynn-paste': FlynnPaste,
+  'flynn-local': FlynnLocal,
+  'flynn-speed': FlynnSpeed,
 } satisfies Record<ArtId, unknown>;
 
 const Component = byId[Astro.props.id];

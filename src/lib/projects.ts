@@ -35,6 +35,7 @@ import automachyBackdrop from '@/src/assets/projects/automachy/backdrop.png';
 import buyInBackdrop from '@/src/assets/projects/buy-in/backdrop.png';
 import deedBackdrop from '@/src/assets/projects/us-deed/backdrop.png';
 import pcBackdrop from '@/src/assets/projects/personal-config/backdrop.png';
+import flynnBackdrop from '@/src/assets/projects/flynn/backdrop.png';
 import agentStatusBackdrop from '@/src/assets/projects/agent-status/backdrop.png';
 
 export type ArtId =
@@ -89,7 +90,14 @@ export type ArtId =
   | 'am-round'
   | 'am-board'
   | 'am-minigames'
-  | 'am-players';
+  | 'am-players'
+  | 'flynn-ask'
+  | 'flynn-click'
+  | 'flynn-adjust'
+  | 'flynn-dictate'
+  | 'flynn-paste'
+  | 'flynn-local'
+  | 'flynn-speed';
 
 export interface Frame {
   eyebrow: string;
@@ -112,7 +120,8 @@ export interface Project {
     | 'automachy'
     | 'buy-in'
     | 'us-deed'
-    | 'agent-status';
+    | 'agent-status'
+    | 'flynn';
   title: string;
   tag: string;
   blurb: string;
@@ -825,7 +834,62 @@ const agentStatus: Project = {
   ],
 };
 
-export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik, agentStatus, automachy, buyIn, usDeed];
+const flynn: Project = {
+  slug: 'flynn',
+  hero: 'left',
+  backdrop: flynnBackdrop,
+  title: 'Flynn',
+  tag: 'Mac command bar',
+  blurb:
+    'A command bar for the Mac that you talk to or type in. It opens apps, arranges windows, controls playback and dictates text.',
+  tech: ['Swift', 'SwiftUI', 'AppKit', 'macOS 14+'],
+  frames: [
+    {
+      eyebrow: 'Requests',
+      headline: 'Say it or type it',
+      art: 'flynn-ask',
+      sub: 'Say “Flynn” and a request, or press the shortcut and type. When nothing is playing, you can usually leave out the name. You can use more than one wake word.',
+    },
+    {
+      eyebrow: 'Apps and windows',
+      headline: 'Open, arrange and click',
+      art: 'flynn-click',
+      sub: 'Open or switch between apps, sites and tabs, arrange windows, and use named workspaces. You can also scroll, and click a control by its number.',
+    },
+    {
+      eyebrow: 'Controls',
+      headline: 'Control video, sound and light',
+      art: 'flynn-adjust',
+      sub: 'Play and pause video, or change the volume, brightness and keyboard light. Flynn can also control an Android TV.',
+    },
+    {
+      eyebrow: 'Text and tools',
+      headline: 'Dictate and edit text',
+      art: 'flynn-dictate',
+      sub: 'Speak to write text and to edit it. Flynn also has timers, notes, a calculator and a calendar.',
+    },
+    {
+      eyebrow: 'Assistants',
+      headline: 'Move an answer to another assistant',
+      art: 'flynn-paste',
+      sub: 'Copy an answer from one assistant and paste it into another, or go to a conversation in Claude, Codex or Antigravity. Flynn never sends a pasted message by itself, and it asks before risky actions.',
+    },
+    {
+      eyebrow: 'Speech',
+      headline: 'Speech stays on your Mac',
+      art: 'flynn-local',
+      sub: 'The Parakeet model turns speech into text on the Mac, and none of it goes to a server. The microphone stays off until you turn it on.',
+    },
+    {
+      eyebrow: 'Speed',
+      headline: 'Decides in about 0.3 ms',
+      art: 'flynn-speed',
+      sub: 'That is the median time to decide what to do with a typed request on my Mac mini. The 95th percentile is 1.2 ms. Neither includes speech recognition or the time until you see the result.',
+    },
+  ],
+};
+
+export const projects: Project[] = [furlough, ezhomesteading, emoney, pdfmailer, wk, personalConfig, kessik, flynn, agentStatus, automachy, buyIn, usDeed];
 
 export function hasStory(project: Project): boolean {
   return project.frames.length > 0;

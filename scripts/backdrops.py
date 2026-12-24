@@ -11,7 +11,8 @@ personal-config pages.
 
 It needs Pillow. The Automachy robot is `art/icon.svg` without its yellow `rect`, drawn as a
 1024px PNG (sharp does it: `sharp(svg, { density: 144 }).resize(1024).png()`), and this script
-reads it as `robot.png` at the top of the source folder.
+reads it as `robot.png` at the top of the source folder. The Flynn mark is `flynn-mark.svg`, drawn
+the same way as an 800px PNG and read as `flynn-mark.png`.
 """
 import math
 import sys
@@ -33,6 +34,7 @@ JOBS = {
         {'crop': (268, 294, 762, 738), 'black': 0.5, 'white': 0.95, 'gain': 0.42},
     ),
     'kessik': ('zach-short/kessik/Kessik/Assets.xcassets/EmptyLink.imageset/EmptyLink.png', {'white': 0.75}),
+    'flynn': ('flynn-mark.png', {'invert': True}),
     'automachy': ('robot.png', {'black': 0.14, 'gain': 0.6}),
     'buy-in': ('zach-short/buy-in/web/public/web-app-manifest-512x512.png', {'black': 0.22, 'white': 0.7, 'gain': 0.8}),
     'us-deed': (

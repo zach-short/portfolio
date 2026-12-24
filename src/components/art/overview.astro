@@ -3,6 +3,7 @@ import type { Project } from '@/src/lib/projects';
 
 import Race from './am-race.astro';
 import Map from './deed-map.astro';
+import FlynnDesktop from './flynn-desktop.astro';
 import Lock from './lock-icon.astro';
 
 interface Props { slug: Project['slug'] }
@@ -19,11 +20,16 @@ const demos = {
   'buy-in': 'Poker night',
   'us-deed': 'Democratic erosion events by state',
   'agent-status': 'Neovim · Claude Code',
+  flynn: 'Open Notes, then move it to the left half',
 } satisfies Record<Project['slug'], string>;
 ---
 {slug === 'automachy' ? (
   <div class="game" role="img" aria-label="Two robots take turns on the board, then race. First place earns 10 coins and second place earns 3.">
     <Race />
+  </div>
+) : slug === 'flynn' ? (
+  <div role="img" aria-label="Flynn opens Notes, then moves it to the left half of the screen.">
+    <FlynnDesktop />
   </div>
 ) : (
   <div class:list={['demo', slug]}>
