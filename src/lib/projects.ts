@@ -836,6 +836,7 @@ const agentStatus: Project = {
 
 const flynn: Project = {
   slug: 'flynn',
+  page: '/projects/flynn',
   hero: 'left',
   backdrop: flynnBackdrop,
   title: 'Flynn',

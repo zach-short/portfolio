@@ -1,7 +1,6 @@
 import {
   MANIFEST_PATH,
   SYSTEM_NAMES,
-  formatSize,
   ordered,
   readGitHubRelease,
   readRelease,
@@ -11,8 +10,9 @@ import {
   type Release,
   type System,
 } from '@/src/lib/automachy';
+import { fillLink, show, type State } from '@/src/lib/download-view';
 
-export type State = 'loading' | 'ready' | 'soon' | 'error';
+export type { State };
 
 export function stateOf(status: number, body: unknown): Release | 'soon' | 'error' {
   if (status === 404) return 'soon';
@@ -67,19 +67,6 @@ export async function fetchRelease(fetcher: Fetcher = fetch): Promise<Release | 
   if (primary !== 'error') return primary;
   const fallback = await requestRelease(fetcher, LATEST_RELEASE);
   return fallback === 'error' ? requestRelease(fetcher, MANIFEST_PATH) : fallback;
-}
-
-function show(root: HTMLElement, state: State): void {
-  root.dataset.state = state;
-  root.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
-    el.hidden = !el.dataset.when?.split(' ').includes(state);
-  });
-}
-
-function fillLink(link: HTMLAnchorElement, download: Download, version: string): void {
-  link.href = download.url;
-  const meta = link.parentElement?.querySelector<HTMLElement>('[data-meta]');
-  if (meta) meta.textContent = `Version ${version} · ${formatSize(download.size)}`;
 }
 
 function showSteps(card: HTMLElement, download: Download): void {

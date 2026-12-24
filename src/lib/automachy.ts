@@ -10,6 +10,10 @@
 //                  "windows": {...}, "linux": {...}}}
 // Only `version` and each platform's `download` matter here. The game checks the rest itself.
 
+import { VERSION, isRecord, proxiedManifest, type EdgeCache, type Fetcher } from '@/src/lib/release-manifest';
+
+export { formatSize, type EdgeCache, type Fetcher } from '@/src/lib/release-manifest';
+
 export const RELEASE_MANIFEST_URL =
   'https://github.com/zach-short/automachy-releases/releases/latest/download/manifest.json';
 
@@ -22,18 +26,6 @@ export const CACHE_KEY = 'https://zacharyshort.com/automachy/manifest.json';
 export const DOWNLOAD_HOSTS = ['github.com'];
 
 export const MANIFEST_MAX_BYTES = 64 * 1024;
-// The game gives its whole check 5 seconds. A slower answer from GitHub is a failed check for
-// the game anyway, so the route gives up first and says so.
-const UPSTREAM_TIMEOUT_MS = 4000;
-// A checked answer (the manifest, or GitHub's 404 before the first release) is kept for a minute
-// in the Workers cache of the Cloudflare location that served it, under CACHE_KEY. So a game start
-// costs GitHub at most one manifest fetch (about three requests, with GitHub's redirects) a minute
-// for each location, and a new release shows within a minute. GitHub's own answers cannot be
-// kept by the fetch cache: the first hop is a 302 with `no-cache` and a cookie, and the last is a
-// signed address that changes each time. A 503 is never kept. The Cache API works only on a custom
-// domain, and this Worker is served only on `zacharyshort.com` and `www` (`wrangler.jsonc`).
-const CACHE_SECONDS = 60;
-const VERSION = /^[0-9]{1,9}(\.[0-9]{1,9}){0,5}$/;
 
 export type System = 'macos' | 'windows';
 export const SYSTEMS: System[] = ['macos', 'windows'];
@@ -54,17 +46,6 @@ export function packageOf(url: string): Package {
 export interface Release {
   version: string;
   downloads: Download[];
-}
-
-export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-
-export interface EdgeCache {
-  match(key: string): Promise<Response | undefined>;
-  put(key: string, response: Response): Promise<void>;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function allowedDownload(url: string): boolean {
@@ -110,12 +91,6 @@ export function readGitHubRelease(value: unknown): Release | null {
   return readRelease({ version, platforms });
 }
 
-export function formatSize(bytes: number): string {
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
-}
-
 export const SYSTEM_NAMES: Record<System, string> = { macos: 'Mac', windows: 'Windows' };
 
 /**
@@ -136,80 +111,16 @@ export function ordered(downloads: Download[], system: System | null): Download[
   return [...downloads].sort((a, b) => Number(b.system === system) - Number(a.system === system));
 }
 
-function manifestOk(body: ArrayBuffer): Response {
-  return new Response(body, {
-    status: 200,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' },
-  });
-}
-
-function problem(error: string, status: 404 | 503): Response {
-  return new Response(JSON.stringify({ error }), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-  });
-}
-
-const NO_RELEASE = 'no release yet';
-const NO_ANSWER = 'the release list did not answer';
-
-function usable(body: ArrayBuffer): boolean {
-  if (body.byteLength === 0 || body.byteLength > MANIFEST_MAX_BYTES) return false;
-  try {
-    return readRelease(JSON.parse(new TextDecoder().decode(body))) !== null;
-  } catch {
-    return false;
-  }
-}
-
-type Checked = { status: 200; body: ArrayBuffer } | { status: 404 };
-
-function answerOf(checked: Checked): Response {
-  return checked.status === 200 ? manifestOk(checked.body) : problem(NO_RELEASE, 404);
-}
-
-async function fromCache(cache: EdgeCache | undefined): Promise<Checked | null> {
-  try {
-    const hit = await cache?.match(CACHE_KEY);
-    if (hit?.status === 200) return { status: 200, body: await hit.arrayBuffer() };
-    if (hit?.status === 404) return { status: 404 };
-  } catch {
-    // A cache that fails is a miss: GitHub is asked as if no cache existed.
-  }
-  return null;
-}
-
-async function toCache(cache: EdgeCache | undefined, checked: Checked): Promise<void> {
-  // A copy, because a response may take its buffer over, and the caller still sends the original.
-  const body = checked.status === 200 ? checked.body.slice(0) : null;
-  const kept = new Response(body, { status: checked.status, headers: { 'cache-control': `public, max-age=${CACHE_SECONDS}` } });
-  await cache?.put(CACHE_KEY, kept).catch(() => undefined);
-}
-
-async function fromGitHub(fetcher: Fetcher): Promise<Checked | null> {
-  let upstream: Response;
-  try {
-    upstream = await fetcher(RELEASE_MANIFEST_URL, { redirect: 'follow', signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
-  } catch {
-    return null;
-  }
-  if (upstream.status === 404) return { status: 404 };
-  if (!upstream.ok || Number(upstream.headers.get('content-length') ?? 0) > MANIFEST_MAX_BYTES) return null;
-  const body = await upstream.arrayBuffer().catch(() => new ArrayBuffer(0));
-  return usable(body) ? { status: 200, body } : null;
-}
-
 /**
- * The answer of `GET /automachy/manifest.json`: the newest manifest byte for byte, a 404 while no
- * release exists, and a 503 when GitHub fails, is slow, refuses, or sends something that is not a
- * manifest. The game treats both errors as a silent failed check; the page shows its own line for
- * each. The client never keeps an answer (`no-cache`, `no-store`); the edge keeps the checked ones.
+ * The answer of `GET /automachy/manifest.json` (`release-manifest.ts`). The game treats both errors
+ * as a silent failed check; the page shows its own line for each.
  */
-export async function manifestResponse(fetcher: Fetcher, cache?: EdgeCache): Promise<Response> {
-  const cached = await fromCache(cache);
-  if (cached) return answerOf(cached);
-  const checked = await fromGitHub(fetcher);
-  if (!checked) return problem(NO_ANSWER, 503);
-  await toCache(cache, checked);
-  return answerOf(checked);
+export function manifestResponse(fetcher: Fetcher, cache?: EdgeCache): Promise<Response> {
+  const source = {
+    manifestUrl: RELEASE_MANIFEST_URL,
+    cacheKey: CACHE_KEY,
+    maxBytes: MANIFEST_MAX_BYTES,
+    isRelease: (value: unknown) => readRelease(value) !== null,
+  };
+  return proxiedManifest(source, fetcher, cache);
 }

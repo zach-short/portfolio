@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { manifestResponse, type EdgeCache } from '@/src/lib/automachy';
+import { manifestResponse } from '@/src/lib/automachy';
+import { edgeCache } from '@/src/lib/edge-cache';
 
 /**
  * The manifest of Automachy's newest release, passed on from GitHub (`src/lib/automachy.ts`).
@@ -13,10 +14,5 @@ import { manifestResponse, type EdgeCache } from '@/src/lib/automachy';
  * On demand, like the two KV routes: the answer changes with each release, with no new deploy.
  */
 export const prerender = false;
-
-function edgeCache(): EdgeCache | undefined {
-  const storage = globalThis.caches as (CacheStorage & { default?: EdgeCache }) | undefined;
-  return storage?.default;
-}
 
 export const GET = (() => manifestResponse(fetch, edgeCache())) satisfies APIRoute;

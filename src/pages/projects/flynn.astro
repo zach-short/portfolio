@@ -1,0 +1,45 @@
+---
+import Base from '@/src/layouts/Base.astro';
+import ProjectStory from '@/src/components/ProjectStory.astro';
+import { findProject } from '@/src/lib/projects';
+
+// The page stays prerendered and asks `/flynn/manifest.json` in the browser. Every state is in the
+// markup and the script shows one. No state links to the releases, which do not exist before the first one.
+const project = findProject('flynn');
+if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/lib/projects.ts');
+---
+
+<Base title={project.title} description={project.blurb}>
+  <div data-flynn>
+    <ProjectStory project={project}>
+      <div slot="actions" class="dl">
+        <div class="dl-get" data-when="ready" hidden>
+          <a class="glass large prominent" data-link href="#">Download for Mac</a>
+          <span class="dl-meta faint" data-meta></span>
+        </div>
+        <p class="dl-line muted" data-when="soon" hidden>The download comes soon.</p>
+        <p class="dl-line muted" data-when="error" hidden>The download did not load. Reload the page to try again.</p>
+        <noscript><p class="dl-line muted">The download needs JavaScript.</p></noscript>
+        <p class="dl-note faint">macOS 14 or later, Apple silicon. Flynn is a personal project.</p>
+      </div>
+    </ProjectStory>
+  </div>
+</Base>
+
+<script>
+  import { startDownload } from '@/src/lib/flynn-download';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-flynn]');
+    if (root) void startDownload(root);
+  });
+</script>
+
+<style>
+  .dl { display: flex; flex-direction: column; align-items: inherit; gap: 10px; }
+  .dl-get { display: flex; flex-wrap: wrap; align-items: center; justify-content: inherit; gap: 8px 14px; }
+  .dl-get[hidden] { display: none; }
+  .dl-meta { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .dl-line, .dl-note { margin: 0; }
+  .dl-note { font-size: 14px; }
+</style>
