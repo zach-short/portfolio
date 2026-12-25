@@ -69,7 +69,7 @@ const steps = [
     </div>
     <div class="light-level"><span>☀</span><div><i></i></div></div>
     <div class="voice">
-      <div class="wave">{[6,14,22,12,26,18,9,15,6].map(h => <i style={`height:${h / 6}cqw`} />)}</div>
+      <div class="ribbon"></div>
       <span>Notes</span>
     </div>
   </div>
@@ -82,6 +82,7 @@ const steps = [
   </div>
   <div id="try" role="tabpanel" aria-labelledby="try-tab" hidden>
     <form>
+      <div class="ribbon" aria-hidden="true"></div>
       <button type="button" data-mic aria-label="Speak a command" aria-describedby="voice-notice" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
       </button>
@@ -155,12 +156,26 @@ const steps = [
       let visible = false;
       let timer: number;
 
+      const captionMark = this.querySelector<HTMLElement>('.voice .ribbon')!;
+      const inputMark = this.querySelector<HTMLElement>('form .ribbon')!;
+      let swim: Animation | undefined;
+
       const pulse = () => {
         if (motion.matches) return;
-        for (const [position, bar] of this.querySelectorAll('.wave i').entries()) {
-          bar.animate([{ transform: 'scaleY(.25)' }, { transform: 'scaleY(1.3)' }, { transform: 'none' }],
-            { duration: 390, delay: position * 44, easing: 'ease-out' });
+        for (const mark of [captionMark, inputMark]) {
+          mark.animate([{ filter: 'brightness(1.45) drop-shadow(0 0 4px var(--signal))', offset: .45 }],
+            { duration: 360, easing: 'ease-in-out' });
         }
+      };
+
+      const demonstrate = (step: number) => {
+        swim?.cancel();
+        if (motion.matches) return;
+        const row = (step % 3) * 50;
+        swim = captionMark.animate(
+          [{ backgroundPosition: `0% ${row}%` }, { backgroundPosition: `100% ${row}%` }],
+          { duration: 2200, easing: 'steps(65, end)' },
+        );
       };
 
       const show = (next: number) => {
@@ -170,13 +185,17 @@ const steps = [
         this.querySelector('.voice span')!.textContent = selected.getAttribute('aria-label');
         this.querySelector('.sr')!.textContent = selected.dataset.result!;
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
-        pulse();
+        demonstrate(index);
       };
 
       const sync = () => {
         clearTimeout(timer);
         play.setAttribute('aria-label', running ? 'Pause animation' : 'Play animation');
-        if (!running || !visible || document.hidden) return;
+        if (!running || !visible || document.hidden) {
+          if (!visible || document.hidden) swim?.pause();
+          return;
+        }
+        if (swim?.playState === 'paused') swim.play();
         timer = window.setTimeout(() => {
           show(index + 1);
           running = index < buttons.length - 1;
@@ -191,11 +210,13 @@ const steps = [
       });
       play.onclick = () => {
         running = !running;
+        if (!running) swim?.pause();
         if (running && index === buttons.length - 1) show(0);
         sync();
       };
       const playground = bindPlayground(this, pulse, signal);
       bindTabs(this, trying => {
+        swim?.cancel();
         playground.reset();
         running = !trying && !motion.matches;
         if (!trying) show(0);
@@ -208,9 +229,9 @@ const steps = [
         sync();
       }, { threshold: [0, .5] });
       observer.observe(this.querySelector('.screen')!);
-      motion.addEventListener('change', () => { running = false; sync(); }, { signal });
+      motion.addEventListener('change', () => { swim?.cancel(); running = false; sync(); }, { signal });
       document.addEventListener('visibilitychange', () => { if (document.hidden) playground.suspend(); sync(); }, { signal });
-      signal.addEventListener('abort', () => { observer.disconnect(); clearTimeout(timer); });
+      signal.addEventListener('abort', () => { observer.disconnect(); swim?.cancel(); clearTimeout(timer); });
       this.querySelector<HTMLElement>('.controls')!.hidden = false;
       show(0);
       sync();
@@ -279,10 +300,14 @@ const steps = [
   }
   .voice { max-width: 94%; z-index: 2; }
   [data-try]:not([data-command]) .voice { opacity: 0; }
-  .wave { flex: none; }
+  .ribbon {
+    flex: none; aspect-ratio: 1; width: 7cqw;
+    background: url('/flynn-swim.webp') 0 0 / 6600% 300% no-repeat;
+  }
+  form .ribbon { width: 30px; margin-left: 7px; filter: grayscale(1); }
+  [data-listening] form .ribbon { filter: none; }
   .voice span, .feedback span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .wave { display: flex; align-items: center; gap: .45cqw; }
-  i { width: .45cqw; border-radius: 1cqw; background: var(--signal); }
+  i { border-radius: 1cqw; background: var(--signal); }
   .controls:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 16px; }
   button {
     border: 1px solid var(--edge-strong); border-radius: 24px; background: var(--surface); color: var(--muted);
@@ -361,7 +386,7 @@ const steps = [
   @media (prefers-reduced-motion: no-preference) {
     [data-try] .window { transition: transform .54s var(--ease), width .52s var(--ease), opacity .23s; }
     .screen { transition: filter .45s; }
-    [data-mic][aria-pressed="true"] { animation: listen 1.2s infinite; }
-    @keyframes listen { 50% { box-shadow: 0 0 0 5px var(--dusk); } }
+    [data-speaking] form .ribbon { animation: speech-light .76s ease-in-out infinite; }
+    @keyframes speech-light { 50% { filter: brightness(1.35) drop-shadow(0 0 4px var(--signal)); } }
   }
 </style>

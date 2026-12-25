@@ -2,6 +2,8 @@ interface Recognition {
   lang: string;
   interimResults: boolean;
   onstart: () => void;
+  onspeechstart: () => void;
+  onspeechend: () => void;
   onresult: (event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void;
   onerror: (event: { error: string }) => void;
   onend: () => void;
@@ -36,6 +38,8 @@ export function bindSpeech(root: HTMLElement, submit: (text: string) => void, si
   function cancel() {
     const session = active;
     active = undefined;
+    root.removeAttribute('data-listening');
+    root.removeAttribute('data-speaking');
     window.clearTimeout(timeout);
     button.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-label', 'Speak a command');
@@ -54,7 +58,15 @@ export function bindSpeech(root: HTMLElement, submit: (text: string) => void, si
     button.setAttribute('aria-label', 'Cancel voice input');
     status.textContent = 'Waiting for microphone access…';
     session.onstart = () => {
-      if (session === active) status.textContent = 'Listening…';
+      if (session !== active) return;
+      root.setAttribute('data-listening', '');
+      status.textContent = 'Listening…';
+    };
+    session.onspeechstart = () => {
+      if (session === active) root.setAttribute('data-speaking', '');
+    };
+    session.onspeechend = () => {
+      if (session === active) root.removeAttribute('data-speaking');
     };
     session.onresult = ({ results }) => {
       if (session !== active || !results.length) return;
