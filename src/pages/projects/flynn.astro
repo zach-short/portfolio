@@ -14,8 +14,13 @@ if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/
     <ProjectStory project={project}>
       <div slot="actions" class="dl">
         <div class="dl-get" data-when="ready" hidden>
-          <a class="glass large prominent" data-link href="#">Download for Mac</a>
-          <span class="dl-meta faint" data-meta></span>
+          <a class="download" data-link href="#">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+            Download for Mac
+          </a>
+          <span class="dl-meta muted" data-meta></span>
         </div>
         <p class="dl-line muted" data-when="error" hidden>The download did not load. Reload the page to try again.</p>
         <noscript><p class="dl-line muted">The download needs JavaScript.</p></noscript>
@@ -35,10 +40,21 @@ if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/
 </script>
 
 <style>
-  .dl { display: flex; flex-direction: column; align-items: inherit; gap: 10px; }
-  .dl-get { display: flex; flex-wrap: wrap; align-items: center; justify-content: inherit; gap: 8px 14px; }
+  .dl, .dl-get { display: grid; justify-items: start; gap: 2px; }
+  .dl { margin-top: 6px; min-height: 110px; align-content: start; font-size: 14px; }
+  .download {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 54px; padding: 12px 26px; margin-bottom: 10px; border-radius: 999px;
+    background: var(--accent); color: var(--ground);
+    font-size: 17px; font-weight: 600; letter-spacing: -0.015em;
+    transition: background-color 160ms var(--ease);
+  }
+  .download:hover { background: var(--accent-2); text-decoration: none; }
+  .download:active { background: var(--accent-deep); }
+  @media (prefers-reduced-motion: no-preference) {
+    .download svg { transition: transform 180ms var(--ease); }
+    .download:hover svg { transform: translateY(2px); }
+  }
   .dl-get[hidden] { display: none; }
-  .dl-meta { font-size: 14px; font-variant-numeric: tabular-nums; }
-  .dl-line, .dl-note { margin: 0; }
-  .dl-note { font-size: 14px; }
+  .dl-meta { font-variant-numeric: tabular-nums; }
 </style>

@@ -409,9 +409,9 @@ const transcript = (body: string) =>
   .showcase .how { padding-top: clamp(72px, 12vh, 144px); }
   @media (max-width: 899px) {
     .showcase { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
-    .hero-demo { display: contents; }
-    .hero-demo .name { font-size: min(27vw, 120px); margin-bottom: 16px; }
-    .showcase .hero-visual { grid-row: 3; padding: 24px 0; }
+    .hero-demo { gap: 16px; }
+    .hero-demo .name { font-size: min(27vw, 120px); }
+    .showcase .hero-visual { padding: 24px 0; }
   }
   @media (min-width: 900px) {
     .showcase { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 5%; align-items: center; }
