@@ -157,11 +157,11 @@ const furlough: Project = {
   slug: 'furlough',
   hero: 'left',
   backdrop: furloughBackdrop,
-  line: 'The app blocker with no unblock button.',
+  line: 'An app blocker for iPhone, iPad and Mac.',
   title: 'Furlough',
   tag: 'iOS app blocker',
   blurb:
-    'An iOS and Mac app that blocks apps on a schedule or with an NFC tag. Set a daily time limit for each app, and any change that loosens a rule waits a day.',
+    'An iOS and Mac app that blocks apps on a schedule or with an NFC tag. Set a daily time limit for each app. If you make a rule less strict, the change waits a day.',
   tech: ['Swift', 'iOS', 'macOS'],
   link: 'https://apps.apple.com/app/id6810006594',
   linkLabel: 'On the App Store',
