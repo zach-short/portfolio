@@ -6,10 +6,15 @@ import Mark from './mark.astro';
 <section id="download" class="finale" data-scene="finale" aria-label="Download Flynn">
   <button class="logo" type="button" data-replay data-anchor aria-label="Play the koi animation again"><Mark /></button>
   <Download />
+  <a class="home" href="/">Zach Short</a>
 </section>
 
 <style>
-  .finale { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; min-height: 104vh; padding: 12vh var(--gutter) 14vh; text-align: center; }
+  .finale { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; min-height: 104vh; padding: 12vh var(--gutter) max(20px, env(safe-area-inset-bottom)); text-align: center; }
+  .home { display: flex; align-items: center; min-height: 44px; margin-top: calc(14vh - 64px); padding: 0 16px; font-size: var(--text-s); }
+  .finale .home { color: var(--mist); }
+  .home:hover { text-decoration: none; }
+  .finale .home:hover { color: var(--foam); }
   .logo { align-self: center; margin-bottom: 7vh; width: var(--mark, 220px); aspect-ratio: 1.682; padding: 0; border: 0; background: none; color: var(--foam); cursor: pointer; }
   .logo :global(svg) { width: 100%; height: 100%; opacity: 0; transition: opacity 0.25s ease-in; filter: drop-shadow(0 0 40px color-mix(in srgb, var(--teal) 50%, transparent)); }
   .is-folded .logo :global(svg), :global([data-flat]) .logo :global(svg) { opacity: 1; }

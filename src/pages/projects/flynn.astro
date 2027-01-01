@@ -12,13 +12,30 @@ import Phrases from '@/src/components/flynn/phrases.astro';
 import Windows from '@/src/components/flynn/windows.astro';
 import Base from '@/src/layouts/Base.astro';
 import { findProject } from '@/src/lib/projects';
+import { site } from '@/src/site';
 import '@/src/styles/flynn.css';
 
 const project = findProject('flynn');
 if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/lib/projects.ts');
+
+// Someone who searches does not know the name yet, so the title says what the app is.
+const title = 'Flynn: free voice control and launcher for Mac';
+/** Tells search engines that the page is about an app, what it runs on and that it is free. */
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: project.title,
+  description: project.blurb,
+  url: new URL('/projects/flynn', Astro.site).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'macOS 14 or later',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: site.name },
+};
 ---
 
-<Base title={project.title} description={project.blurb} themeColor="#020A14" bare>
+<Base title={title} ogTitle={title} description={project.blurb} themeColor="#020A14" bare>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(app)} />
   <link slot="head" rel="preload" href="/fonts/MonaSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <flynn-page class="flynn">
     <div class="flynn-still" aria-hidden="true"></div>

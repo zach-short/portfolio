@@ -139,8 +139,10 @@ export class PondRenderer {
 
   resize(width: number, height: number, density: number) {
     const { canvas } = this.gl;
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
+    const across = Math.round(width * density), down = Math.round(height * density);
+    // Setting the size empties the canvas, also when it stays the same. A phone reports a resize each time its address bar moves.
+    if (canvas.width !== across) canvas.width = across;
+    if (canvas.height !== down) canvas.height = down;
     this.fit(this.near, canvas.width, canvas.height);
     this.fit(this.deep, Math.max(1, Math.round(width / DEEP_SCALE)), Math.max(1, Math.round(height / DEEP_SCALE)));
   }
