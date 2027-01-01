@@ -19,7 +19,8 @@
   --pane: color-mix(in srgb, var(--abyss) 46%, transparent);
   --veil: color-mix(in srgb, var(--abyss) 62%, transparent);
   --face: 'Mona Sans', var(--body);
-  --gutter: clamp(20px, 4.4vw, 72px);
+  /* A phone on its side has its camera at one end of the page. */
+  --gutter: max(clamp(20px, 4.4vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
   /* Three sizes of title, for the three levels of the page: the main reasons, the features, the details. */
   --title-lead: clamp(36px, 1.1rem + 3.5vw, 74px);
   --title-feature: clamp(31px, 1.15rem + 1.75vw, 46px);
@@ -30,7 +31,11 @@
   --swift: cubic-bezier(0.22, 0.8, 0.2, 1);
 
   position: relative; color: var(--foam); font-family: var(--face); font-size: var(--text-m); line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
 }
+.flynn :is(a, button) { touch-action: manipulation; }
+/* A swipe to the side changes the step. The page still scrolls up and down. */
+.flynn [data-swipe] { touch-action: pan-y pinch-zoom; }
 .flynn a { color: inherit; }
 .flynn :focus-visible { outline-color: var(--foam); }
 .flynn ::selection { background: color-mix(in srgb, var(--orange) 45%, transparent); }
@@ -69,7 +74,7 @@
   color: var(--mist); font: 550 15px/1 var(--face); font-stretch: 104%; letter-spacing: -0.014em; white-space: nowrap;
   transition: color 0.25s, background-color 0.25s;
 }
-.flynn .steps button:hover { color: var(--foam); }
+@media (hover: hover) { .flynn .steps button:hover { color: var(--foam); } }
 .flynn .steps [aria-pressed='true'] { color: var(--foam); }
 .flynn .steps:not([data-thumb]) [aria-pressed='true'], .flynn .steps[data-thumb]::before { background: color-mix(in srgb, var(--foam) 17%, transparent); }
 /* One highlight moves from step to step, so the eye can follow the change. */
@@ -95,11 +100,19 @@
   .flynn .feature .steps button { min-height: 42px; border-radius: 20px; text-align: left; }
 }
 @media (min-width: 1320px) { .flynn .feature { padding-inline: 0; } }
-@media (max-width: 760px) { .flynn .feature { padding-inline: 14px; } .flynn .feature .intro, .flynn .feature .captions { padding-inline: 6px; } }
+@media (max-width: 760px) { .flynn .feature { padding: 9vh 14px; } .flynn .feature .intro, .flynn .feature .captions { padding-inline: 6px; } }
 @media (max-width: 900px) { .flynn .steps button { padding: 0 13px; font-size: 14px; } }
+/* On a phone every section starts at the same edge, and only the first and the last screen are centred. */
+@media (max-width: 760px) {
+  .flynn { --title-lead: clamp(30px, 8.7vw, 46px); --title-feature: clamp(27px, 7.4vw, 38px); --title-detail: clamp(24px, 6.4vw, 32px); }
+  .flynn .lead .intro { justify-items: start; text-align: left; }
+  .flynn .lead :is(.intro, .captions) { width: 100%; }
+  .flynn .lead:has(.steps) :is(.intro, .captions) { justify-items: start; padding-inline: 6px; text-align: left; }
+  .flynn .lead .intro .captions { padding-inline: 0; }
+}
 /* A phone shows the buttons as separate chips that scroll past both edges of the screen. */
 @media (max-width: 640px) {
-  .flynn .steps { justify-content: safe center; gap: 8px; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter); border-radius: 0; background: none; box-shadow: none; }
+  .flynn .steps { gap: 8px; overscroll-behavior-x: contain; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter); border-radius: 0; background: none; box-shadow: none; }
   .flynn .steps[data-thumb]::before { display: none; }
   .flynn .steps button { padding: 0 17px; background: var(--veil); font-size: 15px; }
   .flynn .steps [aria-pressed='true'], .flynn .steps:not([data-thumb]) [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); }

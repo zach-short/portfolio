@@ -52,7 +52,16 @@ export function bindHero(section: HTMLElement, pond: Pond | undefined, signal: A
     search(text);
     run();
   }, signal);
+  keepAboveKeyboard(form, input, signal);
   showSearches(section, input, search, signal);
+}
+
+/** The keyboard of a phone would cover the results, so the bar moves to the top when the keyboard opens. */
+function keepAboveKeyboard(form: HTMLElement, input: HTMLElement, signal: AbortSignal) {
+  window.visualViewport?.addEventListener('resize', () => {
+    if (document.activeElement !== input || visualViewport!.height > innerHeight * 0.8) return;
+    form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, { signal });
 }
 
 function fill(row: HTMLElement, finding: Finding | undefined) {

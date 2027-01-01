@@ -9,7 +9,7 @@ const steps = [
 
 <section id="dictation" class="dictation feature" data-scene="dictation">
   <div class="intro" data-quiet><h2>Dictate in any text&nbsp;box</h2><p>Start with “Flynn” to edit what you said. There is no word limit.</p></div>
-  <div class="message demo" data-pane="1" data-anchor>
+  <div class="message demo" data-swipe data-pane="1" data-anchor>
     <p class="to">New message to <b>Sam</b></p>
     <div class="captions">
       {steps.map(({ text }, i) => <p class="draft" data-draft data-off={i > 0 ? '' : undefined}><Fragment set:html={text} /><i></i></p>)}

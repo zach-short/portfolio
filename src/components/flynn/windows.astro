@@ -12,7 +12,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
 
 <section id="windows" class="windows feature" data-scene="windows">
   <div class="intro" data-quiet><h2>Arrange windows by&nbsp;name</h2><p>Say “save this as study” to keep a layout, and “study” to bring it back.</p></div>
-  <div class="desk demo" data-desk data-step="0">
+  <div class="desk demo" data-swipe data-desk data-step="0">
     <article class="win chrome" data-pane="0" data-app="chrome" data-anchor>
       <header><i></i><i></i><i></i><span class="tab">Flights to Lisbon</span><span>Chrome</span></header>
       <div class="page">
@@ -42,9 +42,12 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   .desk { --front: notes; --cx: 2%; --cy: 0%; --cw: 66%; --ch: 88%; --nx: 54%; --ny: 22%; --nw: 42%; --nh: 78%; }
   .desk[data-step='1'], .desk[data-step='3'] { --cx: 0%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 50.6%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
   .desk[data-step='2'], .desk[data-step='3'] { --cx: 50.6%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 0%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
-  .win { background: color-mix(in srgb, var(--abyss) 52%, transparent); position: absolute; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; container-type: inline-size; transition: left 0.9s var(--swift), top 0.9s var(--swift), width 0.9s var(--swift), height 0.9s var(--swift); }
+  .win { background: color-mix(in srgb, var(--abyss) 52%, transparent); position: absolute; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; container-type: inline-size; transition: left 0.9s var(--swift), top 0.9s var(--swift), width 0.9s var(--swift), height 0.9s var(--swift), background-color 0.9s; }
   .chrome { left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
   .notes { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); z-index: 1; }
+  /* Notes lies on top of Chrome in the first and the last step, so the text below it must not show through. */
+  .notes { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+  .desk:is([data-step='0'], [data-step='4']) .notes { background: color-mix(in srgb, var(--abyss) 68%, transparent); }
   :global([data-flat]) .win { background: var(--pane); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
   .win header { display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 20px 22px 0; color: var(--mist); font-size: var(--text-s); font-weight: 500; }
   .win header i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
@@ -69,7 +72,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   li b { width: 0; margin-right: 0; overflow: hidden; opacity: 0; border-radius: 8px; background: var(--foam); color: var(--abyss); font-size: 0.82em; font-weight: 700; line-height: 1.55em; text-align: center; transition: width 0.45s var(--swift), margin 0.45s var(--swift), opacity 0.3s; }
   [data-step='3'] li b { width: 1.75em; margin-right: 0.6em; opacity: 1; }
   @media (max-width: 760px) {
-    .desk { height: min(44vh, 360px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
+    .desk { height: clamp(330px, 44vh, 360px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
     .win header { min-height: 0; padding: 15px 15px 0; gap: 6px; }
     .win header i { width: 8px; height: 8px; }
     .win .tab { display: none; }
@@ -78,5 +81,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   }
   @media (max-height: 800px) and (min-width: 761px) { .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
   @media (max-width: 480px) { .desk:is([data-step='1'], [data-step='2'], [data-step='3']) .page p { display: none; } }
+  @media (max-width: 380px) { .page { padding-inline: 12px; } .win header { padding-inline: 12px; } ul { font-size: 14px; } .tick { margin-right: 0.5em; } }
+  @media (max-width: 340px) { .page, .win header { padding-inline: 10px; } ul { font-size: 13px; } [data-step='3'] li b { margin-right: 0.35em; } }
   @media (prefers-reduced-motion: reduce) { .win, li b { transition: none; } }
 </style>

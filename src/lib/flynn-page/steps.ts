@@ -1,10 +1,15 @@
+import { bindSwipe } from './swipe';
+
 export interface StepsOptions {
   /** How long each step shows before the next one starts by itself. Each step shows once. */
   every?: number;
   signal: AbortSignal;
 }
 
-/** A row of buttons, one of them pressed. It plays through once when it comes into view, until someone picks a step. */
+/**
+ * A row of buttons, one of them pressed. It plays through once when it comes into view, until someone picks a step.
+ * A swipe on the picture of the section, the element with `data-swipe`, goes to the next step or back.
+ */
 export function bindSteps(row: HTMLElement, show: (index: number, byHand: boolean) => void, { every, signal }: StepsOptions) {
   const buttons = [...row.querySelectorAll<HTMLButtonElement>('button')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,11 +40,21 @@ export function bindSteps(row: HTMLElement, show: (index: number, byHand: boolea
     }, every);
   }
 
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
+  function stop() {
     playing = false;
     clearTimeout(timer);
-    pick(index, true);
-  }, { signal }));
+  }
+
+  function pickByHand(index: number) {
+    stop();
+    if (buttons[index]) pick(index, true);
+  }
+
+  buttons.forEach((button, index) => button.addEventListener('click', () => pickByHand(index), { signal }));
+  // Someone who drags the row wants to read it, so it must not move by itself.
+  row.addEventListener('pointerdown', stop, { passive: true, signal });
+  const picture = row.closest('[data-scene]')?.querySelector<HTMLElement>('[data-swipe]');
+  if (picture) bindSwipe(picture, (way) => pickByHand(current + way), signal);
 
   const observer = new IntersectionObserver(([entry]) => {
     clearTimeout(timer);

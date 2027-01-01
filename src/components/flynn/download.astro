@@ -31,10 +31,12 @@
     transition: transform 0.35s var(--swift);
   }
   .flynn a.button { color: var(--abyss); }
-  .button:hover { transform: translateY(-1px); text-decoration: none; background: #FFFFFF; }
+  @media (hover: hover) {
+    .button:hover { transform: translateY(-1px); text-decoration: none; background: #FFFFFF; }
+    .button:hover .arrow { transform: translateY(2.5px); }
+  }
   .button:active { transform: scale(0.975); transition-duration: 0.1s; }
   .arrow { transition: transform 0.35s var(--swift); }
-  .button:hover .arrow { transform: translateY(2.5px); }
   .button[hidden] { display: none; }
   /* A phone or an iPad cannot open the download, so it gets the other button. */
   [data-send] { display: none; }

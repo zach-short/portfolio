@@ -17,6 +17,7 @@ import { phrases } from '@/src/lib/flynn-page/phrase-list';
   @media (max-width: 760px) { .quiet { right: 0; } }
   .phrases { padding: 18vh var(--gutter) 20vh; }
   .phrases > :not(.quiet) { width: min(1240px, 100%); margin-inline: auto; }
+  @media (max-width: 760px) { .phrases { padding-block: 13vh 8vh; } }
   ul { margin-block: clamp(30px, 6vh, 60px) 0; padding: 0; list-style: none; }
   li { max-width: 1000px; padding-block: clamp(9px, 1.2vh, 13px); color: color-mix(in srgb, var(--foam) 50%, transparent); transition: color 0.4s; }
   q { display: block; quotes: none; font-size: clamp(27px, 0.9rem + 2.9vw, 56px); font-weight: 560; font-stretch: 106%; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }

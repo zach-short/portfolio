@@ -60,10 +60,10 @@ const off = (i: number) => (i > 0 ? '' : undefined);
     <h2>How Flynn compares</h2>
     <div class="captions" aria-live="polite">{rivals.map(({ about }, i) => <p data-caption data-off={off(i)}>{about}</p>)}</div>
   </div>
-  <div class="steps" data-steps role="group" aria-label="Compare Flynn with">
+  <div class="steps" data-quiet data-steps role="group" aria-label="Compare Flynn with">
     {rivals.map(({ name }, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
   </div>
-  <div class="sheet" data-pane="1" data-anchor>
+  <div class="sheet" data-swipe data-pane="1" data-anchor>
     {rivals.map(({ plans, rows }, i) => (
       <table data-rival data-off={off(i)}>
         <thead><tr><td></td>{['Flynn', ...plans].map((plan) => <th scope="col">{plan}</th>)}</tr></thead>
@@ -93,20 +93,23 @@ const off = (i: number) => (i > 0 ? '' : undefined);
   tbody td { font-weight: 500; }
   .sources { font-size: var(--text-s); text-align: center; }
   .sources a { text-decoration: underline; text-underline-offset: 3px; }
+  /* A larger place to tap, which takes no room from the lines around it. */
+  .sources a { padding-block: 12px; }
   @media (min-width: 761px) and (max-height: 800px) { .compare { gap: 16px; } th, td { padding-block: 8px; } thead th { padding-top: 15px; } }
   /* On a phone the name of a row stands above its values. */
   @media (max-width: 760px) {
-    .compare { min-height: 104vh; padding-inline: 14px; }
+    .compare { min-height: 0; padding: 9vh 14px; }
     /* A shorter table spreads its rows, so no empty glass is left below it. */
     table { display: grid; grid-template-rows: auto 1fr; }
-    thead { display: block; }
+    /* The table is taller than the screen, so the names of the apps stay in sight. */
+    thead { display: block; position: sticky; z-index: 1; top: 0; border-radius: 28px 28px 0 0; background: color-mix(in srgb, var(--abyss) 84%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
     tbody { display: grid; }
-    tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; gap: 2px 14px; padding: 10px 20px; }
+    tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; gap: 2px 14px; padding: 9px 20px; }
     thead tr > *, tbody tr > * { padding: 0; }
     tbody tr > :first-child { grid-column: 1 / -1; width: auto; font-size: 14px; }
     tbody td { grid-row: 2; font-size: 16px; }
     td[colspan] { grid-column: span 2; }
     thead td { display: none; }
-    thead tr { padding-top: 18px; }
+    thead tr { padding-block: 15px 12px; }
   }
 </style>

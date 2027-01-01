@@ -16,7 +16,7 @@ const questions = [['Who’s waiting on me?', 'waiting'], ['Who’s working?', '
 
 <section id="agents" class="agents feature" data-scene="agents">
   <div class="intro" data-quiet><h2>See which coding agents need&nbsp;you</h2><p>Flynn never approves anything for&nbsp;you.</p></div>
-  <div class="sessions demo" data-pane="1" data-anchor>
+  <div class="sessions demo" data-swipe data-pane="1" data-anchor>
     <ul>
       {sessions.map(({ name, app, state, says }) => (
         <li data-state={state} data-off={state !== 'waiting' ? '' : undefined}><b>{name}</b><span>{app}</span><em>{says}</em></li>
