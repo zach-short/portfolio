@@ -1,0 +1,88 @@
+---
+const steps = [
+  ['Open Notes', 'Notes comes to the front.'],
+  ['Side by side', 'The two apps share the screen.'],
+  ['Swap them', 'The windows trade places.'],
+  ['Numbers', 'Everything you can click gets a number. Say the number to click it.'],
+  ['Put everything back', 'Each window that Flynn moved returns to its place.'],
+];
+---
+
+<section id="windows" class="windows" data-scene="windows">
+  <div class="intro" data-quiet><h2>Window management.</h2> Open and arrange your apps by name. Save a layout and bring it back later.</div>
+  <div class="desk" data-desk data-step="0">
+    <article class="win chrome" data-pane="0" data-app="chrome" data-anchor>
+      <header><i></i><i></i><i></i><span class="tab">Flights to Lisbon</span><span>Chrome</span></header>
+      <div class="page">
+        <h3>San Francisco to&nbsp;Lisbon</h3>
+        <p>Friday, March 12. One traveler, economy.</p>
+        <ul>
+          <li><b>1</b>6:10 AM<span>, nonstop</span><em>$612</em></li>
+          <li><b>2</b>9:45 AM<span>, one stop</span><em>$488</em></li>
+          <li><b>3</b>4:30 PM<span>, nonstop</span><em>$574</em></li>
+        </ul>
+      </div>
+    </article>
+    <article class="win notes" data-pane="1" data-app="notes" data-anchor>
+      <header><i></i><i></i><i></i><span>Notes</span></header>
+      <div class="page">
+        <h3>Lisbon trip</h3>
+        <ul>
+          <li><b>4</b>Renew passport</li>
+          <li><b>5</b>Ask Sam for dates</li>
+          <li><b>6</b>Book the hotel</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+  <div class="controls" data-quiet>
+    <div class="steps" data-steps role="group" aria-label="Window commands">
+      {steps.map(([say], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{say}</button>)}
+    </div>
+    <div class="captions" aria-live="polite">{steps.map(([, does], i) => <p data-caption data-off={i > 0 ? '' : undefined}>{does}</p>)}</div>
+  </div>
+</section>
+
+<style>
+  .windows { display: grid; gap: clamp(28px, 4.5vh, 48px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
+  .intro { max-width: 31em; text-align: center; }
+  .desk { position: relative; width: min(1240px, 100%); height: min(52vh, 47vw, 620px); }
+  .desk { --front: notes; --cx: 2%; --cy: 0%; --cw: 66%; --ch: 88%; --nx: 54%; --ny: 22%; --nw: 42%; --nh: 78%; }
+  .desk[data-step='1'], .desk[data-step='3'] { --cx: 0%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 50.6%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
+  .desk[data-step='2'], .desk[data-step='3'] { --cx: 50.6%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 0%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
+  .win { background: color-mix(in srgb, var(--abyss) 52%, transparent); position: absolute; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; container-type: inline-size; transition: left 0.9s var(--swift), top 0.9s var(--swift), width 0.9s var(--swift), height 0.9s var(--swift); }
+  .chrome { left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
+  .notes { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); z-index: 1; }
+  :global([data-flat]) .win { background: var(--pane); box-shadow: inset 0 0 0 1px var(--rim); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .win header { display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 20px 22px 0; color: var(--mist); font-size: var(--text-s); font-weight: 500; }
+  .win i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
+  .win i:nth-child(2) { background: var(--shrink); }
+  .win i:nth-child(3) { background: var(--grow); }
+  .win .tab { padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--foam) 12%, transparent); color: var(--foam); }
+  .tab + span { margin-left: auto; }
+  li em { margin-left: auto; color: var(--mist); font-style: normal; font-variant-numeric: tabular-nums; }
+  .win header span { margin-left: 8px; }
+  li { white-space: nowrap; }
+  @container (max-width: 300px) { li span { display: none; } }
+  .page { padding: clamp(14px, 6cqw, 44px) clamp(18px, 7cqw, 52px); }
+  h3 { margin: 0 0 0.55em; font-size: clamp(20px, 8.2cqw, 46px); font-weight: 600; font-stretch: 106%; line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
+  .page p { max-width: 30em; margin-bottom: 1.3em; color: color-mix(in srgb, var(--foam) 80%, transparent); font-size: clamp(14px, 2.9cqw, 18px); }
+  ul { display: grid; gap: 0.62em; margin: 0; padding: 0; list-style: none; font-size: clamp(15px, 3.6cqw, 21px); font-weight: 500; }
+  li { display: flex; align-items: center; }
+  li b { width: 0; margin-right: 0; overflow: hidden; opacity: 0; border-radius: 8px; background: var(--foam); color: var(--abyss); font-size: 0.82em; font-weight: 700; line-height: 1.55em; text-align: center; transition: width 0.45s var(--swift), margin 0.45s var(--swift), opacity 0.3s; }
+  [data-step='3'] li b { width: 1.75em; margin-right: 0.6em; opacity: 1; }
+  .controls { display: grid; justify-items: center; gap: 16px; max-width: 100%; }
+  .captions { text-align: center; }
+  @media (max-width: 760px) {
+    .windows { min-height: 108vh; padding-inline: 14px; }
+    .desk { height: min(42vh, 330px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
+    .win header { min-height: 0; padding: 15px 15px 0; gap: 6px; }
+    .win i { width: 8px; height: 8px; }
+    .win .tab { display: none; }
+    .tab + span { margin-left: 8px; }
+    .page { padding: 16px 15px; }
+  }
+  @media (max-height: 800px) and (min-width: 761px) { .windows { gap: 24px; } .page { padding-block: 12px; } h3 { font-size: clamp(20px, 6.4cqw, 34px); } .page p { margin-bottom: 0.9em; } ul { font-size: 17px; } }
+  @media (max-width: 480px) { .desk:is([data-step='1'], [data-step='2'], [data-step='3']) .page p { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .win, li b { transition: none; } }
+</style>

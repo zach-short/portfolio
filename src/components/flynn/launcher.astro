@@ -1,0 +1,75 @@
+---
+import type { Glyph } from '@/src/lib/flynn-page/bar-search';
+
+import Mark from './mark.astro';
+
+type Row = [glyph: Glyph | 'text', name: string, kind: string];
+
+interface Search {
+  step: string;
+  typed: string;
+  rows: Row[];
+  answer?: string;
+  note: string;
+}
+
+const searches: Search[] = [
+  { step: 'Files', typed: 'find file budget', rows: [['file', 'Budget 2026.numbers', 'Documents'], ['file', 'Budget notes.pdf', 'Downloads'], ['folder', 'Old budgets', 'Folder in Taxes'], ['file', 'Budget chart.png', 'Desktop']], note: 'Return opens a file. Space shows it in Quick Look.' },
+  { step: 'Clipboard history', typed: 'clipboard', rows: [['copy', 'Tracking number 9400 1118 9922', 'Text'], ['file', 'Floor plan.png', 'Image'], ['globe', 'github.com/zach-short', 'Link'], ['copy', 'Lunch is at one Friday', 'Text']], note: 'Keeps your last 50 copies, or all of them. Pin the ones you need again.' },
+  { step: 'Calculator', typed: '5 feet in meters', rows: [], answer: '1.52', note: 'Sums, percentages, units and dates. Return copies the answer.' },
+  { step: 'Saved text', typed: 'paste my', rows: [['text', 'Paste my address', 'Saved text'], ['text', 'Paste my work email', 'Saved text'], ['text', 'Paste my bank details', 'Saved text'], ['text', 'Paste my invoice note', 'Saved text']], note: 'Give a text a keyword, such as ;addr, and type it in any app.' },
+  { step: 'AI', typed: 'how long is a passport valid', rows: [['spark', 'Ask AI', 'Apple Intelligence'], ['globe', 'Search the web', 'Google']], note: 'Apple Intelligence answers on your Mac. You can also choose ChatGPT.' },
+];
+---
+
+<section id="bar" class="launcher" data-scene="launcher">
+  <div class="intro" data-quiet><h2>Command bar.</h2> Press Command and Space in any app. The bar opens on top, and closes when you finish.</div>
+  <div class="bar" data-pane="1" data-anchor>
+    {searches.map(({ typed, rows, answer }, i) => (
+      <div class="search" data-search data-off={i > 0 ? '' : undefined}>
+        <p class="typed"><Mark />{typed}<i></i></p>
+        {answer && <p class="answer">{answer}</p>}
+        {rows.length > 0 && <ul>{rows.map(([glyph, name, kind]) => <li><svg width="22" height="22" aria-hidden="true"><use href={`#glyph-${glyph}`} /></svg><b>{name}</b><span>{kind}</span></li>)}</ul>}
+      </div>
+    ))}
+  </div>
+  <div class="controls" data-quiet>
+    <div class="steps" data-steps role="group" aria-label="What the bar finds">
+      {searches.map(({ step }, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{step}</button>)}
+    </div>
+    <div class="captions" aria-live="polite">{searches.map(({ note }, i) => <p data-caption data-off={i > 0 ? '' : undefined}>{note}</p>)}</div>
+  </div>
+</section>
+
+<style>
+  .launcher { display: grid; gap: clamp(28px, 5vh, 52px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
+  .intro { text-align: center; }
+  .bar { background: color-mix(in srgb, var(--abyss) 38%, transparent); display: grid; grid-template-columns: minmax(0, 1fr); width: min(780px, 100%); border-radius: 28px; }
+  :global([data-flat]) .bar { background: var(--pane); box-shadow: inset 0 0 0 1px var(--rim); }
+  .search { grid-area: 1 / 1; min-width: 0; }
+  .search[data-off] { opacity: 0; visibility: hidden; }
+  .typed { overflow: hidden; display: flex; align-items: center; height: 84px; padding: 0 30px; border-bottom: 1px solid var(--rim-soft); font-size: clamp(20px, 1rem + 1vw, 29px); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+  .typed :global(svg) { flex: none; width: 31px; margin-right: 16px; }
+  .typed i { width: 2px; height: 1.15em; margin-left: 3px; background: var(--orange); }
+  ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; padding: 12px; list-style: none; }
+  li { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 0 18px; border-radius: 17px; font-size: 18px; }
+  li:first-child { background: color-mix(in srgb, var(--foam) 15%, transparent); box-shadow: inset 0 1px 0 var(--rim-soft); }
+  li svg { flex: none; }
+  li b { flex: 1; min-width: 0; overflow: hidden; color: var(--foam); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  li span { flex: none; color: var(--mist); font-size: 15px; }
+  .answer { padding: clamp(36px, 5vw, 50px) 20px; font-size: clamp(90px, 3rem + 9vw, 172px); font-weight: 620; font-stretch: 108%; line-height: 1.04; letter-spacing: -0.05em; text-align: center; }
+  .controls { display: grid; justify-items: center; gap: 16px; max-width: 100%; }
+  .captions { text-align: center; text-wrap: balance; }
+  @media (max-width: 760px) {
+    .typed :global(svg) { width: 25px; margin-right: 12px; }
+    .launcher { min-height: 104vh; padding-inline: 14px; }
+    .typed { height: 68px; padding: 0 22px; }
+    ul { padding: 8px; }
+    li { min-height: 54px; padding: 0 14px; font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .typed :global(svg) { flex: none; width: 31px; margin-right: 16px; }
+  .typed i { animation: caret 1.1s steps(1) infinite; }
+    @keyframes caret { 55% { opacity: 0; } }
+  }
+</style>

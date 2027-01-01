@@ -10,9 +10,13 @@ interface Props {
   title?: string;
   description?: string;
   ogTitle?: string;
+  /** A page that brings its own header and footer. */
+  bare?: boolean;
+  /** The colour a phone gives its bars, which meta tags cannot read from a custom property. */
+  themeColor?: string;
 }
 
-const { title, description = site.description, ogTitle } = Astro.props;
+const { title, description = site.description, ogTitle, bare = false, themeColor = '#0B0B0C' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 // `site` in astro.config.mjs; without it there is no canonical link and og:url resolves
 // against the build-time host.
@@ -35,8 +39,7 @@ const cardTitle = ogTitle ?? fullTitle;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {/* A meta content attribute cannot read a custom property, so --ground is spelled out here. */}
-    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="theme-color" content={themeColor} />
     <meta name="color-scheme" content="dark" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -62,11 +65,11 @@ const cardTitle = ogTitle ?? fullTitle;
     <slot name="head" />
   </head>
   <body>
-    <Nav />
+    {!bare && <Nav />}
     <main>
       <slot />
     </main>
-    <Footer />
+    {!bare && <Footer />}
     <script>
       import { startReveal } from '@/src/lib/reveal';
 

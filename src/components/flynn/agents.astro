@@ -1,0 +1,47 @@
+---
+const sessions = [
+  { name: 'Checkout page', app: 'Claude Code', state: 'working', says: 'Working' },
+  { name: 'Login tests', app: 'Codex', state: 'waiting', says: 'Waiting for your approval' },
+  { name: 'Release notes', app: 'Claude Code', state: 'done', says: 'Finished 2 minutes ago' },
+];
+// Flynn can read the state of a session in Claude Code and Codex only. The other apps do not tell it.
+const apps = [
+  ['Claude Code and Codex', 'See what every session does, and open one by its name.'],
+  ['Antigravity', 'Change conversations, send messages and copy replies.'],
+  ['T3 Code', 'Dictate a message and send it.'],
+  ['ChatGPT', 'Ask from the bar, or dictate and send in its app.'],
+];
+const questions = [['Who’s waiting on me?', 'waiting'], ['Who’s working?', 'working'], ['What just finished?', 'done']];
+---
+
+<section id="agents" class="agents" data-scene="agents">
+  <div class="intro" data-quiet><h2>AI apps and coding agents.</h2> Ask which sessions need you, and go straight to them. Flynn never approves anything for you.</div>
+  <ul data-quiet>
+    {sessions.map(({ name, app, state, says }) => (
+      <li data-state={state} data-off={state !== 'waiting' ? '' : undefined}><b>{name}</b><span>{app}</span><em>{says}</em></li>
+    ))}
+  </ul>
+  <div class="steps" data-steps role="group" aria-label="Questions about your sessions">
+    {questions.map(([ask, wanted], i) => <button type="button" data-wanted={wanted} aria-pressed={i === 0 ? 'true' : 'false'}>{ask}</button>)}
+  </div>
+  <dl data-quiet>{apps.map(([name, does]) => <div><dt>{name}</dt><dd>{does}</dd></div>)}</dl>
+</section>
+
+<style>
+  .agents { display: grid; gap: clamp(28px, 5vh, 52px); align-content: center; width: min(1240px, 100%); min-height: 110vh; margin-inline: auto; padding: 14vh var(--gutter); }
+  @media (min-width: 1320px) { .agents { padding-inline: 0; } }
+  ul { display: grid; width: fit-content; max-width: 100%; gap: clamp(20px, 3.6vh, 34px); margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; transition: opacity 0.4s; }
+  li[data-off] { opacity: 0.4; }
+  b { grid-column: 1 / -1; color: var(--foam); font-size: clamp(34px, 1rem + 3vw, 62px); font-weight: 620; font-stretch: 108%; line-height: 1; letter-spacing: -0.036em; }
+  dl { display: grid; grid-template-columns: 1.25fr 1.1fr 0.9fr 1fr; gap: 24px 36px; margin: 0; padding-top: 28px; border-top: 1px solid var(--rim-soft); }
+  dt { color: var(--foam); font-weight: 600; }
+  dd { margin: 3px 0 0; color: var(--mist); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 1000px) { dl { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 18px; } }
+  li span { color: var(--mist); }
+  li em { font-style: normal; font-weight: 500; color: var(--foam); }
+  li span, li em { margin-top: 8px; font-size: clamp(16px, 0.9rem + 0.3vw, 20px); }
+  [data-state='waiting'] em { color: var(--orange); }
+  [data-state='working'] em { color: var(--teal); }
+</style>

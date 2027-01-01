@@ -1,0 +1,45 @@
+---
+// The states are in the markup and `showRelease` shows one of them. No state links to the releases,
+// which do not exist before the first one.
+interface Props {
+  /** Only the button, without the Mac requirements and the version. */
+  bare?: boolean;
+}
+
+const { bare = false } = Astro.props;
+---
+
+<div class="download" data-download>
+  <a class="button" data-link data-when="loading ready">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </svg>
+    Download for Mac
+  </a>
+  <p class="line" data-when="soon" hidden>Flynn is in development. The download will be here.</p>
+  <p class="line" data-when="error" hidden>The download did not load. Reload the page to try again.</p>
+  <noscript><p class="line">The download needs JavaScript.</p></noscript>
+  {!bare && <p class="needs">Apple silicon, macOS 14 or later</p><p class="needs" data-meta data-when="ready" hidden></p>}
+</div>
+
+<style>
+  .download { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; max-width: min(420px, 100%); margin-inline: auto; }
+  .button { flex: none; }
+  .download::before { content: ''; order: 1; flex: 0 0 100%; }
+  .needs { order: 2; }
+  .button ~ .needs { margin-top: 12px; }
+  .button ~ .needs + .needs { margin-top: 0; }
+  @media (min-width: 481px) { .button ~ .needs + .needs { margin-top: 12px; } }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 28px; border-radius: 999px;
+    background: var(--foam); color: var(--abyss); font-size: 17px; font-weight: 600; letter-spacing: -0.012em; text-decoration: none;
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--abyss) 50%, transparent);
+    transition: background-color 0.2s, transform 0.25s var(--swift);
+  }
+  .flynn a.button { color: var(--abyss); }
+  .button:hover { background: color-mix(in srgb, var(--foam) 88%, var(--teal)); text-decoration: none; }
+  .button:active { transform: scale(0.98); }
+  .button[hidden] { display: none; }
+  .line { max-width: 22em; margin-bottom: 14px; color: var(--foam); text-wrap: balance; }
+  .needs { min-height: 1.5em; white-space: nowrap; color: var(--mist); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+</style>

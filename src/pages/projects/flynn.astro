@@ -1,60 +1,62 @@
 ---
+import Agents from '@/src/components/flynn/agents.astro';
+import Compare from '@/src/components/flynn/compare.astro';
+import Dictation from '@/src/components/flynn/dictation.astro';
+import Finale from '@/src/components/flynn/finale.astro';
+import Glyphs from '@/src/components/flynn/glyphs.astro';
+import Header from '@/src/components/flynn/header.astro';
+import Hero from '@/src/components/flynn/hero.astro';
+import Keyboard from '@/src/components/flynn/keyboard.astro';
+import Launcher from '@/src/components/flynn/launcher.astro';
+import Local from '@/src/components/flynn/local.astro';
+import Phrases from '@/src/components/flynn/phrases.astro';
+import Windows from '@/src/components/flynn/windows.astro';
 import Base from '@/src/layouts/Base.astro';
-import ProjectStory from '@/src/components/ProjectStory.astro';
 import { findProject } from '@/src/lib/projects';
+import '@/src/styles/flynn.css';
 
-// The page stays prerendered and asks `/flynn/manifest.json` in the browser. Every state is in the
-// markup and the script shows one. No state links to the releases, which do not exist before the first one.
 const project = findProject('flynn');
 if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/lib/projects.ts');
 ---
 
-<Base title={project.title} description={project.blurb}>
-  <div data-flynn>
-    <ProjectStory project={project}>
-      <div slot="actions" class="dl">
-        <div class="dl-get" data-when="ready" hidden>
-          <a class="download" data-link href="#">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-            </svg>
-            Download for Mac
-          </a>
-          <span class="dl-meta muted" data-meta></span>
-        </div>
-        <p class="dl-line muted" data-when="error" hidden>The download did not load. Reload the page to try again.</p>
-        <noscript><p class="dl-line muted">The download needs JavaScript.</p></noscript>
-        <p class="dl-note faint"><span data-when="soon" hidden>In development · </span>Apple silicon · macOS 14+</p>
-      </div>
-    </ProjectStory>
-  </div>
+<Base title={project.title} description={project.blurb} themeColor="#020A14" bare>
+  <link slot="head" rel="preload" href="/fonts/MonaSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <flynn-page class="flynn">
+    <div class="flynn-still" aria-hidden="true"></div>
+    <canvas class="flynn-pond" aria-hidden="true"></canvas>
+    <Glyphs />
+    <Header />
+    <Hero />
+    <Launcher />
+    <Keyboard />
+    <Windows />
+    <Phrases />
+    <Dictation />
+    <Agents />
+    <Compare />
+    <Local />
+    <Finale />
+  </flynn-page>
 </Base>
 
 <script>
-  import { startDownload } from '@/src/lib/flynn-download';
+  import { startFlynnPage } from '@/src/lib/flynn-page/page';
 
-  document.addEventListener('astro:page-load', () => {
-    const root = document.querySelector<HTMLElement>('[data-flynn]');
-    if (root) void startDownload(root);
-  });
+  class FlynnPage extends HTMLElement {
+    private running?: AbortController;
+
+    connectedCallback() {
+      this.running = new AbortController();
+      startFlynnPage(this, this.running.signal);
+    }
+
+    disconnectedCallback() {
+      this.running?.abort();
+    }
+  }
+  customElements.define('flynn-page', FlynnPage);
 </script>
 
 <style>
-  .dl, .dl-get { display: grid; justify-items: start; gap: 2px; }
-  .dl { margin-top: 6px; min-height: 110px; align-content: start; font-size: 14px; }
-  .download {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    min-height: 54px; padding: 12px 26px; margin-bottom: 10px; border-radius: 999px;
-    background: var(--accent); color: var(--ground);
-    font-size: 17px; font-weight: 600; letter-spacing: -0.015em;
-    transition: background-color 160ms var(--ease);
-  }
-  .download:hover { background: var(--accent-2); text-decoration: none; }
-  .download:active { background: var(--accent-deep); }
-  @media (prefers-reduced-motion: no-preference) {
-    .download svg { transition: transform 180ms var(--ease); }
-    .download:hover svg { transform: translateY(2px); }
-  }
-  .dl-get[hidden] { display: none; }
-  .dl-meta { font-variant-numeric: tabular-nums; }
+  flynn-page { display: block; }
 </style>

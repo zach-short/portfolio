@@ -1,0 +1,53 @@
+---
+// Raycast's columns come from raycast.com/pricing. Read it again before you change the date.
+const checked = 'January 1, 2027';
+const plans = ['Flynn', 'Raycast Free', 'Raycast Pro'];
+const rows = [
+  ['Price', 'Free', 'Free', '$10 a month'],
+  ['Dictation', 'No word limit', '2,000 words', 'No word limit'],
+  ['AI', 'Apple Intelligence or ChatGPT', 'Not included', '500 credits a month'],
+  ['Your own window sizes', 'Included', 'Not included', 'Included'],
+  ['Sync between Macs', 'Included', 'Not included', 'Included'],
+  ['Clipboard history', '50 copies, or no limit', '3 months', 'No limit'],
+  ['Extensions', 'None', '3,000+', '3,000+'],
+];
+---
+
+<section id="compare" class="compare" data-scene="compare">
+  <div class="intro" data-quiet><h2>Compared with Raycast.</h2> Flynn has no paid plan. Raycast has an extension store and Flynn does not.</div>
+  <div class="sheet" data-pane="1" data-anchor>
+    <table>
+      <thead><tr><td></td>{plans.map((plan) => <th scope="col">{plan}</th>)}</tr></thead>
+      <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  <p class="source" data-quiet>Raycast plans from <a href="https://www.raycast.com/pricing" target="_blank" rel="noopener noreferrer">raycast.com/pricing</a> on {checked}.</p>
+</section>
+
+<style>
+  .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4.5vh, 48px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
+  .intro { text-align: center; }
+  .sheet { width: min(1040px, 100%); border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
+  :global([data-flat]) .sheet { box-shadow: inset 0 0 0 1px var(--rim); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+  th, td { padding: clamp(12px, 1.9vh, 18px) 16px; color: var(--mist); font-weight: 400; vertical-align: baseline; }
+  tr > :first-child { width: 25%; padding-left: 32px; }
+  tr > :last-child { padding-right: 32px; }
+  thead th { padding-top: 26px; font-weight: 500; }
+  tbody tr { border-top: 1px solid var(--rim-soft); }
+  tr > :nth-child(2), tbody th { color: var(--foam); font-weight: 500; }
+  thead th:nth-child(2) { font-weight: 650; }
+  .source { text-align: center; text-wrap: balance; color: var(--mist); font-size: var(--text-s); }
+  .source a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-height: 800px) { .compare { gap: 24px; } th, td { padding-block: 9px; } thead th { padding-top: 18px; } }
+  /* A phone has no room for a fourth column, so the name of each row goes above its cells. */
+  @media (max-width: 760px) {
+    .compare { min-height: 104vh; padding-inline: 14px; }
+    table, thead, tbody { display: block; }
+    tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 12px; padding: 12px 20px; }
+    thead tr > *, tbody tr > * { padding: 0; font-size: 14px; line-height: 1.35; }
+    tbody tr > :first-child { grid-column: 1 / -1; width: auto; font-size: 15px; font-weight: 600; }
+    thead td { display: none; }
+    thead tr { padding-top: 18px; }
+  }
+</style>

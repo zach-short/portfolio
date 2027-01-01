@@ -841,9 +841,9 @@ const flynn: Project = {
   hero: 'demo',
   backdrop: flynnBackdrop,
   title: 'Flynn',
-  tag: 'Voice assistant',
+  tag: 'Mac launcher',
   blurb:
-    'A free voice assistant for macOS. Flynn opens apps, arranges windows and transcribes speech locally.',
+    'A free replacement for Spotlight and Raycast. Flynn opens apps, finds files, arranges windows and takes dictation.',
   tech: ['Swift', 'SwiftUI', 'AppKit'],
   frames: [
     {

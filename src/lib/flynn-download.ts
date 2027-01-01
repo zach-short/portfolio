@@ -1,4 +1,4 @@
-import { fillLink, show } from '@/src/lib/download-view';
+import { fillLink, show, type State } from '@/src/lib/download-view';
 import { MANIFEST_PATH, readRelease, type Release } from '@/src/lib/flynn';
 import type { Fetcher } from '@/src/lib/release-manifest';
 
@@ -13,11 +13,10 @@ export async function fetchRelease(fetcher: Fetcher = fetch): Promise<Release | 
   }
 }
 
-export async function startDownload(root: HTMLElement): Promise<void> {
-  show(root, 'loading');
-  const release = await fetchRelease();
-  if (release === 'soon' || release === 'error') return show(root, release);
-  const link = root.querySelector<HTMLAnchorElement>('[data-link]');
+/** Shows one download button in the state of the release, or in the state before it is known. */
+export function showRelease(place: HTMLElement, release: Release | State): void {
+  if (typeof release === 'string') return show(place, release);
+  const link = place.querySelector<HTMLAnchorElement>('[data-link]');
   if (link) fillLink(link, release, release.version);
-  show(root, 'ready');
+  show(place, 'ready');
 }

@@ -1,0 +1,73 @@
+---
+import { searchBar } from '@/src/lib/flynn-page/bar-search';
+
+import Download from './download.astro';
+import Mark from './mark.astro';
+
+const typed = 'chr';
+---
+
+<section id="top" class="hero" data-scene="hero">
+  <div class="pitch">
+    <h1 data-quiet="0.5" data-anchor>A free replacement for Spotlight and&nbsp;Raycast</h1>
+    <p data-quiet>Flynn opens apps, finds files, arranges windows and takes dictation. Type a command or say it.</p>
+    <Download bare />
+  </div>
+  <div class="try">
+    <form data-pane="1" autocomplete="off">
+      <div class="field">
+        <Mark />
+        <input type="text" value={typed} maxlength="60" placeholder="Type a command" aria-label="Try the Flynn bar" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
+        <button class="mic" type="button" data-mic aria-pressed="false" aria-label="Speak a command">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
+        </button>
+      </div>
+      <ul aria-label="Results">
+        {searchBar(typed).map(({ glyph, name, kind }, i) => (
+          <li><button type="button" data-row data-picked={i === 0 ? '' : undefined}><svg width="20" height="20" aria-hidden="true"><use href={`#glyph-${glyph}`} /></svg><b>{name}</b><span>{kind}</span></button></li>
+        ))}
+      </ul>
+    </form>
+    <p class="status" data-status role="status"></p>
+    <p class="sr" data-notice></p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr); justify-items: center; min-height: 100vh; min-height: 100svh; padding: 92px var(--gutter) clamp(40px, 6.5vh, 76px); text-align: center; }
+  .pitch { align-self: center; display: grid; justify-items: center; padding-bottom: clamp(24px, 4vh, 44px); }
+  h1 { max-width: 11.6em; font-size: clamp(34px, 1.3rem + 4.1vw, 88px); font-weight: 620; font-stretch: 108%; line-height: 0.99; letter-spacing: -0.036em; text-wrap: balance; text-shadow: 0 2px 40px color-mix(in srgb, var(--abyss) 55%, transparent); }
+  .pitch > p { max-width: 29em; margin: 22px 0 28px; font-size: clamp(17px, 1rem + 0.35vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--foam) 86%, transparent); text-wrap: balance; text-shadow: 0 1px 18px color-mix(in srgb, var(--abyss) 70%, transparent); }
+  .try { position: relative; width: min(640px, 100%); text-align: left; }
+  form { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
+  :global([data-flat]) form { box-shadow: inset 0 0 0 1px var(--rim); }
+  .field { display: flex; align-items: center; height: 62px; padding: 0 9px 0 22px; border-bottom: 1px solid var(--rim-soft); }
+  .field > :global(svg) { flex: none; width: 25px; }
+  input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; background: none; color: var(--foam); font: 500 21px/1 var(--face); letter-spacing: -0.014em; outline: none; }
+  input::placeholder { color: color-mix(in srgb, var(--foam) 62%, transparent); opacity: 1; }
+  form:focus-within { outline: 2px solid color-mix(in srgb, var(--foam) 50%, transparent); outline-offset: 2px; }
+  .mic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; color: var(--mist); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+  .mic:hover { color: var(--foam); }
+  .mic[hidden] { display: none; }
+  [data-listening] .mic { color: var(--abyss); background: var(--orange); }
+  /* The list keeps its height, so the page does not move while someone types. */
+  ul { --row: 48px; display: grid; align-content: start; gap: 2px; height: calc(var(--row) * 3 + 20px); margin: 0; padding: 8px; list-style: none; }
+  li button { display: flex; align-items: center; gap: 14px; width: 100%; height: var(--row); padding: 0 16px 0 14px; border: 0; border-radius: 20px; background: none; color: var(--mist); font: 400 15px/1.2 var(--face); text-align: left; cursor: pointer; }
+  li button[hidden] { display: none; }
+  li button:hover { background: color-mix(in srgb, var(--foam) 8%, transparent); }
+  li button[data-picked] { background: color-mix(in srgb, var(--foam) 16%, transparent); }
+  li svg { flex: none; color: var(--foam); }
+  li b { flex: 1; min-width: 0; overflow: hidden; color: var(--foam); font-size: 17px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  li span { flex: none; }
+  .status { position: absolute; inset: calc(100% + 10px) 0 auto; color: var(--foam); font-size: 15px; text-align: center; text-shadow: 0 1px 12px var(--abyss); }
+  /* On a tall screen the koi circle above the words, so the words sit low. */
+  @media (max-aspect-ratio: 10/11) { .pitch { align-self: end; } }
+  @media (max-width: 480px) {
+    .field { height: 56px; padding-left: 18px; }
+    input { font-size: 19px; }
+    ul { --row: 46px; }
+    .pitch > p { margin: 14px 0 20px; }
+  }
+  @media (max-height: 800px) { h1 { font-size: clamp(34px, 1rem + 3.6vw, 64px); } .pitch > p { margin: 14px 0 18px; } .pitch { padding-bottom: 22px; } }
+  @media (max-height: 700px) { .hero { padding-top: 78px; padding-bottom: 36px; } ul { height: calc(var(--row) * 2 + 18px); } li:nth-child(3) { display: none; } }
+</style>

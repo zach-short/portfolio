@@ -1,0 +1,25 @@
+---
+const facts = [
+  ['Offline', 'Apps, windows, volume and dictation work without a connection.'],
+  ['Web searches', 'The search engine gets your query. ChatGPT gets only the questions you send to it.'],
+  ['Clipboard history', 'Cleared when you quit Flynn, unless you choose to keep it.'],
+  ['Send, buy and delete', 'Flynn asks first. Only “yes” within 8 seconds counts.'],
+];
+---
+
+<section id="privacy" class="local" data-scene="local">
+  <div class="text">
+    <div class="intro" data-quiet><h2>Local speech recognition.</h2> The Parakeet model turns your voice into text on the Mac. Flynn does not upload recordings.</div>
+    <dl data-quiet>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+  </div>
+</section>
+
+<style>
+  .local { display: grid; align-items: center; width: min(1240px, 100%); min-height: 135vh; margin-inline: auto; padding: 16vh var(--gutter); }
+  @media (min-width: 1320px) { .local { padding-inline: 0; } }
+  .text { max-width: 430px; }
+  dl { display: grid; gap: 22px; margin: 40px 0 0; }
+  dt { font-weight: 600; color: var(--foam); }
+  dd { margin: 2px 0 0; color: var(--mist); text-wrap: pretty; }
+  @media (max-aspect-ratio: 10/11) { .local { align-items: end; min-height: 130vh; padding-bottom: 12vh; } .text { max-width: 560px; } }
+</style>
