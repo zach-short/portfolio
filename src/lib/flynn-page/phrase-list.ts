@@ -7,13 +7,9 @@ export const phrases: [say: string, does: string][] = [
   ['Budget tab', 'Goes to a browser tab by its name.'],
   ['Scroll to pricing', 'Finds the words on the page and moves there.'],
   ['Look up why the sky is blue', 'Searches in the background and shows a short answer.'],
-  ['A little more', 'Changes the last setting again, such as the volume or the brightness.'],
   ['Switch to AirPods', 'Changes where the sound plays.'],
-  ['Set a timer for ten minutes', 'Starts a timer.'],
   ['Join my meeting', 'Opens the call in your calendar.'],
   ['Move my last download to the taxes folder', 'Finds the file and moves it.'],
-  ['Paste as plain text', 'Leaves the formatting out.'],
   ['Copy what Claude just said', 'Copies the last reply. ChatGPT, Codex and Antigravity work too.'],
   ['Send it', 'Sends your message in Claude, ChatGPT, Antigravity, T3 Code or any chat app.'],
-  ['Undo the last two', 'Takes back the last two steps.'],
 ];

@@ -1,5 +1,5 @@
-import { ENDING_SECONDS, endingFish, MARK_WIDTH, planEnding } from './ending';
-import { clamp, follow, mix, TAU, type Point } from './math';
+import { Ending, gatherPlan, isGathered, MARK_WIDTH, planEnding } from './ending';
+import { clamp, follow, mix, TAU } from './math';
 import { PANES, PondRenderer, QUIET_PLACES, RIPPLES, type Fish, type Scene } from './renderer';
 import { coursesFor, koiLength, pathOn, planScene, type Box, type Oval, type Plan, type SceneName, type Stage } from './scenes';
 import { Koi } from './swim';
@@ -75,10 +75,15 @@ export class Pond {
   private readonly scene: Scene;
   private stage: Stage = { width: 1, height: 1, anchors: [] };
   private name: SceneName = 'hero';
-  private ending = -1;
-  private routes = planEnding(1);
+  private ovals?: Plan['ovals'];
+  private ending?: Ending;
+  /** The koi have become the logo. They stay it until someone plays the animation again. */
+  private folded = false;
+  private gathering = 0;
+  private stillSince = 0;
+  private markAt = 0;
+  private routes = planEnding(1, 400);
   private markScale = 1;
-  private presence = 1;
   private ripple = 0;
   private density = 0;
   private frameCost = 16;
@@ -128,14 +133,16 @@ export class Pond {
   }
 
   replayEnding() {
-    if (!this.calm) this.ending = 0;
+    if (this.calm || !this.folded) return;
+    this.folded = false;
+    this.gathering = 0;
   }
 
   /** Draws one settled picture, for people who ask for less motion. */
   redraw() {
     this.read();
     for (let i = 0; i < 260; i++) this.swim(STEP);
-    this.ending = this.name === 'finale' ? ENDING_SECONDS : -1;
+    if (this.name === 'finale') this.fold();
     this.paint(10);
   }
 
@@ -192,8 +199,8 @@ export class Pond {
     Object.assign(this.stage, { width, height });
     Object.assign(this.scene, { width, height });
     this.renderer.resize(width, height, Math.max(0.5, sharpest * DENSITIES[this.density]));
-    this.markScale = clamp(Math.min(width / 390, height / 430), 0.7, 2.3);
-    this.routes = planEnding(this.markScale);
+    this.markScale = clamp(Math.min(width / 325, height / 455), 0.7, 2.2);
+    this.routes = planEnding(this.markScale, width / 2 - 24);
     this.finale?.style.setProperty('--mark', `${MARK_WIDTH * this.markScale}px`);
   }
 
@@ -202,11 +209,14 @@ export class Pond {
     const plan = this.plan();
     this.koi.forEach((one, i) => one.place(pathOn(plan.ovals[i], i * Math.PI - 0.5), plan.lengths[i]));
     for (let i = 0; i < 90; i++) this.swim(STEP);
+    this.ovals = undefined;
     Object.assign(this.scene.pond, plan.pond);
     this.scene.dim = plan.light;
   }
 
   private plan(): Plan {
+    const mark = this.stage.anchors[0];
+    if (this.name === 'finale' && mark && !this.folded) return gatherPlan(this.markScale, mark);
     return planScene(this.name, this.stage);
   }
 
@@ -217,7 +227,13 @@ export class Pond {
     const name = current.dataset.scene as SceneName;
     if (name !== this.name) this.enter(name);
     this.stage.anchors = [...current.querySelectorAll('[data-anchor]')].map((element) => toBox(element.getBoundingClientRect()));
+    this.stage.words = this.wordsOf(current);
     this.readPanes();
+  }
+
+  private wordsOf(section: HTMLElement): Box {
+    const first = section.firstElementChild!.getBoundingClientRect(), last = section.lastElementChild!.getBoundingClientRect();
+    return { x: this.stage.width / 2, y: (first.top + last.bottom) / 2, width: this.stage.width, height: last.bottom - first.top };
   }
 
   private readPanes() {
@@ -242,26 +258,26 @@ export class Pond {
   private enter(name: SceneName) {
     this.name = name;
     this.root.dataset.now = name;
-    this.ending = name === 'finale' ? 0 : -1;
+    this.gathering = 0;
+    this.leaveEnding();
   }
 
   private swim(seconds: number) {
-    const plan = this.plan(), courses = coursesFor(plan, this.koi);
+    if (this.folded && this.name === 'finale' && this.koi.every((one) => isLost(one, this.stage))) return;
+    const plan = this.plan(), ovals = this.glideTo(plan.ovals, seconds), courses = coursesFor({ ...plan, ovals }, this.koi);
     this.koi.forEach((one, i) => {
-      one.length = mix(one.length, plan.lengths[i], follow(1.5, seconds));
-      if (i === 0 && plan.near) return this.swimOnTheSpot(one, plan.near, plan.pace, seconds);
+      one.grow(plan.lengths[i], seconds);
       if (isLost(one, this.stage)) enterFromSide(one, plan.ovals[i], this.stage);
       one.steer(courses[i], seconds);
     });
   }
 
-  private swimOnTheSpot(one: Koi, near: Point & { angle: number }, pace: number, seconds: number) {
-    const angle = near.angle + Math.sin(this.scene.time * 0.31) * 0.13, before = { x: one.x, y: one.y };
-    one.steer({ x: one.x + Math.cos(angle) * one.length, y: one.y + Math.sin(angle) * one.length, pace }, seconds);
-    this.scene.drift.x += (one.x - before.x) * 0.5;
-    this.scene.drift.y += (one.y - before.y) * 0.5;
-    const pull = follow(2.2, seconds);
-    one.shift((near.x - one.x) * pull, (near.y - one.y) * pull);
+  /** The ways of the koi move to the next scene little by little, so no koi makes a sudden turn. */
+  private glideTo(goals: Plan['ovals'], seconds: number) {
+    const share = follow(1.7, seconds), from = this.ovals ?? goals;
+    return this.ovals = goals.map((goal, i) => ({
+      x: mix(from[i].x, goal.x, share), y: mix(from[i].y, goal.y, share), rx: mix(from[i].rx, goal.rx, share), ry: mix(from[i].ry, goal.ry, share),
+    })) as Plan['ovals'];
   }
 
   private paint(elapsed: number) {
@@ -270,11 +286,10 @@ export class Pond {
     scene.dim = mix(scene.dim, plan.light, follow(2.4, elapsed));
     scene.pond.x = mix(scene.pond.x, plan.pond.x, follow(1.6, elapsed));
     scene.pond.y = mix(scene.pond.y, plan.pond.y, follow(3, elapsed));
-    scene.zoom = this.koi[0].length / koiLength(stage);
     this.ageRipples(elapsed);
     this.playEnding(elapsed);
     scene.deep = DEEP.map((one) => deepFish(one, stage, scene.time));
-    this.renderer.draw({ ...scene, drift: { x: scene.drift.x, y: scene.drift.y + scrollY * 0.14 } });
+    this.renderer.draw({ ...scene, drift: { x: 0, y: scrollY * 0.14 } });
   }
 
   private ageRipples(elapsed: number) {
@@ -286,15 +301,47 @@ export class Pond {
   }
 
   private playEnding(elapsed: number) {
-    const playing = this.ending >= 0, before = this.ending;
-    if (playing) this.ending += elapsed;
-    this.presence = mix(this.presence, playing ? 0 : 1, follow(playing ? 5 : 2.5, elapsed));
-    const fish: Fish[] = this.koi.map((one) => ({ path: one.path(), length: one.length, beat: one.beat, alpha: this.presence, look: one.look, seed: one.seed }));
     const mark = this.stage.anchors[0];
-    if (playing && mark && this.ending < ENDING_SECONDS) fish.push(...endingFish(this.routes, this.markScale, this.ending, mark));
-    if (playing && mark && before < 2.95 && this.ending >= 2.95) this.splash(mark.x, mark.y, 1.1);
-    this.finale?.classList.toggle('is-folded', this.ending >= 2.9);
-    this.scene.koi = fish;
+    if (this.name === 'finale' && mark && !this.folded && !this.calm) this.gather(mark, elapsed);
+    if (this.ending && mark) {
+      this.ending.time += elapsed;
+      this.scene.koi = this.ending.fish(mark);
+      if (this.ending.folded && !this.finale?.classList.contains('is-folded')) this.splash(mark.x, mark.y, 1.1);
+    } else {
+      this.scene.koi = this.koi.map((one) => ({ path: one.path(), length: one.length, beat: one.beat, alpha: 1, look: one.look, seed: one.seed }));
+    }
+    this.finale?.classList.toggle('is-folded', this.folded || Boolean(this.ending?.folded));
+    if (this.ending && this.ending.time > this.ending.end) this.fold();
+  }
+
+  /** Starts the animation when both koi are in their places and the page does not scroll. */
+  private gather(mark: Box, elapsed: number) {
+    this.stillSince = Math.abs(mark.y - this.markAt) < 0.5 ? this.stillSince + elapsed : 0;
+    this.markAt = mark.y;
+    if (this.ending) return;
+    this.gathering += elapsed;
+    if (this.stillSince < 0.3 || !isGathered(this.koi, this.markScale, mark, this.gathering > 7 ? 2.2 : 1)) return;
+    this.ending = new Ending(this.routes, this.markScale, this.koi, mark);
+  }
+
+  /** The koi are the logo now. Out of sight, they wait at both sides to swim in again. */
+  private fold() {
+    this.ending = undefined;
+    this.folded = true;
+    this.koi.forEach((one, i) => {
+      const x = i ? this.stage.width + one.length * 2 : -one.length * 2, y = this.stage.height / 2;
+      one.place(() => ({ x, y }), one.length);
+    });
+    this.finale?.classList.add('is-folded');
+  }
+
+  /** Someone scrolls away during the animation: each koi goes on from where it is. */
+  private leaveEnding() {
+    const { ending } = this, mark = this.stage.anchors[0];
+    if (!ending || !mark) return;
+    if (ending.folded) return this.fold();
+    this.koi.forEach((one, i) => one.place(ending.pathOf(i, mark), one.length));
+    this.ending = undefined;
   }
 }
 

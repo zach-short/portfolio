@@ -841,9 +841,9 @@ const flynn: Project = {
   hero: 'demo',
   backdrop: flynnBackdrop,
   title: 'Flynn',
-  tag: 'Mac launcher',
+  tag: 'Mac voice control',
   blurb:
-    'A free replacement for Spotlight and Raycast. Flynn opens apps, finds files, arranges windows and takes dictation.',
+    'Control your Mac by talking or typing. Flynn is a free, lightweight alternative to Spotlight, Raycast and Skydive.',
   tech: ['Swift', 'SwiftUI', 'AppKit'],
   frames: [
     {

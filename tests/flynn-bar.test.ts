@@ -17,7 +17,8 @@ test('words, unfinished sums and a division by zero are not calculations', () =>
 test('a few letters find an app and the places for its window', () => {
   expect(names('chr')).toEqual(['Chrome', 'Chrome left half', 'Chrome right half']);
   expect(names('open Chrome')[0]).toBe('Chrome');
-  expect(names('chrome left half')).toEqual(['Chrome left half']);
+  expect(names('chrome left half')).toEqual(['Chrome left half', 'Chrome right half', 'Chrome left two thirds']);
+  expect(names('switch to AirPods')).toEqual(['Switch to AirPods', 'Mute', 'Volume 20']);
   expect(names('Flynn, open Notes.')[0]).toBe('Notes');
 });
 

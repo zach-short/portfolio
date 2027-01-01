@@ -2,7 +2,7 @@ import { calculate } from './bar-maths';
 
 export type Glyph = 'app' | 'file' | 'folder' | 'window' | 'globe' | 'sum' | 'copy' | 'spark' | 'sound' | 'timer';
 
-/** A row in the bar. `does` ends the sentence “On your Mac, this …”. */
+/** A row in the bar. `does` says what happens when it runs. */
 export interface Finding {
   glyph: Glyph;
   name: string;
@@ -21,15 +21,15 @@ const files: [name: string, folder: string][] = [
 ];
 const places = ['left half', 'right half', 'left two thirds', 'full screen', 'center', 'bottom right'];
 const commands: [name: string, glyph: Glyph, kind: string, does: string][] = [
-  ['Side by side', 'window', 'Window', 'puts the last two apps next to each other.'],
-  ['Swap them', 'window', 'Window', 'exchanges the two windows.'],
-  ['Clipboard history', 'copy', 'Command', 'shows what you copied, ready to paste.'],
-  ['Mute', 'sound', 'Command', 'turns the sound off.'],
-  ['Volume 20', 'sound', 'Command', 'sets the volume to 20.'],
-  ['Switch to AirPods', 'sound', 'Command', 'plays the sound through your AirPods.'],
-  ['Set a timer for ten minutes', 'timer', 'Command', 'starts a timer.'],
-  ['Join my meeting', 'globe', 'Calendar', 'opens the call in your calendar.'],
-  ['Take a screenshot', 'file', 'Command', 'takes a picture of the screen.'],
+  ['Side by side', 'window', 'Window', 'Puts the last two apps next to each other.'],
+  ['Swap them', 'window', 'Window', 'Exchanges the two windows.'],
+  ['Clipboard history', 'copy', 'Command', 'Shows what you copied, ready to paste.'],
+  ['Mute', 'sound', 'Command', 'Turns the sound off.'],
+  ['Volume 20', 'sound', 'Command', 'Sets the volume to 20.'],
+  ['Switch to AirPods', 'sound', 'Command', 'Plays the sound through your AirPods.'],
+  ['Set a timer for ten minutes', 'timer', 'Command', 'Starts a timer.'],
+  ['Join my meeting', 'globe', 'Calendar', 'Opens the call in your calendar.'],
+  ['Take a screenshot', 'file', 'Command', 'Takes a picture of the screen.'],
 ];
 
 function plain(text: string) {
@@ -43,15 +43,15 @@ function fits(name: string, typed: string) {
 }
 
 function openApp(name: string): Finding {
-  return { glyph: 'app', name, kind: 'App', does: `opens ${name}.` };
+  return { glyph: 'app', name, kind: 'App', does: `Opens ${name}.` };
 }
 
 function placeApp(name: string, place: string): Finding {
-  return { glyph: 'window', name: `${name} ${place}`, kind: 'Window', does: `opens ${name} and moves its window: ${place}.` };
+  return { glyph: 'window', name: `${name} ${place}`, kind: 'Window', does: `Opens ${name} and moves its window: ${place}.` };
 }
 
 function openFile([name, folder]: [string, string]): Finding {
-  return { glyph: folder.startsWith('Folder') ? 'folder' : 'file', name, kind: folder, does: `opens ${name}.` };
+  return { glyph: folder.startsWith('Folder') ? 'folder' : 'file', name, kind: folder, does: `Opens ${name}.` };
 }
 
 function findApps(typed: string): Finding[] {
@@ -60,22 +60,30 @@ function findApps(typed: string): Finding[] {
   return [
     ...named.map(openApp),
     ...placed.flatMap((name) => places.filter((one) => one.startsWith(place)).map((one) => placeApp(name, one))),
+    ...placed.filter(() => places.includes(place)).flatMap((name) => places.filter((one) => one !== place).map((one) => placeApp(name, one))),
     ...named.slice(0, 1).flatMap((name) => places.slice(0, 2).map((one) => placeApp(name, one))),
   ];
 }
 
+/** The commands that fit, and after a full command the others of its kind. */
+function findCommands(typed: string): Finding[] {
+  const fitting = commands.filter(([name]) => fits(name, typed)), [whole] = fitting.filter(([name]) => name.toLowerCase() === typed);
+  const alike = whole ? commands.filter((one) => one !== whole && one[1] === whole[1]) : [];
+  return [...fitting, ...alike].map(([name, glyph, kind, does]) => ({ name, glyph, kind, does }));
+}
+
 function findRest(typed: string): Finding[] {
   return [
-    ...sites.filter((name) => fits(name, typed)).map((name): Finding => ({ glyph: 'globe', name, kind: 'Website', does: `opens ${name} in your browser.` })),
-    ...commands.filter(([name]) => fits(name, typed)).map(([name, glyph, kind, does]): Finding => ({ name, glyph, kind, does })),
+    ...sites.filter((name) => fits(name, typed)).map((name): Finding => ({ glyph: 'globe', name, kind: 'Website', does: `Opens ${name} in your browser.` })),
+    ...findCommands(typed),
     ...files.filter(([name]) => fits(name, typed)).map(openFile),
   ];
 }
 
 function askInstead(text: string): Finding[] {
   return [
-    { glyph: 'spark', name: 'Ask AI', kind: 'Apple Intelligence', does: 'answers in the bar.' },
-    { glyph: 'globe', name: 'Search the web', kind: 'Google', does: `searches Google for “${text}”.` },
+    { glyph: 'spark', name: 'Ask AI', kind: 'Apple Intelligence', does: 'Answers in the bar.' },
+    { glyph: 'globe', name: 'Search the web', kind: 'Google', does: `Searches Google for “${text}”.` },
   ];
 }
 
@@ -83,7 +91,7 @@ function askInstead(text: string): Finding[] {
 export function searchBar(text: string): Finding[] {
   const typed = plain(text), answer = calculate(typed);
   if (!typed) return ['Chrome', 'Mail', 'Notes'].map(openApp);
-  if (answer) return [{ glyph: 'sum', name: answer, kind: 'Copy', does: `copies ${answer}.` }];
+  if (answer) return [{ glyph: 'sum', name: answer, kind: 'Copy', does: `Copies ${answer}.` }];
   const [, file] = typed.match(/^(?:find|open) (?:a |the )?file (?:named |called )?(.+)$/) ?? [];
   const wanted = typed.replace(/^(open|go to|launch) /, '');
   const found = file ? files.filter(([name]) => fits(name, file)).map(openFile) : [...findApps(wanted), ...findRest(wanted)];

@@ -8,6 +8,7 @@ import Header from '@/src/components/flynn/header.astro';
 import Hero from '@/src/components/flynn/hero.astro';
 import Keyboard from '@/src/components/flynn/keyboard.astro';
 import Launcher from '@/src/components/flynn/launcher.astro';
+import Light from '@/src/components/flynn/light.astro';
 import Local from '@/src/components/flynn/local.astro';
 import Phrases from '@/src/components/flynn/phrases.astro';
 import Windows from '@/src/components/flynn/windows.astro';
@@ -27,14 +28,15 @@ if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/
     <Glyphs />
     <Header />
     <Hero />
+    <Phrases />
+    <Dictation />
+    <Light />
     <Launcher />
     <Keyboard />
     <Windows />
-    <Phrases />
-    <Dictation />
     <Agents />
-    <Compare />
     <Local />
+    <Compare />
     <Finale />
   </flynn-page>
 </Base>

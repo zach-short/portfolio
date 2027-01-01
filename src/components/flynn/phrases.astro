@@ -3,7 +3,7 @@ import { phrases } from '@/src/lib/flynn-page/phrase-list';
 ---
 
 <section id="commands" class="phrases" data-scene="phrases">
-  <div class="intro" data-quiet><h2>Commands.</h2> Say them in your own order and words. Two or three fit in one sentence.</div>
+  <div class="intro" data-quiet><h2>Commands to say or&nbsp;type</h2><p>Use your own words, in your own order. Two or three commands fit in one sentence.</p></div>
   <div class="quiet" data-quiet aria-hidden="true"></div>
   <ul>
     {phrases.map(([say, does]) => <li data-phrase><q>{say}</q><span>{does}</span></li>)}
@@ -16,11 +16,10 @@ import { phrases } from '@/src/lib/flynn-page/phrase-list';
   @media (max-width: 760px) { .quiet { right: 0; } }
   .phrases { padding: 20vh var(--gutter) 24vh; }
   .phrases > :not(.quiet) { width: min(1240px, 100%); margin-inline: auto; }
-  .intro { max-width: none; }
   ul { margin-block: clamp(36px, 7vh, 72px) 0; padding: 0; list-style: none; }
-  li { max-width: 1000px; padding-block: clamp(9px, 1.2vh, 13px); color: color-mix(in srgb, var(--foam) 44%, transparent); transition: color 0.4s; }
+  li { max-width: 1000px; padding-block: clamp(9px, 1.2vh, 13px); color: color-mix(in srgb, var(--foam) 50%, transparent); transition: color 0.4s; }
   q { display: block; quotes: none; font-size: clamp(27px, 0.9rem + 2.9vw, 56px); font-weight: 560; font-stretch: 106%; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
-  li span { display: block; margin-top: 5px; color: color-mix(in srgb, var(--mist) 76%, transparent); transition: color 0.4s; }
+  li span { display: block; margin-top: 5px; color: color-mix(in srgb, var(--mist) 82%, transparent); transition: color 0.4s; }
   .is-lit { color: var(--foam); }
   .is-lit span { color: var(--foam); }
 </style>

@@ -1,7 +1,7 @@
 ---
 import Mark from './mark.astro';
 
-const links = [['#bar', 'Command bar'], ['#windows', 'Windows'], ['#commands', 'Commands'], ['#dictation', 'Dictation'], ['#compare', 'Compare'], ['#privacy', 'Privacy']];
+const links = [['#commands', 'Voice'], ['#dictation', 'Dictation'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#privacy', 'Privacy'], ['#compare', 'Compare']];
 ---
 
 <header class="top">
@@ -16,7 +16,7 @@ const links = [['#bar', 'Command bar'], ['#windows', 'Windows'], ['#commands', '
 <style>
   .top { position: fixed; z-index: 5; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--gutter); pointer-events: none; }
   /* The page scrolls under the header, so the water gets darker there. */
-  .top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -34px; background: linear-gradient(color-mix(in srgb, var(--abyss) 88%, transparent) 30%, transparent); opacity: 0; transition: opacity 0.4s; }
+  .top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -28px; background: linear-gradient(color-mix(in srgb, var(--abyss) 97%, transparent) 58%, transparent); opacity: 0; transition: opacity 0.4s; }
   :global(.flynn[data-now]:not([data-now='hero'])) .top::before { opacity: 1; }
   .top > * { pointer-events: auto; }
   a { font-size: 15px; font-weight: 500; }

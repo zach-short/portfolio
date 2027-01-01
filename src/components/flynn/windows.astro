@@ -1,37 +1,31 @@
 ---
 const steps = [
-  ['Open Notes', 'Notes comes to the front.'],
-  ['Side by side', 'The two apps share the screen.'],
-  ['Swap them', 'The windows trade places.'],
-  ['Numbers', 'Everything you can click gets a number. Say the number to click it.'],
-  ['Put everything back', 'Each window that Flynn moved returns to its place.'],
+  ['Open Notes', '“Open Notes” brings Notes to the front.'],
+  ['Side by side', '“Side by side” splits the screen between the two apps.'],
+  ['Swap them', '“Swap them” makes the windows trade places.'],
+  ['Numbers', '“Numbers” marks everything you can click. Say a number to click it.'],
+  ['Put everything back', '“Put everything back” undoes every move that Flynn made.'],
 ];
+const flights = [['6:10 AM', 'nonstop', '$612'], ['9:45 AM', 'one stop', '$488'], ['1:20 PM', 'one stop', '$455'], ['4:30 PM', 'nonstop', '$574'], ['10:05 PM', 'nonstop', '$531']];
+const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask Sam for dates', true], ['Book the hotel', false], ['Reserve a car', false], ['Pack the charger', false]];
 ---
 
 <section id="windows" class="windows" data-scene="windows">
-  <div class="intro" data-quiet><h2>Window management.</h2> Open and arrange your apps by name. Save a layout and bring it back later.</div>
+  <div class="intro" data-quiet><h2>Arrange windows by&nbsp;name</h2><p>Type or say where each app goes. Save a layout and bring it back later.</p></div>
   <div class="desk" data-desk data-step="0">
     <article class="win chrome" data-pane="0" data-app="chrome" data-anchor>
       <header><i></i><i></i><i></i><span class="tab">Flights to Lisbon</span><span>Chrome</span></header>
       <div class="page">
         <h3>San Francisco to&nbsp;Lisbon</h3>
         <p>Friday, March 12. One traveler, economy.</p>
-        <ul>
-          <li><b>1</b>6:10 AM<span>, nonstop</span><em>$612</em></li>
-          <li><b>2</b>9:45 AM<span>, one stop</span><em>$488</em></li>
-          <li><b>3</b>4:30 PM<span>, nonstop</span><em>$574</em></li>
-        </ul>
+        <ul>{flights.map(([time, stops, price], i) => <li><b>{i + 1}</b>{time}<span>, {stops}</span><em>{price}</em></li>)}</ul>
       </div>
     </article>
     <article class="win notes" data-pane="1" data-app="notes" data-anchor>
       <header><i></i><i></i><i></i><span>Notes</span></header>
       <div class="page">
         <h3>Lisbon trip</h3>
-        <ul>
-          <li><b>4</b>Renew passport</li>
-          <li><b>5</b>Ask Sam for dates</li>
-          <li><b>6</b>Book the hotel</li>
-        </ul>
+        <ul class="todo">{todo.map(([task, done], i) => <li data-done={done ? '' : undefined}><b>{flights.length + i + 1}</b><i class="tick"></i>{task}</li>)}</ul>
       </div>
     </article>
   </div>
@@ -44,9 +38,9 @@ const steps = [
 </section>
 
 <style>
-  .windows { display: grid; gap: clamp(28px, 4.5vh, 48px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
-  .intro { max-width: 31em; text-align: center; }
-  .desk { position: relative; width: min(1240px, 100%); height: min(52vh, 47vw, 620px); }
+  .windows { display: grid; gap: clamp(22px, 3.4vh, 38px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
+  .intro { display: grid; justify-items: center; text-align: center; }
+  .desk { position: relative; width: min(1240px, 100%); height: min(47vh, 47vw, 560px); }
   .desk { --front: notes; --cx: 2%; --cy: 0%; --cw: 66%; --ch: 88%; --nx: 54%; --ny: 22%; --nw: 42%; --nh: 78%; }
   .desk[data-step='1'], .desk[data-step='3'] { --cx: 0%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 50.6%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
   .desk[data-step='2'], .desk[data-step='3'] { --cx: 50.6%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 0%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
@@ -55,34 +49,38 @@ const steps = [
   .notes { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); z-index: 1; }
   :global([data-flat]) .win { background: var(--pane); box-shadow: inset 0 0 0 1px var(--rim); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
   .win header { display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 20px 22px 0; color: var(--mist); font-size: var(--text-s); font-weight: 500; }
-  .win i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
-  .win i:nth-child(2) { background: var(--shrink); }
-  .win i:nth-child(3) { background: var(--grow); }
+  .win header i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
+  .win header i:nth-child(2) { background: var(--shrink); }
+  .win header i:nth-child(3) { background: var(--grow); }
   .win .tab { padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--foam) 12%, transparent); color: var(--foam); }
   .tab + span { margin-left: auto; }
   li em { margin-left: auto; color: var(--mist); font-style: normal; font-variant-numeric: tabular-nums; }
   .win header span { margin-left: 8px; }
   li { white-space: nowrap; }
   @container (max-width: 300px) { li span { display: none; } }
-  .page { padding: clamp(14px, 6cqw, 44px) clamp(18px, 7cqw, 52px); }
-  h3 { margin: 0 0 0.55em; font-size: clamp(20px, 8.2cqw, 46px); font-weight: 600; font-stretch: 106%; line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
-  .page p { max-width: 30em; margin-bottom: 1.3em; color: color-mix(in srgb, var(--foam) 80%, transparent); font-size: clamp(14px, 2.9cqw, 18px); }
-  ul { display: grid; gap: 0.62em; margin: 0; padding: 0; list-style: none; font-size: clamp(15px, 3.6cqw, 21px); font-weight: 500; }
-  li { display: flex; align-items: center; }
+  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: clamp(12px, 3.4cqw, 26px) clamp(18px, 6cqw, 40px) clamp(10px, 2.6cqw, 20px); }
+  h3 { margin: 0 0 0.55em; font-size: clamp(20px, 6.2cqw, 36px); font-weight: 600; font-stretch: 106%; line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
+  .page p { max-width: 30em; margin-bottom: 0.7em; color: color-mix(in srgb, var(--foam) 80%, transparent); font-size: clamp(14px, 2.9cqw, 16px); }
+  /* The rows share the height of the window, so a window never has an empty half. */
+  ul { flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; font-size: clamp(15px, 3.4cqw, 19px); font-weight: 500; }
+  li { display: flex; align-items: center; min-height: 0; border-top: 1px solid var(--rim-soft); }
+  .tick { flex: none; width: 1em; height: 1em; margin-right: 0.65em; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist); }
+  [data-done] { color: var(--mist); }
+  [data-done] .tick { background: radial-gradient(circle, var(--teal) 42%, transparent 46%); box-shadow: inset 0 0 0 1.5px var(--teal); }
   li b { width: 0; margin-right: 0; overflow: hidden; opacity: 0; border-radius: 8px; background: var(--foam); color: var(--abyss); font-size: 0.82em; font-weight: 700; line-height: 1.55em; text-align: center; transition: width 0.45s var(--swift), margin 0.45s var(--swift), opacity 0.3s; }
   [data-step='3'] li b { width: 1.75em; margin-right: 0.6em; opacity: 1; }
   .controls { display: grid; justify-items: center; gap: 16px; max-width: 100%; }
   .captions { text-align: center; }
   @media (max-width: 760px) {
     .windows { min-height: 108vh; padding-inline: 14px; }
-    .desk { height: min(42vh, 330px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
+    .desk { height: min(44vh, 360px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
     .win header { min-height: 0; padding: 15px 15px 0; gap: 6px; }
-    .win i { width: 8px; height: 8px; }
+    .win header i { width: 8px; height: 8px; }
     .win .tab { display: none; }
     .tab + span { margin-left: 8px; }
-    .page { padding: 16px 15px; }
+    .page { padding: 12px 15px 6px; }
   }
-  @media (max-height: 800px) and (min-width: 761px) { .windows { gap: 24px; } .page { padding-block: 12px; } h3 { font-size: clamp(20px, 6.4cqw, 34px); } .page p { margin-bottom: 0.9em; } ul { font-size: 17px; } }
+  @media (max-height: 800px) and (min-width: 761px) { .windows { gap: 20px; } .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
   @media (max-width: 480px) { .desk:is([data-step='1'], [data-step='2'], [data-step='3']) .page p { display: none; } }
   @media (prefers-reduced-motion: reduce) { .win, li b { transition: none; } }
 </style>

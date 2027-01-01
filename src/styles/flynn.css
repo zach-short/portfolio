@@ -21,7 +21,8 @@
   --veil: color-mix(in srgb, var(--abyss) 62%, transparent);
   --face: 'Mona Sans', var(--body);
   --gutter: clamp(20px, 4.4vw, 72px);
-  --text-l: clamp(21px, 1.1rem + 0.6vw, 28px);
+  --text-xl: clamp(33px, 1.25rem + 2.5vw, 60px);
+  --text-l: clamp(17px, 1rem + 0.3vw, 21px);
   --text-m: 17px;
   --text-s: 14px;
   --swift: cubic-bezier(0.22, 0.8, 0.2, 1);
@@ -40,9 +41,9 @@
 .flynn [data-scene] { scroll-margin-top: -4vh; }
 .flynn [data-scene='hero'] { scroll-margin-top: 0; }
 :where(.flynn) :is(h1, h2) { margin: 0; font-family: var(--face); }
-/* A section title in the first tone and one plain sentence after it in the second. */
-.flynn .intro { max-width: 25em; font-size: var(--text-l); font-weight: 500; line-height: 1.32; letter-spacing: -0.014em; color: var(--mist); text-wrap: balance; }
-.flynn .intro h2 { display: inline; font: inherit; letter-spacing: inherit; color: var(--foam); }
+/* The title alone tells what the feature is, for a visitor who only skims the page. */
+.flynn .intro h2 { max-width: 24em; font-size: var(--text-xl); font-weight: 620; font-stretch: 108%; line-height: 1.02; letter-spacing: -0.034em; color: var(--foam); text-wrap: balance; }
+.flynn .intro p { max-width: 42em; margin: clamp(10px, 1.5vh, 16px) 0 0; font-size: var(--text-l); line-height: 1.4; letter-spacing: -0.01em; color: color-mix(in srgb, var(--foam) 80%, transparent); text-wrap: balance; }
 
 .flynn .steps {
   display: flex; gap: 2px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
@@ -63,4 +64,9 @@
 
 .flynn .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 900px) { .flynn .steps button { padding: 0 13px; font-size: 14px; } }
-@media (max-width: 640px) { .flynn .steps { border-radius: 26px; } .flynn .steps button { padding: 0 17px; font-size: 15px; } }
+/* A phone shows the buttons as separate chips that scroll past both edges of the screen. */
+@media (max-width: 640px) {
+  .flynn .steps { justify-content: safe center; gap: 8px; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter); border-radius: 0; background: none; box-shadow: none; }
+  .flynn .steps button { padding: 0 17px; background: var(--veil); box-shadow: inset 0 0 0 1px var(--rim-soft); font-size: 15px; }
+  .flynn .steps [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); box-shadow: inset 0 0 0 1px var(--rim); }
+}

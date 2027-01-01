@@ -1,20 +1,21 @@
 ---
+import { iconOf } from '@/src/lib/flynn-page/app-icons';
 import { searchBar } from '@/src/lib/flynn-page/bar-search';
 
 import Download from './download.astro';
 import Mark from './mark.astro';
 
-const typed = 'chr';
+const typed = 'open Chrome';
 ---
 
 <section id="top" class="hero" data-scene="hero">
   <div class="pitch">
-    <h1 data-quiet="0.5" data-anchor>A free replacement for Spotlight and&nbsp;Raycast</h1>
-    <p data-quiet>Flynn opens apps, finds files, arranges windows and takes dictation. Type a command or say it.</p>
-    <Download bare />
+    <h1 data-quiet="0.5" data-anchor>Control your Mac by talking or&nbsp;typing</h1>
+    <p data-quiet>Flynn is a free, lightweight alternative to Spotlight, Raycast and Skydive. Say or type what you want: open an app, find a file, move a window or write a message.</p>
+    <Download />
   </div>
   <div class="try">
-    <form data-pane="1" autocomplete="off">
+    <form data-pane="1" data-hearing autocomplete="off">
       <div class="field">
         <Mark />
         <input type="text" value={typed} maxlength="60" placeholder="Type a command" aria-label="Try the Flynn bar" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
@@ -24,7 +25,7 @@ const typed = 'chr';
       </div>
       <ul aria-label="Results">
         {searchBar(typed).map(({ glyph, name, kind }, i) => (
-          <li><button type="button" data-row data-picked={i === 0 ? '' : undefined}><svg width="20" height="20" aria-hidden="true"><use href={`#glyph-${glyph}`} /></svg><b>{name}</b><span>{kind}</span></button></li>
+          <li><button type="button" data-row data-picked={i === 0 ? '' : undefined}><img src={iconOf(name) ?? iconOf('Chrome')} width="22" height="22" alt="" hidden={!iconOf(name)} /><svg width="22" height="22" aria-hidden="true" hidden={Boolean(iconOf(name))}><use href={`#glyph-${glyph}`} /></svg><b>{name}</b><span>{kind}</span></button></li>
         ))}
       </ul>
     </form>
@@ -37,7 +38,7 @@ const typed = 'chr';
   .hero { position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr); justify-items: center; min-height: 100vh; min-height: 100svh; padding: 92px var(--gutter) clamp(40px, 6.5vh, 76px); text-align: center; }
   .pitch { align-self: center; display: grid; justify-items: center; padding-bottom: clamp(24px, 4vh, 44px); }
   h1 { max-width: 11.6em; font-size: clamp(34px, 1.3rem + 4.1vw, 88px); font-weight: 620; font-stretch: 108%; line-height: 0.99; letter-spacing: -0.036em; text-wrap: balance; text-shadow: 0 2px 40px color-mix(in srgb, var(--abyss) 55%, transparent); }
-  .pitch > p { max-width: 29em; margin: 22px 0 28px; font-size: clamp(17px, 1rem + 0.35vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--foam) 86%, transparent); text-wrap: balance; text-shadow: 0 1px 18px color-mix(in srgb, var(--abyss) 70%, transparent); }
+  .pitch > p { max-width: 33em; margin: 22px 0 28px; font-size: clamp(17px, 1rem + 0.35vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--foam) 86%, transparent); text-wrap: balance; text-shadow: 0 1px 18px color-mix(in srgb, var(--abyss) 70%, transparent); }
   .try { position: relative; width: min(640px, 100%); text-align: left; }
   form { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
   :global([data-flat]) form { box-shadow: inset 0 0 0 1px var(--rim); }
@@ -49,14 +50,15 @@ const typed = 'chr';
   .mic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; color: var(--mist); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
   .mic:hover { color: var(--foam); }
   .mic[hidden] { display: none; }
-  [data-listening] .mic { color: var(--abyss); background: var(--orange); }
+  [data-listening] .mic, [data-hearing] .mic { color: var(--abyss); background: var(--orange); }
   /* The list keeps its height, so the page does not move while someone types. */
   ul { --row: 48px; display: grid; align-content: start; gap: 2px; height: calc(var(--row) * 3 + 20px); margin: 0; padding: 8px; list-style: none; }
   li button { display: flex; align-items: center; gap: 14px; width: 100%; height: var(--row); padding: 0 16px 0 14px; border: 0; border-radius: 20px; background: none; color: var(--mist); font: 400 15px/1.2 var(--face); text-align: left; cursor: pointer; }
   li button[hidden] { display: none; }
   li button:hover { background: color-mix(in srgb, var(--foam) 8%, transparent); }
   li button[data-picked] { background: color-mix(in srgb, var(--foam) 16%, transparent); }
-  li svg { flex: none; color: var(--foam); }
+  li svg, li img { flex: none; color: var(--foam); }
+  li [hidden] { display: none; }
   li b { flex: 1; min-width: 0; overflow: hidden; color: var(--foam); font-size: 17px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   li span { flex: none; }
   .status { position: absolute; inset: calc(100% + 10px) 0 auto; color: var(--foam); font-size: 15px; text-align: center; text-shadow: 0 1px 12px var(--abyss); }

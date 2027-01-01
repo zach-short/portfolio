@@ -2,6 +2,7 @@ import { fetchRelease, showRelease } from '@/src/lib/flynn-download';
 import { createPond, type Pond } from '@/src/lib/pond/pond';
 
 import { bindAgents } from './agents';
+import { bindCompare } from './compare';
 import { bindHero } from './hero';
 import { bindKeyboard } from './keyboard';
 import { bindPhrases } from './phrases';
@@ -39,6 +40,7 @@ export function startFlynnPage(root: HTMLElement, signal: AbortSignal) {
   bindPhrases(scene('phrases'), signal);
   bindSwap(scene('dictation'), '[data-draft]', pond, signal);
   bindAgents(scene('agents'), pond, signal);
+  bindCompare(scene('compare'), signal);
   void fillDownloads(root);
   if (!pond) return;
   pond.start(signal);

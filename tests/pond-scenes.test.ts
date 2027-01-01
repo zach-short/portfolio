@@ -22,6 +22,13 @@ test('on a phone the koi of the first screen stay above the headline', () => {
   expect(oval.y + oval.ry).toBeLessThan(headline.y - headline.height / 2);
 });
 
+test('the koi keep about the same size on the whole page', () => {
+  for (const size of Object.values(sizes)) {
+    const lengths = SCENES.filter((name) => name !== 'hero').flatMap((name) => planScene(name, stage(size)).lengths);
+    expect(Math.max(...lengths) / Math.min(...lengths)).toBeLessThan(1.3);
+  }
+});
+
 test('the two koi keep to opposite sides: the one behind swims faster', () => {
   const plan = planScene('hero', stage(sizes.desktop)), { x, y, rx } = plan.ovals[0];
   const [first, second] = coursesFor(plan, [{ x: x + rx, y }, { x: x + rx, y: y + 40 }]);

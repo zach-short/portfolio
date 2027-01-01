@@ -13,7 +13,7 @@ export class Koi implements Point {
   y = 0;
   angle = 0;
   length = 1;
-  private speed = 0;
+  speed = 0;
   private trail: Point[] = [];
 
   constructor(readonly look: number, readonly seed: number, public beat = seed * 5) {}
@@ -29,22 +29,20 @@ export class Koi implements Point {
   steer(goal: Course, seconds: number) {
     const turn = turnBetween(this.angle, Math.atan2(goal.y - this.y, goal.x - this.x));
     const gap = Math.hypot(goal.x - this.x, goal.y - this.y) / this.length;
-    const wanted = this.length * goal.pace * clamp(0.35 + gap * 0.75, 0.45, 2.5);
-    this.speed += (wanted - this.speed) * Math.min(1, seconds * 1.7);
-    const tightest = (this.speed / (this.length * 0.34)) * seconds;
-    this.angle += clamp(turn * seconds * 2.3, -tightest, tightest);
+    const wanted = this.length * goal.pace * clamp(0.35 + gap * 0.75, 0.45, 2.3);
+    this.speed += (wanted - this.speed) * Math.min(1, seconds * 1.2);
+    const tightest = (this.speed / (this.length * 0.44)) * seconds;
+    this.angle += clamp(turn * seconds * 1.9, -tightest, tightest);
     this.x += Math.cos(this.angle) * this.speed * seconds;
     this.y += Math.sin(this.angle) * this.speed * seconds;
     this.beat += seconds * (0.9 + (this.speed / this.length) * 7);
     this.remember();
   }
 
-  /** Moves the whole koi, so that it can swim on the spot. */
-  shift(dx: number, dy: number) {
-    for (const point of [this, ...this.trail]) {
-      point.x += dx;
-      point.y += dy;
-    }
+  /** A koi grows or shrinks so slowly that nobody sees it happen. */
+  grow(length: number, seconds: number) {
+    const most = this.length * 0.14 * seconds;
+    this.length += clamp(length - this.length, -most, most);
   }
 
   path(): Path {

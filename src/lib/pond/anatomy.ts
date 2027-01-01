@@ -92,7 +92,7 @@ export function triangles() {
 }
 
 const REACH = 1.78, STEPS = 80;
-const spine = { x: new Float32Array(STEPS + 1), y: new Float32Array(STEPS + 1), nx: new Float32Array(STEPS + 1), ny: new Float32Array(STEPS + 1) };
+const spine = { x: new Float32Array(STEPS + 1), y: new Float32Array(STEPS + 1), nx: new Float32Array(STEPS + 1), ny: new Float32Array(STEPS + 1), turn: new Float32Array(STEPS + 1) };
 
 function bendSpine(path: Path, length: number, beat: number) {
   for (let i = 0; i <= STEPS; i++) {
@@ -110,13 +110,29 @@ function bendSpine(path: Path, length: number, beat: number) {
   }
 }
 
+/** How fast the body turns at each step. Above 0 it turns toward the positive side. */
+function measureTurns() {
+  for (let i = 0; i <= STEPS; i++) {
+    const a = Math.max(0, i - 3), c = Math.min(STEPS, i + 3), length = ((c - a) / STEPS) * REACH;
+    // The way along the body is a quarter turn from its side.
+    spine.turn[i] = ((spine.nx[c] - spine.nx[a]) * spine.ny[i] - (spine.ny[c] - spine.ny[a]) * spine.nx[i]) / length;
+  }
+}
+
+/** Inside a tight turn a wide fin has less room, so it narrows there. Without this it folds over itself. */
+function narrowed(s: number, turn: number) {
+  return s / (1 + 1.3 * Math.max(0, s * turn));
+}
+
 /** Writes the whole koi into `out`, bent along the path that its head took. */
 export function bendKoi(path: Path, length: number, beat: number, out: Float32Array, warp?: Warp) {
   bendSpine(path, length, beat);
+  measureTurns();
   let o = 0;
   for (const { kind, columns, rows, side, shape } of PARTS) for (let i = 0; i <= columns; i++) for (let j = 0; j <= rows; j++) {
-    const u = i / columns, v = j / rows, [b, s] = shape(u, v, side, beat);
+    const u = i / columns, v = j / rows, [b, flat] = shape(u, v, side, beat);
     const at = clamp((b / REACH) * STEPS, 0, STEPS - 0.001), k = Math.floor(at), r = at - k;
+    const s = kind === TAIL ? narrowed(flat, mix(spine.turn[k], spine.turn[k + 1], r)) : flat;
     const nx = mix(spine.nx[k], spine.nx[k + 1], r), ny = mix(spine.ny[k], spine.ny[k + 1], r);
     let x = mix(spine.x[k], spine.x[k + 1], r) + nx * s * length, y = mix(spine.y[k], spine.y[k + 1], r) + ny * s * length;
     if (warp) [x, y] = warp(x, y, b, s);

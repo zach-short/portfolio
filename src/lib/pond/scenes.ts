@@ -1,7 +1,7 @@
 import { clamp, TAU, turnBetween, type Path, type Point } from './math';
 import type { Course } from './swim';
 
-export const SCENES = ['hero', 'launcher', 'windows', 'keyboard', 'phrases', 'dictation', 'agents', 'compare', 'local', 'finale'] as const;
+export const SCENES = ['hero', 'phrases', 'dictation', 'light', 'launcher', 'keyboard', 'windows', 'agents', 'local', 'compare', 'finale'] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export interface Box extends Point {
@@ -14,6 +14,8 @@ export interface Stage {
   height: number;
   /** What the koi of this scene swim around, in viewport pixels. */
   anchors: Box[];
+  /** Everything from the title of this scene to its last line. */
+  words?: Box;
 }
 
 /** An oval that a koi swims along. `x` and `y` are its centre. */
@@ -30,8 +32,6 @@ export interface Plan {
   pace: number;
   light: number;
   pond: Point;
-  /** One koi swims on the spot with its nose here, close to the viewer. */
-  near?: Point & { angle: number };
 }
 
 function around({ width: w, height: h }: Stage, cx: number, cy: number, rx: number, ry: number): Oval {
@@ -53,16 +53,24 @@ export function koiLength(stage: Stage) {
   return isTall(stage) ? Math.min(w * 0.8, h * 0.4) : Math.min(w * 0.37, h * 0.66);
 }
 
-function underPanes(stage: Stage, size: number): Plan {
-  const ovals = [0, 1].map((i) => {
-    const box = stage.anchors[i] ?? { x: stage.width / 2, y: stage.height / 2, width: stage.width, height: stage.height };
-    return { x: box.x, y: box.y, rx: box.width * 0.3, ry: box.height * 0.26 };
-  }) as [Oval, Oval];
-  const lengths = [0, 1].map((i) => {
-    const box = stage.anchors[i];
-    return box ? clamp(Math.min(box.width * 0.72, box.height * 0.78), size * 0.5, size) : size;
-  }) as [number, number];
-  return { ovals, lengths, paired: false, pace: 0.2, light: 0.95, pond: { x: stage.width / 2, y: stage.height * 0.5 } };
+function union(boxes: Box[]): Box | undefined {
+  if (!boxes.length) return;
+  const left = Math.min(...boxes.map(({ x, width }) => x - width / 2)), right = Math.max(...boxes.map(({ x, width }) => x + width / 2));
+  const top = Math.min(...boxes.map(({ y, height }) => y - height / 2)), bottom = Math.max(...boxes.map(({ y, height }) => y + height / 2));
+  return { x: (left + right) / 2, y: (top + bottom) / 2, width: right - left, height: bottom - top };
+}
+
+/** On a wide screen the koi swim under the glass and come out at its sides, clear of the title and the buttons. */
+function underGlass(stage: Stage, size: number): Plan {
+  const { width: w, height: h } = stage, glass = union(stage.anchors) ?? { x: w / 2, y: h / 2, width: w * 0.6, height: h * 0.5 };
+  const rx = clamp(glass.width / 2 + size * 0.3, w * 0.3, w * 0.45), ry = clamp(glass.height * 0.34, h * 0.13, h * 0.2);
+  return pairPlan(stage, { x: glass.x, y: glass.y, rx, ry }, size, { pace: 0.2 });
+}
+
+/** On a tall screen the words take the whole width, so the koi swim above the first line and below the last one. */
+function aroundWords(stage: Stage, size: number): Plan {
+  const { width: w, height: h } = stage, words = stage.words ?? { x: w / 2, y: h / 2, width: w, height: h * 0.6 };
+  return pairPlan(stage, { x: w / 2, y: words.y, rx: w * 0.66, ry: words.height / 2 + size * 0.27 }, size, { pace: 0.24 });
 }
 
 /** On a tall screen the koi circle between the header and the headline. */
@@ -78,35 +86,26 @@ function besidePhrase(stage: Stage, size: number): Plan {
   const { width: w, height: h } = stage, line = stage.anchors[0];
   const y = line ? clamp(line.y, h * 0.3, h * 0.7) : h / 2;
   const tall = isTall(stage);
-  const orange = tall ? { x: w * 0.9, y, rx: w * 0.3, ry: h * 0.2 } : { x: w * 0.84, y, rx: w * 0.12, ry: h * 0.24 };
-  const teal = tall ? around(stage, 0.1, 0.85, 0.3, 0.16) : around(stage, 0.14, 0.78, 0.13, 0.2);
-  return { ovals: [orange, teal], lengths: [size * 0.8, size * 0.72], paired: false, pace: 0.2, light: tall ? 0.85 : 0.9, pond: { x: w * 0.72, y } };
-}
-
-function closeUp(stage: Stage, size: number): Plan {
-  const { width: w, height: h } = stage, tall = isTall(stage);
-  const near = tall ? { x: w * 0.13, y: h * 0.2, angle: -2.96 } : { x: w * 0.53, y: h * 0.3, angle: -2.62 };
-  return {
-    ovals: [around(stage, 0.5, 0.5, 0.3, 0.3), around(stage, tall ? 1.9 : 0.2, tall ? 0.5 : 1.8, 0.2, 0.2)],
-    lengths: [tall ? w * 1.35 : Math.max(w * 0.74, h * 1.05), size], paired: false, pace: 0.16, light: 1, near,
-    pond: { x: w * (tall ? 0.5 : 0.66), y: h * (tall ? 0.24 : 0.5) },
-  };
+  const orange = tall ? { x: w * 1.02, y, rx: w * 0.2, ry: h * 0.2 } : { x: w * 0.84, y, rx: w * 0.12, ry: h * 0.24 };
+  const teal = tall ? { x: w * 1.04, y: y + h * 0.36, rx: w * 0.2, ry: h * 0.12 } : { x: w * 0.72, y: y + h * 0.1, rx: w * 0.14, ry: h * 0.3 };
+  return { ovals: [orange, teal], lengths: [size, size], paired: false, pace: 0.2, light: tall ? 0.85 : 0.9, pond: { x: w * 0.72, y } };
 }
 
 export function planScene(name: SceneName, stage: Stage): Plan {
-  const size = koiLength(stage), tall = isTall(stage);
+  const tall = isTall(stage), size = koiLength(stage) * 0.88;
   const box = stage.anchors[0];
   switch (name) {
-    case 'hero': return tall ? aboveWords(stage, size) : pairPlan(stage, around(stage, 0.5, 0.44, 0.44, 0.43), size);
-    case 'launcher': return pairPlan(stage, { x: stage.width / 2, y: box?.y ?? stage.height / 2, rx: stage.width * (tall ? 0.46 : 0.34), ry: stage.height * (tall ? 0.3 : 0.34) }, size, { pace: 0.2 });
-    case 'windows': return underPanes(stage, size);
-    case 'keyboard': return pairPlan(stage, { x: stage.width / 2, y: box?.y ?? stage.height * 0.6, rx: stage.width * (tall ? 0.5 : 0.36), ry: stage.height * 0.2 }, size * 0.95);
+    case 'hero': return tall ? aboveWords(stage, size) : pairPlan(stage, around(stage, 0.5, 0.44, 0.44, 0.43), size * 1.1);
+    case 'keyboard': return tall ? aroundWords(stage, size) : pairPlan(stage, { x: stage.width / 2, y: box?.y ?? stage.height * 0.6, rx: stage.width * 0.36, ry: stage.height * 0.17 }, size);
     case 'phrases': return besidePhrase(stage, size);
+    case 'launcher':
+    case 'windows':
+    case 'light':
     case 'compare':
-    case 'dictation': return pairPlan(stage, { x: stage.width / 2, y: box?.y ?? stage.height / 2, rx: stage.width * 0.42, ry: stage.height * (tall ? 0.33 : 0.36) }, size * 0.86, { pace: 0.2 });
-    case 'agents': return pairPlan(stage, around(stage, tall ? 0.7 : 0.8, tall ? 0.5 : 0.48, tall ? 0.34 : 0.16, 0.34), size * 0.86, { light: 0.95, pace: 0.2 });
-    case 'local': return closeUp(stage, size);
-    case 'finale': return pairPlan(stage, { x: box?.x ?? stage.width / 2, y: box?.y ?? stage.height * 0.4, rx: stage.width * 0.3, ry: stage.height * 0.28 }, size * 0.8);
+    case 'dictation': return tall ? aroundWords(stage, size) : underGlass(stage, size);
+    case 'agents': return pairPlan(stage, around(stage, tall ? 1 : 0.8, 0.46, tall ? 0.22 : 0.15, 0.32), size, { light: 0.95, pace: 0.2 });
+    case 'local': return pairPlan(stage, tall ? around(stage, 0.5, 0.25, 0.4, 0.15) : around(stage, 0.72, 0.5, 0.2, 0.32), size * 1.1, { pace: 0.2 });
+    case 'finale': return pairPlan(stage, { x: box?.x ?? stage.width / 2, y: box?.y ?? stage.height * 0.4, rx: stage.width * (tall ? 0.44 : 0.3), ry: stage.height * 0.24 }, size * 0.9);
   }
 }
 
