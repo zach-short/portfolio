@@ -7,7 +7,7 @@ const steps = [
   ['Put everything back'],
 ];
 const flights = [['6:10 AM', 'nonstop', '$612'], ['9:45 AM', 'one stop', '$488'], ['1:20 PM', 'one stop', '$455'], ['4:30 PM', 'nonstop', '$574'], ['10:05 PM', 'nonstop', '$531']];
-const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask Sam for dates', true], ['Book the hotel', false], ['Reserve a car', false], ['Pack the charger', false]];
+const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask Sam along', true], ['Book the hotel', false], ['Reserve a car', false], ['Pack the charger', false]];
 ---
 
 <section id="windows" class="windows feature" data-scene="windows">
@@ -55,7 +55,8 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   li em { margin-left: auto; color: var(--mist); font-style: normal; font-variant-numeric: tabular-nums; }
   .win header span { margin-left: 8px; }
   li { white-space: nowrap; }
-  @container (max-width: 300px) { li span { display: none; } }
+  /* A narrow window has room for the number or for the tick. */
+  @container (max-width: 300px) { li span, [data-step='3'] .tick { display: none; } }
   .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: clamp(12px, 3.4cqw, 26px) clamp(18px, 6cqw, 40px) clamp(10px, 2.6cqw, 20px); }
   h3 { margin: 0 0 0.55em; font-size: clamp(20px, 6.2cqw, 36px); font-weight: 600; font-stretch: 106%; line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
   .page p { max-width: 30em; margin-bottom: 0.7em; color: color-mix(in srgb, var(--foam) 80%, transparent); font-size: clamp(14px, 2.9cqw, 16px); }

@@ -94,16 +94,26 @@ export function triangles() {
 const REACH = 1.78, STEPS = 80;
 const spine = { x: new Float32Array(STEPS + 1), y: new Float32Array(STEPS + 1), nx: new Float32Array(STEPS + 1), ny: new Float32Array(STEPS + 1), turn: new Float32Array(STEPS + 1) };
 
+/** How far the body swings at `b`. It levels off toward the tip, without a step that would put a kink in the tail. */
+function swing(b: number) {
+  return 0.008 + (0.1 * b * b) / Math.sqrt(1 + (b / 1.25) ** 4);
+}
+
+/** How many steps to each side the direction is measured over. The tail is a wide veil, and it folds if it follows every bend. */
+function smoothing(b: number) {
+  return 1 + Math.round(11 * clamp((b - 0.8) / 0.4, 0, 1));
+}
+
 function bendSpine(path: Path, length: number, beat: number) {
   for (let i = 0; i <= STEPS; i++) {
     const b = (i / STEPS) * REACH, at = path(b * length), ahead = path(Math.max(0, b * length - 6)), behind = path(b * length + 6);
     const nx = behind.y - ahead.y, ny = ahead.x - behind.x, n = Math.hypot(nx, ny) || 1;
-    const sway = (0.008 + 0.1 * Math.min(1.3, b) ** 2) * Math.sin(beat - 5.2 * b) * length;
+    const sway = swing(b) * Math.sin(beat - 5.2 * b) * length;
     spine.x[i] = at.x + (nx / n) * sway;
     spine.y[i] = at.y + (ny / n) * sway;
   }
   for (let i = 0; i <= STEPS; i++) {
-    const a = Math.max(0, i - 1), c = Math.min(STEPS, i + 1);
+    const reach = smoothing((i / STEPS) * REACH), a = Math.max(0, i - reach), c = Math.min(STEPS, i + reach);
     const nx = spine.y[c] - spine.y[a], ny = spine.x[a] - spine.x[c], n = Math.hypot(nx, ny) || 1;
     spine.nx[i] = nx / n;
     spine.ny[i] = ny / n;

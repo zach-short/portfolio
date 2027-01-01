@@ -1,22 +1,28 @@
 ---
-// Skydive's side comes from OpenAI: help.openai.com/en/articles/20001745 and learn.chatgpt.com/docs/features/skydive.
-// Raycast's comes from raycast.com/pricing and Spotlight's from support.apple.com/guide/mac-help.
+// Skydive's side comes from OpenAI: openai.com/index/meet-skydive, help.openai.com/en/articles/20001745 and the Pro tiers in
+// help.openai.com/en/articles/9793128. OpenAI publishes no memory figure for it, so there is no such row.
+// Raycast's comes from raycast.com, raycast.com/pricing and its blog post of 14 May 2026. The changelog reports lower memory after
+// that, without a new figure. Its pages say "macOS Tahoe", which is macOS 26.
+// Spotlight's comes from support.apple.com/guide/mac-help.
+// Flynn and Raycast both need Apple silicon, so their row names only the system.
 // Flynn's comes from docs/VOICE-RESULTS.md and docs/SCREEN-CONTROL.md in the Flynn repository.
 // Read the pages again before you change the date.
 const checked = 'January 1, 2027';
+/** One value after the name and Flynn's own stands for all the plans of the other app. */
 const rivals = [
   {
     name: 'Skydive',
     about: 'Skydive lets ChatGPT operate your Mac. I built Flynn to do many of the same things with far less.',
     plans: ['Skydive'],
     rows: [
-      ['Memory', 'About 100 MB, plus the speech model', 'OpenAI gives no figure'],
-      ['Needs', 'macOS 14 and Apple silicon', 'macOS 26 and ChatGPT Pro or Business Premium'],
-      ['To find a button', 'Reads the names in the window', 'Watches live video of your screen'],
-      ['While it listens', 'No usage limit', 'Counts toward your ChatGPT allowance'],
-      ['Best for', 'Quick commands, up to three at a time', 'Longer tasks that it works through by itself'],
+      ['Price', 'Free', 'From $100 a month, with ChatGPT Pro'],
+      ['Use each week', 'No limit', 'About 5 hours on the $100 plan, 25 on the $500 plan'],
+      ['Needs', 'macOS 14 and Apple silicon', 'macOS 26'],
+      ['Your voice', 'Recognized on your Mac', 'Streamed to OpenAI'],
+      ['Your screen', 'Reads the names in the window', 'Sends live video of the whole desktop'],
+      ['Best for', 'Quick commands, up to three at a time', 'Longer tasks that it does by itself'],
     ],
-    source: { label: 'OpenAI', href: 'https://help.openai.com/en/articles/20001745' },
+    sources: [['OpenAI', 'https://openai.com/index/meet-skydive/'], ['its help pages', 'https://help.openai.com/en/articles/20001745']],
   },
   {
     name: 'Spotlight',
@@ -29,7 +35,7 @@ const rivals = [
       ['Your own window sizes', 'Included', 'Not included'],
       ['Clipboard history', '50 copies, or no limit', '7 days at most'],
     ],
-    source: { label: 'Apple Support', href: 'https://support.apple.com/guide/mac-help/spotlight-settings-on-mac-mchl54d95e8a/mac' },
+    sources: [['Apple Support', 'https://support.apple.com/guide/mac-help/spotlight-settings-on-mac-mchl54d95e8a/mac']],
   },
   {
     name: 'Raycast',
@@ -37,12 +43,13 @@ const rivals = [
     plans: ['Raycast Free', 'Raycast Pro'],
     rows: [
       ['Price', 'Free', 'Free', '$10 a month'],
-      ['Dictation', 'No word limit', '2,000 words', 'No word limit'],
+      ['Memory', 'About 100 MB, plus the speech model', '350–450 MB in May 2026, lower since'],
+      ['Needs', 'macOS 14', 'macOS 26'],
+      ['Dictation', 'No word limit', '2,000 words in total', 'No word limit'],
       ['AI', 'Apple Intelligence or ChatGPT', 'Not included', '500 credits a month'],
-      ['Your own window sizes', 'Included', 'Not included', 'Included'],
       ['Clipboard history', '50 copies, or no limit', '3 months', 'No limit'],
     ],
-    source: { label: 'raycast.com/pricing', href: 'https://www.raycast.com/pricing' },
+    sources: [['Raycast’s pricing', 'https://www.raycast.com/pricing'], ['its blog', 'https://www.raycast.com/blog/a-technical-deep-dive-into-the-new-raycast']],
   },
 ];
 const off = (i: number) => (i > 0 ? '' : undefined);
@@ -60,11 +67,11 @@ const off = (i: number) => (i > 0 ? '' : undefined);
     {rivals.map(({ plans, rows }, i) => (
       <table data-rival data-off={off(i)}>
         <thead><tr><td></td>{['Flynn', ...plans].map((plan) => <th scope="col">{plan}</th>)}</tr></thead>
-        <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell, c) => <td colspan={c === 1 && cells.length === 2 && plans.length === 2 ? 2 : undefined}>{cell}</td>)}</tr>)}</tbody>
       </table>
     ))}
   </div>
-  <div class="captions sources" data-quiet>{rivals.map(({ source }, i) => <p data-source data-off={off(i)}>From <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a> on {checked}</p>)}</div>
+  <div class="captions sources" data-quiet>{rivals.map(({ sources }, i) => <p data-source data-off={off(i)}>From {sources.map(([label, href], s) => <>{s > 0 && ' and '}<a href={href} target="_blank" rel="noopener noreferrer">{label}</a></>)} on {checked}</p>)}</div>
 </section>
 
 <style>
@@ -77,7 +84,7 @@ const off = (i: number) => (i > 0 ? '' : undefined);
   /* The tables lie on each other, so the glass keeps its size when the table changes. */
   table { grid-area: 1 / 1; width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
   table[data-off] { opacity: 0; visibility: hidden; }
-  th, td { padding: clamp(13px, 2vh, 19px) 16px; color: var(--mist); font-weight: 400; line-height: 1.35; vertical-align: baseline; text-wrap: pretty; }
+  th, td { padding: clamp(11px, 1.75vh, 18px) 16px; color: var(--mist); font-weight: 400; line-height: 1.35; vertical-align: baseline; text-wrap: pretty; }
   tr > :first-child { width: 25%; padding-left: 32px; }
   tr > :last-child { padding-right: 32px; }
   thead th { padding-top: 24px; font-size: var(--text-l); font-weight: 600; }
@@ -94,10 +101,11 @@ const off = (i: number) => (i > 0 ? '' : undefined);
     table { display: grid; grid-template-rows: auto 1fr; }
     thead { display: block; }
     tbody { display: grid; }
-    tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; gap: 3px 16px; padding: 12px 20px; }
+    tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; gap: 2px 14px; padding: 10px 20px; }
     thead tr > *, tbody tr > * { padding: 0; }
     tbody tr > :first-child { grid-column: 1 / -1; width: auto; font-size: 14px; }
     tbody td { grid-row: 2; font-size: 16px; }
+    td[colspan] { grid-column: span 2; }
     thead td { display: none; }
     thead tr { padding-top: 18px; }
   }

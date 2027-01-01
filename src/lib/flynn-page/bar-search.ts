@@ -65,10 +65,10 @@ function findApps(typed: string): Finding[] {
   ];
 }
 
-/** The commands that fit, and after a full command the others of its kind. */
+/** The commands that fit. When only one does, the others of its kind follow, so the list is not almost empty. */
 function findCommands(typed: string): Finding[] {
-  const fitting = commands.filter(([name]) => fits(name, typed)), [whole] = fitting.filter(([name]) => name.toLowerCase() === typed);
-  const alike = whole ? commands.filter((one) => one !== whole && one[1] === whole[1]) : [];
+  const fitting = commands.filter(([name]) => fits(name, typed)), whole = fitting.find(([name]) => name.toLowerCase() === typed), [chosen] = whole ? [whole] : fitting.length === 1 ? fitting : [];
+  const alike = chosen ? commands.filter((one) => one !== chosen && one[1] === chosen[1]) : [];
   return [...fitting, ...alike].map(([name, glyph, kind, does]) => ({ name, glyph, kind, does }));
 }
 
