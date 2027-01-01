@@ -4,6 +4,30 @@ import { join } from 'node:path';
 import { requireThat } from './refusal.mjs';
 import { copySiteFiles } from './site-files.mjs';
 
+const CHECKED_SETTINGS = [
+  'name',
+  'main',
+  'routes',
+  'compatibility_date',
+  'compatibility_flags',
+  'observability',
+  'assets',
+  'kv_namespaces',
+];
+const BUILD_ONLY_SETTINGS = [
+  'configPath',
+  'userConfigPath',
+  'topLevelName',
+  'definedEnvironments',
+  'jsx_factory',
+  'jsx_fragment',
+  'rules',
+  'python_modules',
+  'previews',
+  'dev',
+  'no_bundle',
+];
+const KNOWN_SETTINGS = new Set([...CHECKED_SETTINGS, ...BUILD_ONLY_SETTINGS]);
 const VERSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export function versionTag(sha) {
@@ -14,6 +38,7 @@ export function productionConfig(generated, settings) {
   const { cloudflare } = settings;
   requireThat(generated.name === cloudflare.productionWorker, 'The build names a different Worker.');
   requireThat(generated.main === 'entry.mjs', 'The build has a different entry file.');
+  requireNoOtherSettings(generated);
   requireSameDomains(generated.routes ?? [], cloudflare.customDomains);
   return {
     name: cloudflare.productionWorker,
@@ -27,6 +52,16 @@ export function productionConfig(generated, settings) {
     assets: productionAssets(generated.assets, cloudflare),
     kv_namespaces: productionNamespaces(generated.kv_namespaces ?? [], cloudflare.kvNamespaces),
   };
+}
+
+function requireNoOtherSettings(generated) {
+  const added = Object.keys(generated).find((key) => !KNOWN_SETTINGS.has(key) && !isEmpty(generated[key]));
+  requireThat(!added, `The build adds the Worker setting ${added}. Publish this change by hand.`);
+}
+
+function isEmpty(value) {
+  if (value === null || value === undefined) return true;
+  return typeof value === 'object' && Object.values(value).every(isEmpty);
 }
 
 function requireSameDomains(routes, customDomains) {
@@ -61,6 +96,7 @@ function productionAssets(assets, cloudflare) {
 }
 
 function productionNamespaces(namespaces, known) {
+  requireThat(namespaces.length === Object.keys(known).length, 'The build adds or removes a stored data binding.');
   return namespaces.map(({ binding, id }) => {
     const expected = Object.hasOwn(known, binding) && (known[binding] ?? undefined) === id;
     requireThat(expected, 'The build changes the stored data bindings. Change bindings by hand.');
