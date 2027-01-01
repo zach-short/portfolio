@@ -73,10 +73,10 @@ function aroundWords(stage: Stage, size: number): Plan {
   return pairPlan(stage, { x: w / 2, y: words.y, rx: w * 0.66, ry: words.height / 2 + size * 0.27 }, size, { pace: 0.24 });
 }
 
-/** On a tall screen the koi circle between the header and the headline. */
+/** On a tall screen the koi circle between the top of the screen and the headline. */
 function aboveWords(stage: Stage, size: number): Plan {
   const { width: w, height: h } = stage, words = stage.anchors[0];
-  const top = Math.min(70, h * 0.09), room = (words ? words.y - words.height / 2 : h * 0.45) - top;
+  const top = Math.min(28, h * 0.04), room = (words ? words.y - words.height / 2 : h * 0.45) - top;
   if (room < h * 0.15) return pairPlan(stage, around(stage, 0.5, 0.5, 0.46, 0.38), size * 0.8);
   const length = clamp(room * 0.98, size * 0.5, size * 0.82);
   return pairPlan(stage, { x: w / 2, y: top + room * 0.5, rx: Math.min(w * 0.36, room * 0.5), ry: room * 0.29 }, length);

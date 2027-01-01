@@ -1,37 +1,31 @@
 ---
-import Mark from './mark.astro';
-
 const links = [['#commands', 'Voice'], ['#light', 'Lightweight'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#dictation', 'Dictation'], ['#compare', 'Compare']];
 ---
 
 <header class="top">
-  <a class="home" href="/">Zach Short</a>
   <nav aria-label="Flynn">
-    <a class="brand" href="#top"><Mark />Flynn</a>
     {links.map(([href, label]) => <a class="link" href={href}>{label}</a>)}
   </nav>
   <a class="get" href="#download">Download</a>
 </header>
 
 <style>
-  .top { position: fixed; z-index: 5; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--gutter); pointer-events: none; }
+  .top { position: fixed; z-index: 5; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 84px; padding: 18px var(--gutter); pointer-events: none; }
   /* The page scrolls under the header, so the water gets darker there. */
   .top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -28px; background: linear-gradient(color-mix(in srgb, var(--abyss) 97%, transparent) 58%, transparent); opacity: 0; transition: opacity 0.4s; }
   :global(.flynn[data-now]:not([data-now='hero'])) .top::before { opacity: 1; }
   .top > * { pointer-events: auto; }
   a { font-size: 15px; font-weight: 500; }
   a:hover { text-decoration: none; color: var(--foam); }
-  .home { justify-self: start; white-space: nowrap; padding: 10px 0; color: var(--mist); }
-  nav { display: flex; align-items: center; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--abyss) 55%, transparent); box-shadow: inset 0 0 0 1px var(--rim-soft); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  nav { grid-column: 2; display: flex; align-items: center; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--abyss) 55%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   nav a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; }
   .link { color: var(--mist); transition: color 0.2s; }
-  .brand { gap: 9px; padding-left: 16px; font-weight: 600; }
-  .brand :global(svg) { flex: none; width: 25px; }
-  .get { letter-spacing: -0.012em; font-stretch: 104%; font-weight: 600; justify-self: end; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: color-mix(in srgb, var(--foam) 16%, transparent); box-shadow: inset 0 0 0 1px var(--rim-soft); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.2s; }
+  .get { grid-column: 3; letter-spacing: -0.012em; font-stretch: 104%; font-weight: 600; justify-self: end; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: color-mix(in srgb, var(--foam) 16%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.2s; }
   .get:hover { background: var(--foam); color: var(--abyss); }
   /* The first and the last screen have their own download button. */
   .get { transition: color 0.2s, background-color 0.2s, opacity 0.3s, visibility 0.3s; }
   :global(.flynn:is(:not([data-now]), [data-now='hero'], [data-now='finale'])) .get { opacity: 0; visibility: hidden; }
-  @media (max-width: 900px) { nav .link { display: none; } nav .brand { padding-right: 18px; } }
-  @media (max-width: 480px) { .top { padding-block: 12px; } .home { font-size: 14px; } }
+  /* A small screen has no room for the links, so only the button floats over the page. */
+  @media (max-width: 900px) { nav, .top::before { display: none; } .get { background: var(--foam); color: var(--abyss); } }
+  @media (max-width: 480px) { .top { min-height: 0; padding-block: 12px; } }
 </style>

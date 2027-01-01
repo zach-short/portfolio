@@ -84,13 +84,11 @@ void main(){
  for(int i=0;i<10;i++){if(rip[i].w<=0.)continue;vec2 v=p-rip[i].xy;float r=length(v)+.01,a=rip[i].z;
   float R=270.*log(1.+a*1.5),w=22.+a*30.,x=(r-R)/w,e=exp(-x*x)*rip[i].w*pow(max(0.,1.-a/2.8),2.),s=sin(x*2.6+.6)*e*smoothstep(0.,.3,a);d+=v/r*s;crest+=s;}
  // clear sheets of glass on the surface
- vec2 lens=vec2(0.);float gl=0.,inside=0.;
- for(int i=0;i<3;i++){if(pane[i].z<=0.)continue;float b=box(p,pane[i],min(corner,pane[i].w));if(b<1.){float dx=box(p+vec2(1.,0.),pane[i],min(corner,pane[i].w))-box(p-vec2(1.,0.),pane[i],min(corner,pane[i].w)),dy=box(p+vec2(0.,1.),pane[i],min(corner,pane[i].w))-box(p-vec2(0.,1.),pane[i],min(corner,pane[i].w));
-   vec2 nn=normalize(vec2(dx,dy)+1e-5);float near=clamp(1.+b/34.,0.,1.);lens=-nn*near*near*near*52.*glass;float lt=dot(nn,normalize(vec2(-.5,-.8)));
-   gl=(smoothstep(-2.2,-.6,b)*(.34+.5*max(0.,lt)+.22*max(0.,-lt))+near*near*near*.10)*smoothstep(1.,0.,b)*glass;inside=smoothstep(1.,-1.,b)*glass;}}
+ float inside=0.;
+ for(int i=0;i<3;i++){if(pane[i].z<=0.)continue;float b=box(p,pane[i],min(corner,pane[i].w));if(b<1.)inside=smoothstep(1.,-1.,b)*glass;}
  vec2 q=(p+drift)*.0052;
  vec2 sway=vec2(sin(q.y*2.3+t*.55)+.5*sin(q.y*5.1-q.x*2.+t*.8),cos(q.x*2.1-t*.47)+.5*cos(q.x*4.7+q.y*1.7+t*.7));
- vec2 w=d*19.+sway*1.9*calm+lens;
+ vec2 w=d*19.+sway*1.9*calm;
  float unit=clamp(min(size.x*.9,size.y*1.15),420.,1250.),fr=length((p-pond)*vec2(.78,1.))/unit;
  vec3 c=mix(vec3(.034,.315,.375),vec3(.02,.155,.235),smoothstep(0.,.42,fr));
  c=mix(c,vec3(.012,.055,.105),smoothstep(.3,.85,fr));c=mix(c,vec3(.01,.028,.06),smoothstep(.7,1.3,fr));
@@ -114,7 +112,7 @@ void main(){
  k.rgb*=.90+.62*light*(.25+.75*lit)+.10*lit;
  c=c*(1.-k.a)+k.rgb;
  c+=vec3(.62,.95,.95)*max(0.,crest)*.24;c*=1.+min(0.,crest)*.28;
- c=mix(c,mix(c*1.10,c*.60+vec3(.004,.030,.040),frost)+vec3(.006,.022,.026),inside);c+=vec3(.75,1.,.98)*gl;
+ c=mix(c,mix(c*1.10,c*.60+vec3(.004,.030,.040),frost)+vec3(.014,.034,.042),inside);
  c*=dim;
  c=mix(c,c*c*(3.-2.*c),.22);
  float g=fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453);

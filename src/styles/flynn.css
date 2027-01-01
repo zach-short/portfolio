@@ -15,7 +15,6 @@
   --close: #FF5F57;
   --shrink: #FEBC2E;
   --grow: #28C840;
-  --rim: color-mix(in srgb, var(--foam) 22%, transparent);
   --rim-soft: color-mix(in srgb, var(--foam) 12%, transparent);
   --pane: color-mix(in srgb, var(--abyss) 46%, transparent);
   --veil: color-mix(in srgb, var(--abyss) 62%, transparent);
@@ -62,7 +61,7 @@
 
 .flynn .steps {
   display: flex; gap: 2px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
-  background: var(--veil); box-shadow: inset 0 0 0 1px var(--rim-soft); position: relative;
+  background: var(--veil); position: relative;
 }
 .flynn .steps::-webkit-scrollbar { display: none; }
 .flynn .steps button {
@@ -72,7 +71,7 @@
 }
 .flynn .steps button:hover { color: var(--foam); }
 .flynn .steps [aria-pressed='true'] { color: var(--foam); }
-.flynn .steps:not([data-thumb]) [aria-pressed='true'], .flynn .steps[data-thumb]::before { background: linear-gradient(color-mix(in srgb, var(--foam) 24%, transparent), color-mix(in srgb, var(--foam) 13%, transparent)); box-shadow: inset 0 1px 0 var(--rim), 0 6px 18px -6px color-mix(in srgb, var(--abyss) 80%, transparent); }
+.flynn .steps:not([data-thumb]) [aria-pressed='true'], .flynn .steps[data-thumb]::before { background: color-mix(in srgb, var(--foam) 17%, transparent); }
 /* One highlight moves from step to step, so the eye can follow the change. */
 .flynn .steps[data-thumb]::before { content: ''; position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); border-radius: 20px; transition: transform 0.5s var(--swift), width 0.5s var(--swift); }
 .flynn .steps button { position: relative; }
@@ -102,6 +101,6 @@
 @media (max-width: 640px) {
   .flynn .steps { justify-content: safe center; gap: 8px; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter); border-radius: 0; background: none; box-shadow: none; }
   .flynn .steps[data-thumb]::before { display: none; }
-  .flynn .steps button { padding: 0 17px; background: var(--veil); box-shadow: inset 0 0 0 1px var(--rim-soft); font-size: 15px; }
-  .flynn .steps [aria-pressed='true'], .flynn .steps:not([data-thumb]) [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); box-shadow: inset 0 0 0 1px var(--rim); }
+  .flynn .steps button { padding: 0 17px; background: var(--veil); font-size: 15px; }
+  .flynn .steps [aria-pressed='true'], .flynn .steps:not([data-thumb]) [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); }
 }

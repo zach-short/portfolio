@@ -47,7 +47,7 @@ const keys = [['Talk', '⌃', '⌥', 'Space'], ['Ask AI', '⌘', 'Return']];
   .launcher { display: grid; gap: clamp(24px, 3.8vh, 44px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
   .intro { display: grid; justify-items: center; text-align: center; }
   .bar { background: color-mix(in srgb, var(--abyss) 38%, transparent); display: grid; grid-template-columns: minmax(0, 1fr); width: min(780px, 100%); border-radius: 28px; }
-  :global([data-flat]) .bar { background: var(--pane); box-shadow: inset 0 0 0 1px var(--rim); }
+  :global([data-flat]) .bar { background: var(--pane); }
   .search { grid-area: 1 / 1; min-width: 0; }
   .search[data-off] { opacity: 0; visibility: hidden; }
   .typed { overflow: hidden; display: flex; align-items: center; height: 84px; padding: 0 30px; border-bottom: 1px solid var(--rim-soft); font-size: clamp(20px, 1rem + 1vw, 29px); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }

@@ -45,7 +45,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   .win { background: color-mix(in srgb, var(--abyss) 52%, transparent); position: absolute; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; container-type: inline-size; transition: left 0.9s var(--swift), top 0.9s var(--swift), width 0.9s var(--swift), height 0.9s var(--swift); }
   .chrome { left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
   .notes { left: var(--nx); top: var(--ny); width: var(--nw); height: var(--nh); z-index: 1; }
-  :global([data-flat]) .win { background: var(--pane); box-shadow: inset 0 0 0 1px var(--rim); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  :global([data-flat]) .win { background: var(--pane); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
   .win header { display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 20px 22px 0; color: var(--mist); font-size: var(--text-s); font-weight: 500; }
   .win header i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
   .win header i:nth-child(2) { background: var(--shrink); }

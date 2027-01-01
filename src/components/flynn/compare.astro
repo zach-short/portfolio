@@ -31,7 +31,6 @@ const rows = [
   .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vh, 32px); align-content: center; width: min(1240px, 100%); min-height: 90vh; margin-inline: auto; padding: 10vh var(--gutter); }
   @media (min-width: 1320px) { .compare { padding-inline: 0; } }
   .sheet { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
-  :global([data-flat]) .sheet { box-shadow: inset 0 0 0 1px var(--rim); }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
   th, td { padding: clamp(12px, 1.9vh, 18px) 16px; color: var(--mist); font-weight: 400; vertical-align: baseline; }
   tr > :first-child { width: 20%; padding-left: 32px; }
