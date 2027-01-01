@@ -1,7 +1,6 @@
 ---
 // The states are in the markup and `showRelease` shows one of them. No state links to the releases,
 // which do not exist before the first one.
-import Ring from './ring.astro';
 ---
 
 <div class="download" data-download>
@@ -10,7 +9,6 @@ import Ring from './ring.astro';
       <path class="arrow" d="M12 3v12m-5-5 5 5 5-5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
     </svg>
     Download for Mac
-    <Ring corner={28} distance={5} reach={19} />
   </a>
   <p class="line" data-when="soon" hidden>Flynn is in development. The download will be here.</p>
   <p class="line" data-when="error" hidden>The download did not load. Reload the page to try again.</p>
@@ -20,14 +18,14 @@ import Ring from './ring.astro';
 <style>
   .download { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; max-width: min(420px, 100%); margin-inline: auto; }
   .button {
-    position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 56px; margin: 5px; padding: 0 30px 0 27px; border-radius: 999px;
+    position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 56px; padding: 0 30px 0 27px; border-radius: 999px;
     background: linear-gradient(#FFFFFF, color-mix(in srgb, var(--foam) 82%, var(--teal))); color: var(--abyss);
     font-size: 18px; font-weight: 640; font-stretch: 106%; letter-spacing: -0.022em; text-decoration: none;
     box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -10px 18px -10px color-mix(in srgb, var(--teal) 55%, transparent), 0 14px 44px -6px color-mix(in srgb, var(--abyss) 70%, transparent);
-    transition: box-shadow 0.4s, transform 0.35s var(--swift);
+    transition: transform 0.35s var(--swift);
   }
   .flynn a.button { color: var(--abyss); }
-  .button:hover { transform: translateY(-1px); text-decoration: none; box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -14px 22px -10px color-mix(in srgb, var(--teal) 75%, transparent), -18px 8px 54px -8px color-mix(in srgb, var(--teal) 62%, transparent), 18px 8px 54px -8px color-mix(in srgb, var(--orange) 50%, transparent); }
+  .button:hover { transform: translateY(-1px); text-decoration: none; background: #FFFFFF; }
   .button:active { transform: scale(0.975); transition-duration: 0.1s; }
   .arrow { transition: transform 0.35s var(--swift); }
   .button:hover .arrow { transform: translateY(2.5px); }

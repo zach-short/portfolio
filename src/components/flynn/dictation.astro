@@ -1,6 +1,4 @@
 ---
-import Ring from './ring.astro';
-
 const steps = [
   { say: 'Type lunch is at noon Friday', text: 'Lunch is at noon Friday' },
   { say: 'Flynn, change noon to one', text: 'Lunch is at <mark>one</mark> Friday' },
@@ -16,7 +14,6 @@ const steps = [
     <div class="captions">
       {steps.map(({ text }, i) => <p class="draft" data-draft data-off={i > 0 ? '' : undefined}><Fragment set:html={text} /><i></i></p>)}
     </div>
-    <Ring corner={28} reach={12} />
   </div>
   <div class="controls" data-quiet>
     <div class="steps" data-steps role="group" aria-label="Spoken edits">
@@ -26,9 +23,7 @@ const steps = [
 </section>
 
 <style>
-  .message > :global(.ring) { --lap: 5s; opacity: 0; visibility: hidden; }
-  :global(.flynn[data-now='dictation']) .message > :global(.ring) { opacity: 1; visibility: visible; }
-  .message { position: relative; border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
+  .message { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
   :global([data-flat]) .message { box-shadow: inset 0 0 0 1px var(--rim); }
   .to { padding: 20px 32px; border-bottom: 1px solid var(--rim-soft); color: var(--mist); }
   .to b { color: var(--foam); font-weight: 500; }
