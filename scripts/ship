@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OWNER='zach-short'
+OWNER_ID=142799236
+
+usage() {
+  cat <<'EOF'
+usage: ship <project> [branch | pull request | link]   make a preview
+       ship <project> publish <full commit>            ask to publish a previewed version
+       ship <project> rollback [full commit]           ask to put back an earlier version
+       ship <project> setup                            make the protected environments (one time)
+
+projects: portfolio, emoney, lore, buy-in, farm
+
+Publish and rollback stop for your approval on GitHub.
+EOF
+}
+
+fail() {
+  echo "ship: $1" >&2
+  exit 1
+}
+
+repository_for() {
+  case "$1" in
+    portfolio | emoney | lore | buy-in) echo "$OWNER/$1" ;;
+    farm) echo "$OWNER/S.H.O.R.T.-Farms" ;;
+    *) fail "unknown project $1" ;;
+  esac
+}
+
+start_release() {
+  local repository=$1 action=$2 version=$3 url
+  url="$(gh workflow run release.yml --repo "$repository" --ref main \
+    --raw-field "action=$action" --raw-field "version=$version" | grep -Eo 'https://github.com/[^ ]+/actions/runs/[0-9]+' | head -n 1)"
+  echo "${url:-https://github.com/$repository/actions/workflows/release.yml}"
+}
+
+preview() {
+  local repository=$1 version=$2 url run sha
+  url="$(start_release "$repository" preview "$version")"
+  echo "Building: $url"
+  run="${url##*/}"
+  [[ "$run" =~ ^[0-9]+$ ]] || return 0
+  gh run watch "$run" --repo "$repository" --exit-status >/dev/null || fail "the preview stopped. Open $url"
+  show_preview "$repository" "$run"
+}
+
+show_preview() {
+  local repository=$1 run=$2
+  gh api "repos/$repository/deployments?environment=release-preview&task=release&per_page=20" \
+    --jq ".[] | select(.payload.run_id == $run) | [.id, .sha] | @tsv" | while IFS=$'\t' read -r id sha; do
+    echo "Preview: $(gh api "repos/$repository/deployments/$id/statuses" --jq '.[0].environment_url')"
+    echo "Commit:  $sha"
+  done
+}
+
+request_approval() {
+  local repository=$1 action=$2 version=$3
+  echo "Check and approve: $(start_release "$repository" "$action" "$version")"
+}
+
+publish() {
+  [[ "$2" =~ ^[0-9a-f]{40}$ ]] || fail 'publish needs the full commit from the preview'
+  request_approval "$1" production "$2"
+}
+
+rollback() {
+  [[ -z "$2" || "$2" =~ ^[0-9a-f]{40}$ ]] || fail 'rollback takes a full commit or nothing'
+  request_approval "$1" rollback "$2"
+}
+
+allow_main_only() {
+  local repository=$1 environment=$2 reviewers=$3 policies
+  gh api --method PUT "repos/$repository/environments/$environment" --input - --silent <<EOF
+{"reviewers": $reviewers, "prevent_self_review": false,
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+  policies="repos/$repository/environments/$environment/deployment-branch-policies"
+  if [[ "$(gh api "$policies" --jq '[.branch_policies[].name] | join(",")')" != 'main' ]]; then
+    gh api --method POST "$policies" --raw-field name=main --raw-field type=branch --silent
+  fi
+}
+
+setup() {
+  local repository=$1 project=$2
+  allow_main_only "$repository" production "[{\"type\": \"User\", \"id\": $OWNER_ID}]"
+  echo 'production: main only, with your approval'
+  [[ "$project" == portfolio ]] || return 0
+  allow_main_only "$repository" preview '[]'
+  echo 'preview: main only'
+  echo 'Paste the token for the portfolio-preview Worker.'
+  gh secret set CLOUDFLARE_PREVIEW_TOKEN --env preview --repo "$repository"
+  echo 'Paste the token for the zacharyshort-com Worker.'
+  gh secret set CLOUDFLARE_PRODUCTION_TOKEN --env production --repo "$repository"
+}
+
+main() {
+  case "${1:-help}" in help | -h | --help) usage; return ;; esac
+  local project=$1 repository
+  repository="$(repository_for "$project")"
+  case "${2:-}" in
+    publish) publish "$repository" "${3:-}" ;;
+    rollback) rollback "$repository" "${3:-}" ;;
+    setup) setup "$repository" "$project" ;;
+    *) preview "$repository" "${2:-}" ;;
+  esac
+}
+
+main "$@"

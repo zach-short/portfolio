@@ -66,12 +66,12 @@ bunx wrangler dev -c dist/server/wrangler.json --port 8788 --persist-to ./.wrang
 
 ## How it ships
 
-Merged is not shipped. There is no CI and no deploy workflow. `.github/` does not exist.
+Merged is not shipped. A push does not deploy. `docs/release.md` describes the manual release workflow.
 Verified 2026-09-16 with `bunx wrangler pages project list`: the Pages project was not wired to
 the GitHub repo (`Git Provider: No`), so pushing has never published this site. That was an
 open worry from 2026-09-15 and it is now closed.
 
-A deploy is a person running `bun run deploy`, which is now `wrangler deploy`. `bunx wrangler
+A person can also deploy by hand with `bun run deploy`, which is now `wrangler deploy`. `bunx wrangler
 whoami` returns an authenticated OAuth token with `workers (write)`, so that command from this
 machine publishes for real. The token must belong to the account that owns the Worker,
 `29c95ba6869e6c4cf5e070ff6979b795`. On 2026-12-07 wrangler was logged in to the US DEED account

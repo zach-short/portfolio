@@ -1,0 +1,18 @@
+{
+  "repository": "zach-short/portfolio",
+  "defaultBranch": "main",
+  "owner": { "login": "zach-short", "id": 142799236 },
+  "previewDays": 7,
+  "cloudflare": {
+    "accountId": "29c95ba6869e6c4cf5e070ff6979b795",
+    "previewWorker": "portfolio-preview",
+    "productionWorker": "zacharyshort-com",
+    "productionUrl": "https://www.zacharyshort.com/",
+    "htmlHandling": "drop-trailing-slash",
+    "notFoundHandling": "404-page",
+    "compatibilityDate": "2026-09-15",
+    "observability": true,
+    "kvNamespaces": { "PROFILES": "d518d59067aa4b5485e467acaa52c5fa", "SESSION": null },
+    "customDomains": ["zacharyshort.com", "www.zacharyshort.com"]
+  }
+}

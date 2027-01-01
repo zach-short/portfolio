@@ -1,0 +1,159 @@
+name: Release
+run-name: ${{ inputs.action }} ${{ inputs.version || 'main' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [preview, production, rollback]
+        default: preview
+      version:
+        description: Preview takes a branch, pull request number or link. Production takes the full commit from the preview page. Rollback can stay empty.
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.action == 'preview' && github.run_id || 'production' }}
+
+env:
+  RELEASE_ACTION: ${{ inputs.action }}
+  RELEASE_VERSION: ${{ inputs.version }}
+
+jobs:
+  resolve:
+    name: Find the version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      deployments: read
+      pull-requests: read
+      statuses: read
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      source: ${{ steps.resolve.outputs.source }}
+      preview_run_id: ${{ steps.resolve.outputs.preview_run_id }}
+      artifact_id: ${{ steps.resolve.outputs.artifact_id }}
+      target: ${{ steps.resolve.outputs.target }}
+      live: ${{ steps.resolve.outputs.live }}
+    steps:
+      - &tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/release
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: resolve
+        run: node .github/release/cli.mjs resolve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  build:
+    name: Build
+    needs: resolve
+    if: inputs.action == 'preview'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-build.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  preview:
+    name: Preview ${{ needs.resolve.outputs.sha }} artifact ${{ needs.build.outputs.artifact_id }}
+    needs: [resolve, build]
+    if: inputs.action == 'preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: preview
+      url: ${{ steps.publish.outputs.url }}
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - *tools
+      - *node
+      - &wrangler
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/build
+      - id: publish
+        run: node .github/release/cli.mjs preview
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_TOKEN }}
+          RELEASE_BUILD: ${{ runner.temp }}/build
+          RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
+          RELEASE_SOURCE: ${{ needs.resolve.outputs.source }}
+
+  production:
+    name: Publish ${{ needs.resolve.outputs.sha }}
+    needs: resolve
+    if: inputs.action == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ steps.publish.outputs.url }}
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - *tools
+      - *node
+      - *wrangler
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.resolve.outputs.artifact_id }}
+          run-id: ${{ needs.resolve.outputs.preview_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/build
+      - id: publish
+        run: node .github/release/cli.mjs production
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_TOKEN }}
+          RELEASE_BUILD: ${{ runner.temp }}/build
+          RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
+          RELEASE_ARTIFACT_ID: ${{ needs.resolve.outputs.artifact_id }}
+
+  rollback:
+    name: Roll back to ${{ needs.resolve.outputs.sha || needs.resolve.outputs.target }}
+    needs: resolve
+    if: inputs.action == 'rollback'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ steps.publish.outputs.url }}
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - *tools
+      - *node
+      - *wrangler
+      - id: publish
+        run: node .github/release/cli.mjs rollback
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_TOKEN }}
+          RELEASE_TARGET: ${{ needs.resolve.outputs.target }}
+          RELEASE_LIVE: ${{ needs.resolve.outputs.live }}

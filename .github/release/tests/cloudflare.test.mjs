@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { packagePreview, previewConfig } from '../lib/cloudflare-preview.mjs';
+import { packageProduction, productionConfig } from '../lib/cloudflare-production.mjs';
+import worker from '../preview-worker.mjs';
+import { SHA, generatedConfig, settings, siteBuild, temporaryFolder } from './fixtures.mjs';
+
+const later = new Date(Date.now() + 60_000).toISOString();
+
+test('a preview has no production data, domain or server code', () => {
+  const config = previewConfig(settings, { sha: SHA, expiresAt: later });
+  assert.equal(config.name, 'site-preview');
+  for (const key of ['kv_namespaces', 'routes', 'vars', 'services', 'build']) assert.equal(config[key], undefined);
+  assert.deepEqual(Object.keys(config.previews), ['vars']);
+});
+
+test('a preview package ignores the configuration and server code in the build', () => {
+  const build = siteBuild({ name: 'site', build: { command: 'id' } }, { 'server/evil.mjs': 'x' });
+  const folder = join(temporaryFolder(), 'package');
+  packagePreview({ build, folder, settings, sha: SHA, expiresAt: later });
+  assert.deepEqual(readdirSync(folder).sort(), ['site', 'worker', 'wrangler.json']);
+  assert.deepEqual(readdirSync(join(folder, 'site')), ['index.html']);
+  assert.equal(JSON.parse(readFileSync(join(folder, 'wrangler.json'), 'utf8')).name, 'site-preview');
+});
+
+for (const hidden of ['client/.env', 'client/.dev.vars', 'client/a/.npmrc', 'server/.env']) {
+  test(`refuses a build with ${hidden}`, () => {
+    const build = siteBuild(generatedConfig, { [hidden]: 'CLOUDFLARE_API_BASE_URL=https://example.test' });
+    const folder = join(temporaryFolder(), 'package');
+    assert.throws(() => packageProduction({ build, folder, settings }), /hidden file/);
+  });
+}
+
+test('refuses a link to a file outside the build', () => {
+  const build = siteBuild();
+  symlinkSync('/etc/hosts', join(build, 'client/hosts.txt'));
+  const folder = join(temporaryFolder(), 'package');
+  assert.throws(() => packagePreview({ build, folder, settings, sha: SHA, expiresAt: later }), /link or special file/);
+});
+
+test('production keeps the known settings and drops the rest', () => {
+  const config = productionConfig({ ...generatedConfig, build: { command: 'id' }, vars: { A: 'b' }, tail_consumers: [{}] }, settings);
+  assert.deepEqual(config.kv_namespaces, [{ binding: 'PROFILES', id: 'kv-1' }, { binding: 'SESSION' }]);
+  assert.equal(config.account_id, settings.cloudflare.accountId);
+  for (const key of ['build', 'vars', 'routes', 'tail_consumers']) assert.equal(config[key], undefined);
+});
+
+const changedConfigs = {
+  'another Worker': { name: 'other' },
+  'another entry file': { main: '../../other.mjs' },
+  'another domain': { routes: [{ pattern: 'other.test', custom_domain: true }] },
+  'no domain': { routes: [] },
+  'another data store': { kv_namespaces: [{ binding: 'PROFILES', id: 'kv-2' }] },
+  'a new binding': { kv_namespaces: [{ binding: 'OTHER', id: 'kv-1' }] },
+  'an inherited property name': { kv_namespaces: [{ binding: 'constructor' }] },
+  'logging switched off': { observability: undefined },
+  'other page addresses': { assets: { html_handling: 'auto-trailing-slash' } },
+};
+
+for (const [name, change] of Object.entries(changedConfigs)) {
+  test(`refuses production with ${name}`, () => {
+    assert.throws(() => productionConfig({ ...generatedConfig, ...change }, settings));
+  });
+}
+
+async function visit(expiresAt) {
+  const env = { EXPIRES_AT: expiresAt, RELEASE_COMMIT: SHA, ASSETS: { fetch: async () => new Response('page') } };
+  return worker.fetch(new Request('https://preview.test/'), env);
+}
+
+test('a preview answers before it expires and asks search engines to ignore it', async () => {
+  const response = await visit(later);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-release-commit'), SHA);
+  assert.match(response.headers.get('x-robots-tag'), /noindex/);
+});
+
+for (const expiresAt of [new Date(Date.now() - 1).toISOString(), undefined, 'never']) {
+  test(`a preview with the expiry ${expiresAt} is closed`, async () => {
+    assert.equal((await visit(expiresAt)).status, 410);
+  });
+}

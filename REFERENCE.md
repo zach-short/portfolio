@@ -32,7 +32,7 @@ bunx tsc --noEmit
 bun test
 ```
 
-These are the checks. `bun run build` is `astro build`. It compiles the site and imports every content file, so a post with bad frontmatter fails the build, but it does not typecheck. `bunx tsc --noEmit` does the typecheck. `bun test` runs the one test file, `tests/when-all.test.ts`. There is no linter and no CI.
+These are the checks. `bun run build` is `astro build`. It compiles the site and imports every content file, so a post with bad frontmatter fails the build, but it does not typecheck. `bunx tsc --noEmit` does the typecheck. `bun test` runs the one test file, `tests/when-all.test.ts`. There is no linter. These checks also run in the [release workflow](docs/release.md).
 
 ```bash
 bun run preview
@@ -78,7 +78,7 @@ Each post is `src/content/leetcode/<slug>.mdx`. The filename is the slug, the UR
 
 ## Deploying
 
-There is no CI and no push-to-deploy. A deploy is a person running `bun run deploy`, which is `wrangler deploy`, from a machine logged in to Cloudflare. The build writes the resolved Worker config to `dist/server/wrangler.json`, and wrangler reads that file rather than `wrangler.jsonc`. Check a deploy first with:
+A push does not deploy. The manual [release workflow](docs/release.md) makes previews and publishes an approved version. A person can also run `bun run deploy`, which is `wrangler deploy`, from a machine logged in to Cloudflare. The build writes the resolved Worker config to `dist/server/wrangler.json`, and wrangler reads that file rather than `wrangler.jsonc`. Check a deploy first with:
 
 ```bash
 bunx wrangler deploy --dry-run -c dist/server/wrangler.json

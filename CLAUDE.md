@@ -2,7 +2,7 @@
 # portfolio
 
 Zach's portfolio site: Astro 7 static output on Cloudflare Workers, bun, 61 LeetCode posts as MDX
-and one Preact survey island. No CI, no tests, no lint.
+and one Preact survey island. No lint. GitHub Actions runs only the release workflow.
 
 Read `docs/conventions-typescript.md` before you write code here.
 
@@ -45,6 +45,8 @@ for the KV routes). Details: `docs/agents/gates.md`.
 
 - Never run `bun run deploy` or `wrangler deploy` without `--dry-run`. Wrangler is logged in
   and the deploy is real. Print the command; Zach runs it.
+- Never start a production or rollback release, and never approve one. Zach does both
+  (`docs/release.md`). You may start a preview.
 - Never create, rename or delete a Cloudflare resource (KV namespace, Worker, custom domain).
   Print the command; Zach runs it.
 - Never run `npm publish` here, and `"private": true` is not a guard. Do not rename the package

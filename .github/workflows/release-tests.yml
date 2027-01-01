@@ -1,0 +1,63 @@
+name: Release tests
+
+on:
+  push:
+    paths: ['.github/**', scripts/ship]
+
+permissions: {}
+
+env:
+  REHEARSAL_PAGE: /projects/flynn
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - &code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - &wrangler
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .github/release
+      - run: npm test
+        working-directory: .github/release
+      - run: shellcheck scripts/ship
+
+  build:
+    name: Build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-build.yml
+    with:
+      sha: ${{ github.sha }}
+
+  rehearsal:
+    name: Rehearsal without a release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - *code
+      - *node
+      - *wrangler
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/build
+      - run: node .github/release/tests/rehearse.mjs
+        env:
+          RELEASE_BUILD: ${{ runner.temp }}/build
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_PAGE: ${{ env.REHEARSAL_PAGE }}

@@ -18,7 +18,7 @@ Verified 2026-09-16 from `package.json` and `bun install` output in a clean work
 - **Hosting:** Cloudflare Workers with static assets, via `@astrojs/cloudflare` 14.3.1 and
   wrangler `^4.132.0`. Worker name `zacharyshort-com` (`wrangler.jsonc`). The Pages project
   `my-next-app` is retired by this cutover.
-- **CI:** none. `.github/` does not exist.
+- **CI:** the manual release workflow and its tests. See `docs/release.md`.
 - **Tests:** none.
 
 ## Architecture
