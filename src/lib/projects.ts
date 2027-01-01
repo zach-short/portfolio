@@ -36,6 +36,7 @@ import buyInBackdrop from '@/src/assets/projects/buy-in/backdrop.png';
 import deedBackdrop from '@/src/assets/projects/us-deed/backdrop.png';
 import pcBackdrop from '@/src/assets/projects/personal-config/backdrop.png';
 import flynnBackdrop from '@/src/assets/projects/flynn/backdrop.png';
+import flynnShare from '@/src/assets/projects/flynn/share.jpg';
 import agentStatusBackdrop from '@/src/assets/projects/agent-status/backdrop.png';
 
 export type ArtId =
@@ -150,6 +151,11 @@ export interface Project {
    * picture in their repositories, so each of those two is a mark of what the tool shows.
    */
   backdrop?: ImageMetadata;
+  /**
+   * A finished share image of 1200 by 630, in place of the card that `og/card.ts` draws. Flynn's is
+   * a capture of its own first screen with the headline in it, so make it again when that changes.
+   */
+  share?: ImageMetadata;
 }
 
 const furlough: Project = {
@@ -840,6 +846,7 @@ const flynn: Project = {
   page: '/projects/flynn',
   hero: 'demo',
   backdrop: flynnBackdrop,
+  share: flynnShare,
   title: 'Flynn',
   tag: 'Mac voice control',
   blurb:

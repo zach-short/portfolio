@@ -7,7 +7,6 @@ import Glyphs from '@/src/components/flynn/glyphs.astro';
 import Header from '@/src/components/flynn/header.astro';
 import Hero from '@/src/components/flynn/hero.astro';
 import Launcher from '@/src/components/flynn/launcher.astro';
-import Light from '@/src/components/flynn/light.astro';
 import Local from '@/src/components/flynn/local.astro';
 import Phrases from '@/src/components/flynn/phrases.astro';
 import Windows from '@/src/components/flynn/windows.astro';
@@ -29,13 +28,12 @@ if (!project) throw new Error('flynn.astro: no project with slug "flynn" in src/
     <Hero />
     {/* The strongest reasons to get Flynn come first, and their sections are the largest. */}
     <Phrases />
-    <Light />
+    <Compare />
     <Launcher />
     <Windows />
     <Agents />
     <Dictation />
     <Local />
-    <Compare />
     <Finale />
   </flynn-page>
 </Base>

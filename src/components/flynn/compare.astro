@@ -1,60 +1,104 @@
 ---
-// Raycast's columns come from raycast.com/pricing and Spotlight's from support.apple.com/guide/mac-help. Read them again before you change the date.
+// Skydive's side comes from OpenAI: help.openai.com/en/articles/20001745 and learn.chatgpt.com/docs/features/skydive.
+// Raycast's comes from raycast.com/pricing and Spotlight's from support.apple.com/guide/mac-help.
+// Flynn's comes from docs/VOICE-RESULTS.md and docs/SCREEN-CONTROL.md in the Flynn repository.
+// Read the pages again before you change the date.
 const checked = 'January 1, 2027';
-const plans = ['Flynn', 'Spotlight', 'Raycast Free', 'Raycast Pro'];
-const rivals = plans.slice(1);
-const rows = [
-  ['Price', 'Free', 'Comes with macOS', 'Free', '$10 a month'],
-  ['Dictation', 'No word limit', 'Separate, in macOS', '2,000 words', 'No word limit'],
-  ['AI', 'Apple Intelligence or ChatGPT', 'Siri', 'Not included', '500 credits a month'],
-  ['Your own window sizes', 'Included', 'Not included', 'Not included', 'Included'],
-  ['Clipboard history', '50 copies, or no limit', '7 days at most', '3 months', 'No limit'],
-  ['Extensions', 'None', 'None', '3,000+', '3,000+'],
+const rivals = [
+  {
+    name: 'Skydive',
+    about: 'Skydive lets ChatGPT operate your Mac. I built Flynn to do many of the same things with far less.',
+    plans: ['Skydive'],
+    rows: [
+      ['Memory', 'About 100 MB, plus the speech model', 'OpenAI gives no figure'],
+      ['Needs', 'macOS 14 and Apple silicon', 'macOS 26 and ChatGPT Pro or Business Premium'],
+      ['To find a button', 'Reads the names in the window', 'Watches live video of your screen'],
+      ['While it listens', 'No usage limit', 'Counts toward your ChatGPT allowance'],
+      ['Best for', 'Quick commands, up to three at a time', 'Longer tasks that it works through by itself'],
+    ],
+    source: { label: 'OpenAI', href: 'https://help.openai.com/en/articles/20001745' },
+  },
+  {
+    name: 'Spotlight',
+    about: 'Flynn opens apps and files like Spotlight, and you can also do it by voice.',
+    plans: ['Spotlight'],
+    rows: [
+      ['Price', 'Free', 'Comes with macOS'],
+      ['Dictation', 'No word limit', 'Separate, in macOS'],
+      ['AI', 'Apple Intelligence or ChatGPT', 'Siri'],
+      ['Your own window sizes', 'Included', 'Not included'],
+      ['Clipboard history', '50 copies, or no limit', '7 days at most'],
+    ],
+    source: { label: 'Apple Support', href: 'https://support.apple.com/guide/mac-help/spotlight-settings-on-mac-mchl54d95e8a/mac' },
+  },
+  {
+    name: 'Raycast',
+    about: 'Flynn is free, but it has no extensions. Raycast has more than 3,000.',
+    plans: ['Raycast Free', 'Raycast Pro'],
+    rows: [
+      ['Price', 'Free', 'Free', '$10 a month'],
+      ['Dictation', 'No word limit', '2,000 words', 'No word limit'],
+      ['AI', 'Apple Intelligence or ChatGPT', 'Not included', '500 credits a month'],
+      ['Your own window sizes', 'Included', 'Not included', 'Included'],
+      ['Clipboard history', '50 copies, or no limit', '3 months', 'No limit'],
+    ],
+    source: { label: 'raycast.com/pricing', href: 'https://www.raycast.com/pricing' },
+  },
 ];
+const off = (i: number) => (i > 0 ? '' : undefined);
 ---
 
-<section id="compare" class="compare" data-scene="compare">
-  <div class="intro" data-quiet><h2>Compared with Spotlight and&nbsp;Raycast</h2></div>
+<section id="compare" class="compare lead" data-scene="compare">
+  <div class="intro" data-quiet>
+    <h2>How Flynn compares</h2>
+    <div class="captions" aria-live="polite">{rivals.map(({ about }, i) => <p data-caption data-off={off(i)}>{about}</p>)}</div>
+  </div>
   <div class="steps" data-steps role="group" aria-label="Compare Flynn with">
-    {rivals.map((rival, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{rival}</button>)}
+    {rivals.map(({ name }, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
   </div>
   <div class="sheet" data-pane="1" data-anchor>
-    <table data-rival="0">
-      <thead><tr><td></td>{plans.map((plan) => <th scope="col">{plan}</th>)}</tr></thead>
-      <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-    </table>
+    {rivals.map(({ plans, rows }, i) => (
+      <table data-rival data-off={off(i)}>
+        <thead><tr><td></td>{['Flynn', ...plans].map((plan) => <th scope="col">{plan}</th>)}</tr></thead>
+        <tbody>{rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    ))}
   </div>
-  <p class="source" data-quiet>Spotlight from <a href="https://support.apple.com/guide/mac-help/spotlight-settings-on-mac-mchl54d95e8a/mac" target="_blank" rel="noopener noreferrer">Apple Support</a>, Raycast from <a href="https://www.raycast.com/pricing" target="_blank" rel="noopener noreferrer">raycast.com/pricing</a> on {checked}.</p>
+  <div class="captions sources" data-quiet>{rivals.map(({ source }, i) => <p data-source data-off={off(i)}>From <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a> on {checked}</p>)}</div>
 </section>
 
 <style>
-  .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vh, 32px); align-content: center; width: min(1240px, 100%); min-height: 90vh; margin-inline: auto; padding: 10vh var(--gutter); }
-  @media (min-width: 1320px) { .compare { padding-inline: 0; } }
-  .sheet { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
-  th, td { padding: clamp(12px, 1.9vh, 18px) 16px; color: var(--mist); font-weight: 400; vertical-align: baseline; }
-  tr > :first-child { width: 20%; padding-left: 32px; }
+  .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.6vh, 28px); justify-items: center; align-content: center; min-height: 108vh; padding: 12vh var(--gutter); }
+  /* This section is the fullest one, so its link stops earlier to keep the title below the header. */
+  #compare { scroll-margin-top: 0; }
+  .intro { display: grid; justify-items: center; text-align: center; }
+  .intro .captions { justify-items: center; }
+  .sheet { display: grid; width: min(980px, 100%); border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
+  /* The tables lie on each other, so the glass keeps its size when the table changes. */
+  table { grid-area: 1 / 1; width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+  table[data-off] { opacity: 0; visibility: hidden; }
+  th, td { padding: clamp(13px, 2vh, 19px) 16px; color: var(--mist); font-weight: 400; line-height: 1.35; vertical-align: baseline; text-wrap: pretty; }
+  tr > :first-child { width: 25%; padding-left: 32px; }
   tr > :last-child { padding-right: 32px; }
-  thead th { padding-top: 26px; font-weight: 500; }
+  thead th { padding-top: 24px; font-size: var(--text-l); font-weight: 600; }
   tbody tr { border-top: 1px solid var(--rim-soft); }
-  tr > :nth-child(2), tbody th { color: var(--foam); font-weight: 500; }
-  thead th:nth-child(2) { font-weight: 650; }
-  .compare > .steps { display: none; }
-  .source { text-wrap: balance; color: var(--mist); font-size: var(--text-s); }
-  .source a { text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-height: 800px) { .compare { gap: 24px; } th, td { padding-block: 9px; } thead th { padding-top: 18px; } }
-  /* A phone shows Flynn beside one other app at a time. */
+  tr > :nth-child(2) { color: var(--foam); }
+  tbody td { font-weight: 500; }
+  .sources { font-size: var(--text-s); text-align: center; }
+  .sources a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (min-width: 761px) and (max-height: 800px) { .compare { gap: 16px; } th, td { padding-block: 8px; } thead th { padding-top: 15px; } }
+  /* On a phone the name of a row stands above its values. */
   @media (max-width: 760px) {
-    .compare { min-height: 0; padding-inline: 14px; }
-    .intro, .source { padding-inline: 6px; }
-    .compare > .steps { display: flex; }
-    table, thead, tbody { display: block; }
-    tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; padding: 12px 20px; }
-    thead tr > *, tbody tr > * { padding: 0; line-height: 1.35; }
-    tbody tr > :first-child { grid-column: 1 / -1; width: auto; color: var(--mist); font-size: 14px; }
-    tbody tr > :nth-child(n + 2) { font-weight: 500; }
+    .compare { min-height: 104vh; padding-inline: 14px; }
+    /* A shorter table spreads its rows, so no empty glass is left below it. */
+    table { display: grid; grid-template-rows: auto 1fr; }
+    thead { display: block; }
+    tbody { display: grid; }
+    tr { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; gap: 3px 16px; padding: 12px 20px; }
+    thead tr > *, tbody tr > * { padding: 0; }
+    tbody tr > :first-child { grid-column: 1 / -1; width: auto; font-size: 14px; }
+    tbody td { grid-row: 2; font-size: 16px; }
     thead td { display: none; }
     thead tr { padding-top: 18px; }
-    table[data-rival='0'] tr > :is(:nth-child(4), :nth-child(5)), table[data-rival='1'] tr > :is(:nth-child(3), :nth-child(5)), table[data-rival='2'] tr > :is(:nth-child(3), :nth-child(4)) { display: none; }
   }
 </style>

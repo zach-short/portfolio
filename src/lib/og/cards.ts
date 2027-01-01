@@ -9,16 +9,17 @@ import { site } from '@/src/site';
 
 type Post = CollectionEntry<'leetcode'>;
 
-// The file on disk of the art at the head of a project's page. A project with no backdrop gets
-// a share card without a picture. Astro serves an imported image as a Proxy whose `get` trap
+// The file on disk of a project's picture. A project with no backdrop gets a share card without
+// a picture. Astro serves an imported image as a Proxy whose `get` trap
 // answers `fsPath` and whose `has` trap does not, so an `in` check says no where a read says yes.
 // Its own types leave the property out. The render step needs the original, not the hashed copy
 // the page serves, and a `/_astro/` URL does not exist yet when this list is built.
-function artFile(project: Project): string | undefined {
-  if (!project.backdrop) return undefined;
-  const { fsPath } = project.backdrop as ImageMetadata & { fsPath?: string };
+function fileOf(project: Project, kind: 'backdrop' | 'share'): string | undefined {
+  const image = project[kind];
+  if (!image) return undefined;
+  const { fsPath } = image as ImageMetadata & { fsPath?: string };
   if (fsPath) return fsPath;
-  throw new Error(`og cards: no file path on the backdrop of "${project.slug}"`);
+  throw new Error(`og cards: no file path on the ${kind} of "${project.slug}"`);
 }
 
 const titleCase = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
@@ -39,7 +40,8 @@ function projectCard(project: Project): Card {
     title: project.title,
     blurb: project.cardLine ?? firstSentence(project.blurb),
     chips: project.tech,
-    art: artFile(project),
+    art: fileOf(project, 'backdrop'),
+    picture: fileOf(project, 'share'),
   };
 }
 

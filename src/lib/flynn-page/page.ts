@@ -2,9 +2,9 @@ import { fetchRelease, showRelease } from '@/src/lib/flynn-download';
 import { createPond, type Pond } from '@/src/lib/pond/pond';
 
 import { bindAgents } from './agents';
-import { bindCompare } from './compare';
 import { bindHero } from './hero';
 import { bindPhrases } from './phrases';
+import { bindSendLink } from './send-link';
 import { bindSwap } from './swap';
 import { bindWindows } from './windows';
 
@@ -38,7 +38,9 @@ export function startFlynnPage(root: HTMLElement, signal: AbortSignal) {
   bindPhrases(scene('phrases'), signal);
   bindSwap(scene('dictation'), '[data-draft]', pond, signal);
   bindAgents(scene('agents'), pond, signal);
-  bindCompare(scene('compare'), signal);
+  // A table takes longer to read than a picture, so this one waits for the visitor.
+  bindSwap(scene('compare'), '[data-rival]', pond, signal, 0);
+  bindSendLink(root, signal);
   void fillDownloads(root);
   if (!pond) return;
   pond.start(signal);

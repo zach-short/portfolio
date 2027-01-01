@@ -1,5 +1,5 @@
 ---
-const links = [['#commands', 'Voice'], ['#light', 'Lightweight'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#dictation', 'Dictation'], ['#compare', 'Compare']];
+const links = [['#commands', 'Voice'], ['#compare', 'Compare'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#dictation', 'Dictation']];
 ---
 
 <header class="top">
@@ -27,5 +27,7 @@ const links = [['#commands', 'Voice'], ['#light', 'Lightweight'], ['#bar', 'Comm
   :global(.flynn:is(:not([data-now]), [data-now='hero'], [data-now='finale'])) .get { opacity: 0; visibility: hidden; }
   /* A small screen has no room for the links, so only the button floats over the page. */
   @media (max-width: 900px) { nav, .top::before { display: none; } .get { background: var(--foam); color: var(--abyss); } }
+  /* A phone or an iPad cannot open the download. */
+  @media (hover: none) and (pointer: coarse) { .get { display: none; } }
   @media (max-width: 480px) { .top { min-height: 0; padding-block: 12px; } }
 </style>

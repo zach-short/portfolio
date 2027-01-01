@@ -24,7 +24,7 @@ const keys = [['Talk', '⌃', '⌥', 'Space'], ['Ask AI', '⌘', 'Return']];
 ---
 
 <section id="bar" class="launcher lead" data-scene="launcher">
-  <div class="intro" data-quiet><h2>Search apps, files and your clipboard</h2><p>Takes over Command Space from Spotlight. Every command can have a hotkey.</p></div>
+  <div class="intro" data-quiet><h2>Search apps, files and your clipboard</h2><p>You can open it with Command Space, like Spotlight. Every command can have a hotkey.</p></div>
   <div class="bar" data-pane="1" data-anchor>
     {searches.map(({ typed, rows, answer }, i) => (
       <div class="search" data-search data-off={i > 0 ? '' : undefined}>

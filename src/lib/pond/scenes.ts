@@ -1,7 +1,7 @@
 import { clamp, TAU, turnBetween, type Path, type Point } from './math';
 import type { Course } from './swim';
 
-export const SCENES = ['hero', 'phrases', 'light', 'launcher', 'windows', 'agents', 'dictation', 'local', 'compare', 'finale'] as const;
+export const SCENES = ['hero', 'phrases', 'compare', 'launcher', 'windows', 'agents', 'dictation', 'local', 'finale'] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export interface Box extends Point {
@@ -100,7 +100,6 @@ export function planScene(name: SceneName, stage: Stage): Plan {
     case 'launcher':
     case 'windows':
     case 'agents':
-    case 'light':
     case 'compare':
     case 'dictation': return tall ? aroundWords(stage, size) : underGlass(stage, size);
     case 'local': return tall ? aroundWords(stage, size) : pairPlan(stage, around(stage, 0.56, 0.5, 0.4, 0.3), size, { pace: 0.2 });

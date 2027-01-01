@@ -52,6 +52,7 @@ async function artData(kit: RenderKit, path: string): Promise<Art> {
 }
 
 export async function renderCard(kit: RenderKit, card: Card): Promise<Buffer> {
+  if (card.picture) return readFile(resolve(kit.root, card.picture));
   const art = card.art ? await artData(kit, card.art) : undefined;
   const svg = await satori(layout(kit.tokens, card, art) as Parameters<typeof satori>[0], {
     width: CARD_WIDTH,

@@ -9,6 +9,8 @@ export interface Card {
   chips?: string[];
   mono?: string;
   art?: string;
+  /** The file of a finished share image. The card is that picture, and nothing is drawn. */
+  picture?: string;
   figure?: string;
 }
 
