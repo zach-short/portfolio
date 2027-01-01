@@ -139,6 +139,10 @@ for (const [name, routes] of Object.entries(falsePreviews)) {
   });
 }
 
+test('refuses a preview without a stored build', async () => {
+  await assert.rejects(requireStoredBuild(fakeGitHub({}).github, { runId: 500, artifactId: null }), /no stored build/);
+});
+
 const stored = { name: 'site', expired: false, digest: 'sha256:1', workflow_run: { id: 500 } };
 const falseBuilds = {
   'an expired build': { ...stored, expired: true },

@@ -161,22 +161,23 @@ for (const version of ['', 'previous', OLDER]) {
 
 const unsafeRollbacks = {
   'no approval': { routes: { ...rollbackRoutes, 'GET /actions/runs/900/approvals': [] } },
+  'a target that changed after approval': { expected: { ...rollbackExpected, target: VERSION_A }, message: /approved version changed/ },
   'a version somebody changed by hand': { wrangler: fakeWrangler({ tags, live: '33333333-3333-4333-8333-333333333333' }) },
   'a stored version of another commit': { wrangler: fakeWrangler({ tags: { [VERSION_B]: 'other' } }) },
-  'an unknown commit': { run: { action: 'rollback', version: 'e'.repeat(40) } },
-  'the live commit': { run: { action: 'rollback', version: SHA } },
-  'a branch name': { run: { action: 'rollback', version: 'main' } },
-  'no earlier release': { routes: { ...rollbackRoutes, 'GET /deployments?environment=release-production*': [] } },
+  'an unknown commit': { run: { action: 'rollback', version: 'e'.repeat(40) }, message: /did not publish that version/ },
+  'the live commit': { run: { action: 'rollback', version: SHA }, message: /already live/ },
+  'a branch name': { run: { action: 'rollback', version: 'main' }, message: /previous or a full commit/ },
+  'no earlier release': { routes: { ...rollbackRoutes, 'GET /deployments?environment=release-production*': [] }, message: /has not published/ },
   'a record from another workflow': { routes: { ...rollbackRoutes, 'GET /actions/runs/801': previewRun({ path: 'other.yml' }) } },
   'a record by a person': {
     routes: { ...rollbackRoutes, 'GET /deployments?environment=release-production*': records.map((entry) => ({ ...entry, creator: { login: 'x' } })) },
   },
 };
 
-for (const [name, change] of Object.entries(unsafeRollbacks)) {
+for (const [name, { message = /./, ...change }] of Object.entries(unsafeRollbacks)) {
   test(`rollback stops with ${name}`, async () => {
     const { value, fake, wrangler } = rollback(change);
-    await assert.rejects(publishRollback(value));
+    await assert.rejects(publishRollback(value), message);
     assert.equal(wrangler.state.commands.some((command) => command.startsWith('versions deploy')), false);
     assert.deepEqual(fake.writes(), []);
   });
