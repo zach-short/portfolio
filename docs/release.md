@@ -10,6 +10,16 @@ The [Release workflow](https://github.com/zach-short/portfolio/actions/workflows
 
 The link works for seven days. A preview has the pages and images only. The survey cannot save an answer there, because a preview has no access to saved profiles.
 
+## Look at a version on this Mac
+
+This works before the setup below and uses no account. It needs git, Node.js and bun.
+
+```bash
+bash <(gh api 'repos/zach-short/portfolio/contents/scripts/local-preview?ref=release-tooling/local-preview' -H 'Accept: application/vnd.github.raw') my-branch
+```
+
+Enter a branch or a full commit, then a port if 8787 is in use. The script copies that version into a new temporary folder, builds it and serves it at `http://127.0.0.1:8787`. Press Ctrl-C to stop. The script then removes that folder and no other. The survey saves into the folder, not into the site's data. The build gets a new home folder and no sign-ins.
+
 ## Publish
 
 1. Merge the change to `main`, then make a preview of `main`.

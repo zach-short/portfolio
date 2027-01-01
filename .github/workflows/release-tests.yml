@@ -2,7 +2,7 @@ name: Release tests
 
 on:
   push:
-    paths: ['.github/**', scripts/ship]
+    paths: ['.github/**', scripts/ship, scripts/local-preview]
 
 permissions: {}
 
@@ -31,7 +31,7 @@ jobs:
         working-directory: .github/release
       - run: npm test
         working-directory: .github/release
-      - run: shellcheck scripts/ship
+      - run: shellcheck scripts/ship scripts/local-preview
 
   build:
     name: Build

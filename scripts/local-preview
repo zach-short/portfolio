@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPOSITORY_URL='https://github.com/zach-short/portfolio.git'
+
+fail() {
+  echo "local-preview: $1" >&2
+  exit 1
+}
+
+version=${1:-main}
+port=${2:-8787}
+[[ $# -le 2 && "$version" != -* && "$port" =~ ^[0-9]+$ ]] || fail 'usage: local-preview [branch | full commit] [port]'
+
+node_folder="$(dirname "$(node -p process.execPath)")"
+workspace="$(mktemp -d "${TMPDIR:-/tmp}/portfolio-preview.XXXXXXXX")"
+
+remove_workspace() {
+  cd /
+  if rm -rf -- "$workspace"; then
+    echo "Removed $workspace"
+  else
+    echo "local-preview: could not remove $workspace" >&2
+  fi
+}
+trap remove_workspace EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+without_credentials() {
+  env -i PATH="$node_folder:$PATH" HOME="$workspace/home" TMPDIR="$workspace/tmp" CI=true \
+    GIT_CONFIG_NOSYSTEM=1 ASTRO_TELEMETRY_DISABLED=1 WRANGLER_SEND_METRICS=false "$@"
+}
+
+mkdir "$workspace/home" "$workspace/tmp" "$workspace/source"
+cd "$workspace/source"
+without_credentials git init --quiet
+without_credentials git fetch --quiet --depth 1 "$REPOSITORY_URL" "$version"
+without_credentials git checkout --quiet --detach FETCH_HEAD
+echo "Commit: $(without_credentials git rev-parse HEAD)"
+
+without_credentials bun install --frozen-lockfile
+without_credentials bun run build
+
+echo "Preview: http://127.0.0.1:$port (press Ctrl-C to stop and remove it)"
+without_credentials bun x wrangler dev --config dist/server/wrangler.json --local \
+  --ip 127.0.0.1 --port "$port" --persist-to "$workspace/state"
