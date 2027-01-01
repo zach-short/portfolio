@@ -41,21 +41,36 @@ test('refuses a link to a file outside the build', () => {
   assert.throws(() => packagePreview({ build, folder, settings, sha: SHA, expiresAt: later }), /link or special file/);
 });
 
-test('production keeps the known settings and drops the rest', () => {
-  const config = productionConfig({ ...generatedConfig, build: { command: 'id' }, vars: { A: 'b' }, tail_consumers: [{}] }, settings);
+test('production keeps the known settings and ignores empty ones', () => {
+  const empty = { vars: {}, triggers: {}, queues: { producers: [], consumers: [] }, d1_databases: [] };
+  const config = productionConfig({ ...generatedConfig, ...empty, no_bundle: true }, settings);
   assert.deepEqual(config.kv_namespaces, [{ binding: 'PROFILES', id: 'kv-1' }, { binding: 'SESSION' }]);
   assert.equal(config.account_id, settings.cloudflare.accountId);
-  for (const key of ['build', 'vars', 'routes', 'tail_consumers']) assert.equal(config[key], undefined);
+  for (const key of ['vars', 'routes', 'queues']) assert.equal(config[key], undefined);
+});
+
+test('the build record folder is not published', () => {
+  const build = siteBuild(generatedConfig, { 'server/.vite/manifest.json': '{}' });
+  const folder = join(temporaryFolder(), 'package');
+  packageProduction({ build, folder, settings });
+  assert.deepEqual(readdirSync(join(folder, 'server')).sort(), ['entry.mjs', 'wrangler.json']);
 });
 
 const changedConfigs = {
+  'a build command': { build: { command: 'id' } },
+  'a new variable': { vars: { A: 'b' } },
+  'a new database': { d1_databases: [{ binding: 'DB', database_id: '1' }] },
+  'a new schedule': { triggers: { crons: ['* * * * *'] } },
+  'a new queue': { queues: { producers: [{ queue: 'a' }], consumers: [] } },
+  'an unknown true setting': { first_party_worker: true },
   'another Worker': { name: 'other' },
   'another entry file': { main: '../../other.mjs' },
   'another domain': { routes: [{ pattern: 'other.test', custom_domain: true }] },
   'no domain': { routes: [] },
-  'another data store': { kv_namespaces: [{ binding: 'PROFILES', id: 'kv-2' }] },
-  'a new binding': { kv_namespaces: [{ binding: 'OTHER', id: 'kv-1' }] },
-  'an inherited property name': { kv_namespaces: [{ binding: 'constructor' }] },
+  'another data store': { kv_namespaces: [{ binding: 'PROFILES', id: 'kv-2' }, { binding: 'SESSION' }] },
+  'a new binding': { kv_namespaces: [{ binding: 'OTHER', id: 'kv-1' }, { binding: 'SESSION' }] },
+  'an inherited property name': { kv_namespaces: [{ binding: 'PROFILES', id: 'kv-1' }, { binding: 'constructor' }] },
+  'a missing data store': { kv_namespaces: [{ binding: 'SESSION' }] },
   'logging switched off': { observability: undefined },
   'other page addresses': { assets: { html_handling: 'auto-trailing-slash' } },
 };
