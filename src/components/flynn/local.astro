@@ -1,25 +1,18 @@
 ---
 const facts = [
   ['Offline', 'Apps, windows, volume and dictation work without a connection.'],
-  ['Web searches', 'The search engine gets your query. ChatGPT gets only the questions you send to it.'],
+  ['Web searches', 'Your search engine gets the query. ChatGPT gets only what you ask it.'],
   ['Clipboard history', 'Cleared when you quit Flynn, unless you choose to keep it.'],
-  ['Send, buy and delete', 'Flynn asks first. Only “yes” within 8 seconds counts.'],
+  ['Send, buy and delete', 'Flynn waits for your “yes” first.'],
 ];
 ---
 
 <section id="privacy" class="local" data-scene="local">
-  <div class="text">
-    <div class="intro" data-quiet><h2>Speech recognition runs on your&nbsp;Mac</h2><p>The Parakeet model turns your voice into text. Flynn does not upload recordings.</p></div>
-    <dl data-quiet>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
-  </div>
+  <div class="intro" data-quiet><h2>Speech recognition runs on your&nbsp;Mac</h2><p>Flynn does not upload recordings.</p></div>
+  <dl class="points" data-quiet>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
 </section>
 
 <style>
-  .local { display: grid; align-items: center; width: min(1240px, 100%); min-height: 135vh; margin-inline: auto; padding: 16vh var(--gutter); }
+  .local { display: grid; gap: clamp(24px, 3.4vh, 36px); align-content: center; width: min(1240px, 100%); min-height: 56vh; margin-inline: auto; padding: 12vh var(--gutter); }
   @media (min-width: 1320px) { .local { padding-inline: 0; } }
-  .text { max-width: 480px; }
-  dl { display: grid; gap: 22px; margin: 40px 0 0; }
-  dt { font-weight: 600; color: var(--foam); }
-  dd { margin: 2px 0 0; color: var(--mist); text-wrap: pretty; }
-  @media (max-aspect-ratio: 10/11) { .local { align-items: end; min-height: 130vh; padding-bottom: 12vh; } .text { max-width: 560px; } }
 </style>

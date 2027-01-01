@@ -21,7 +21,10 @@
   --veil: color-mix(in srgb, var(--abyss) 62%, transparent);
   --face: 'Mona Sans', var(--body);
   --gutter: clamp(20px, 4.4vw, 72px);
-  --text-xl: clamp(33px, 1.25rem + 2.5vw, 60px);
+  /* Three sizes of title, for the three levels of the page: the main reasons, the features, the details. */
+  --title-lead: clamp(36px, 1.1rem + 3.5vw, 74px);
+  --title-feature: clamp(31px, 1.15rem + 1.75vw, 46px);
+  --title-detail: clamp(25px, 1.1rem + 0.9vw, 32px);
   --text-l: clamp(17px, 1rem + 0.3vw, 21px);
   --text-m: 17px;
   --text-s: 14px;
@@ -42,8 +45,20 @@
 .flynn [data-scene='hero'] { scroll-margin-top: 0; }
 :where(.flynn) :is(h1, h2) { margin: 0; font-family: var(--face); }
 /* The title alone tells what the feature is, for a visitor who only skims the page. */
-.flynn .intro h2 { max-width: 24em; font-size: var(--text-xl); font-weight: 620; font-stretch: 108%; line-height: 1.02; letter-spacing: -0.034em; color: var(--foam); text-wrap: balance; }
+.flynn .intro h2 { max-width: 24em; font-size: var(--title-detail); font-weight: 620; font-stretch: 108%; line-height: 1.02; letter-spacing: -0.034em; color: var(--foam); text-wrap: balance; }
 .flynn .intro p { max-width: 42em; margin: clamp(10px, 1.5vh, 16px) 0 0; font-size: var(--text-l); line-height: 1.4; letter-spacing: -0.01em; color: color-mix(in srgb, var(--foam) 80%, transparent); text-wrap: balance; }
+
+.flynn .lead h2 { font-size: var(--title-lead); }
+.flynn .feature h2 { font-size: var(--title-feature); }
+
+/* A feature is shorter than a main reason: on a wide screen its words stand beside its demo. */
+.flynn .feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 3.4vh, 38px); width: min(1240px, 100%); margin-inline: auto; padding: 10vh var(--gutter); align-content: center; }
+.flynn .feature .controls { display: grid; gap: 16px; max-width: 100%; }
+.flynn .points { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 36px; margin: 0; padding-top: 26px; border-top: 1px solid var(--rim-soft); }
+.flynn .points dt { color: var(--foam); font-weight: 600; }
+.flynn .points dd { margin: 3px 0 0; color: var(--mist); font-size: 16px; text-wrap: pretty; }
+@media (max-width: 1000px) { .flynn .points { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .flynn .points { grid-template-columns: 1fr; gap: 16px; } }
 
 .flynn .steps {
   display: flex; gap: 2px; width: fit-content; max-width: 100%; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none;
@@ -52,21 +67,41 @@
 .flynn .steps::-webkit-scrollbar { display: none; }
 .flynn .steps button {
   flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; cursor: pointer;
-  color: var(--mist); font: 500 15px/1 var(--face); letter-spacing: -0.005em; white-space: nowrap;
+  color: var(--mist); font: 550 15px/1 var(--face); font-stretch: 104%; letter-spacing: -0.014em; white-space: nowrap;
   transition: color 0.25s, background-color 0.25s;
 }
 .flynn .steps button:hover { color: var(--foam); }
-.flynn .steps [aria-pressed='true'] { color: var(--foam); background: color-mix(in srgb, var(--foam) 17%, transparent); box-shadow: inset 0 1px 0 var(--rim-soft); }
+.flynn .steps [aria-pressed='true'] { color: var(--foam); }
+.flynn .steps:not([data-thumb]) [aria-pressed='true'], .flynn .steps[data-thumb]::before { background: linear-gradient(color-mix(in srgb, var(--foam) 24%, transparent), color-mix(in srgb, var(--foam) 13%, transparent)); box-shadow: inset 0 1px 0 var(--rim), 0 6px 18px -6px color-mix(in srgb, var(--abyss) 80%, transparent); }
+/* One highlight moves from step to step, so the eye can follow the change. */
+.flynn .steps[data-thumb]::before { content: ''; position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); border-radius: 20px; transition: transform 0.5s var(--swift), width 0.5s var(--swift); }
+.flynn .steps button { position: relative; }
+.flynn .steps button:active { transform: scale(0.97); }
 /* Every caption keeps its place, so the page does not move when the text changes. */
 .flynn .captions { display: grid; color: var(--mist); }
 .flynn .captions > * { grid-area: 1 / 1; }
 .flynn .captions > [data-off] { opacity: 0; visibility: hidden; }
 
+@media (prefers-reduced-motion: reduce) { .flynn .steps[data-thumb]::before, .flynn .steps button { transition: none; } }
+
 .flynn .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+/* A laptop or an iPad on its side has little height, so the titles leave more of it to the demos. */
+@media (min-width: 761px) and (max-height: 860px) { .flynn { --title-lead: clamp(36px, 1.1rem + 2.5vw, 54px); --title-feature: clamp(31px, 1.1rem + 1.4vw, 40px); } }
+@media (min-width: 1001px) {
+  .flynn .feature { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 80px); min-height: 88vh; }
+  .flynn .feature .intro { align-self: end; }
+  .flynn .feature .controls { align-self: start; }
+  .flynn .feature .demo { grid-area: 1 / 2 / 3; align-self: center; }
+  .flynn .feature .steps { display: grid; width: 100%; max-width: 330px; padding: 6px; border-radius: 26px; }
+  .flynn .feature .steps button { min-height: 42px; border-radius: 20px; text-align: left; }
+}
+@media (min-width: 1320px) { .flynn .feature { padding-inline: 0; } }
+@media (max-width: 760px) { .flynn .feature { padding-inline: 14px; } .flynn .feature .intro, .flynn .feature .captions { padding-inline: 6px; } }
 @media (max-width: 900px) { .flynn .steps button { padding: 0 13px; font-size: 14px; } }
 /* A phone shows the buttons as separate chips that scroll past both edges of the screen. */
 @media (max-width: 640px) {
   .flynn .steps { justify-content: safe center; gap: 8px; width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); padding: 0 var(--gutter); border-radius: 0; background: none; box-shadow: none; }
+  .flynn .steps[data-thumb]::before { display: none; }
   .flynn .steps button { padding: 0 17px; background: var(--veil); box-shadow: inset 0 0 0 1px var(--rim-soft); font-size: 15px; }
-  .flynn .steps [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); box-shadow: inset 0 0 0 1px var(--rim); }
+  .flynn .steps [aria-pressed='true'], .flynn .steps:not([data-thumb]) [aria-pressed='true'] { background: color-mix(in srgb, var(--foam) 22%, transparent); box-shadow: inset 0 0 0 1px var(--rim); }
 }

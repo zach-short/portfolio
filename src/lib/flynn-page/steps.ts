@@ -10,10 +10,19 @@ export function bindSteps(row: HTMLElement, show: (index: number, byHand: boolea
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0, timer = 0, playing = Boolean(every) && !calm;
 
+  /** Puts the highlight behind the pressed button. */
+  function moveThumb() {
+    const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = buttons[current];
+    if (!w) return;
+    for (const [name, value] of Object.entries({ x, y, w, h })) row.style.setProperty(`--${name}`, `${value}px`);
+    row.toggleAttribute('data-thumb', true);
+  }
+
   function pick(index: number, byHand: boolean) {
     current = index;
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     const { offsetLeft, offsetWidth } = buttons[index];
+    moveThumb();
     row.scrollTo({ left: offsetLeft - (row.clientWidth - offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
     show(index, byHand);
   }
@@ -37,8 +46,11 @@ export function bindSteps(row: HTMLElement, show: (index: number, byHand: boolea
     if (entry.isIntersecting) next();
   }, { rootMargin: '-25% 0px -5% 0px' });
   observer.observe(row);
+  const resized = new ResizeObserver(moveThumb);
+  resized.observe(row);
   signal.addEventListener('abort', () => {
     observer.disconnect();
+    resized.disconnect();
     clearTimeout(timer);
   });
 }

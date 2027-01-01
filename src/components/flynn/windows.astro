@@ -1,18 +1,18 @@
 ---
 const steps = [
-  ['Open Notes', '“Open Notes” brings Notes to the front.'],
-  ['Side by side', '“Side by side” splits the screen between the two apps.'],
-  ['Swap them', '“Swap them” makes the windows trade places.'],
-  ['Numbers', '“Numbers” marks everything you can click. Say a number to click it.'],
-  ['Put everything back', '“Put everything back” undoes every move that Flynn made.'],
+  ['Open Notes'],
+  ['Side by side'],
+  ['Swap them'],
+  ['Numbers', 'Say a number to click what it marks.'],
+  ['Put everything back'],
 ];
 const flights = [['6:10 AM', 'nonstop', '$612'], ['9:45 AM', 'one stop', '$488'], ['1:20 PM', 'one stop', '$455'], ['4:30 PM', 'nonstop', '$574'], ['10:05 PM', 'nonstop', '$531']];
 const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask Sam for dates', true], ['Book the hotel', false], ['Reserve a car', false], ['Pack the charger', false]];
 ---
 
-<section id="windows" class="windows" data-scene="windows">
-  <div class="intro" data-quiet><h2>Arrange windows by&nbsp;name</h2><p>Type or say where each app goes. Save a layout and bring it back later.</p></div>
-  <div class="desk" data-desk data-step="0">
+<section id="windows" class="windows feature" data-scene="windows">
+  <div class="intro" data-quiet><h2>Arrange windows by&nbsp;name</h2><p>Say “save this as study” to keep a layout, and “study” to bring it back.</p></div>
+  <div class="desk demo" data-desk data-step="0">
     <article class="win chrome" data-pane="0" data-app="chrome" data-anchor>
       <header><i></i><i></i><i></i><span class="tab">Flights to Lisbon</span><span>Chrome</span></header>
       <div class="page">
@@ -38,9 +38,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
 </section>
 
 <style>
-  .windows { display: grid; gap: clamp(22px, 3.4vh, 38px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
-  .intro { display: grid; justify-items: center; text-align: center; }
-  .desk { position: relative; width: min(1240px, 100%); height: min(47vh, 47vw, 560px); }
+  .desk { position: relative; height: clamp(340px, 52vh, 560px); }
   .desk { --front: notes; --cx: 2%; --cy: 0%; --cw: 66%; --ch: 88%; --nx: 54%; --ny: 22%; --nw: 42%; --nh: 78%; }
   .desk[data-step='1'], .desk[data-step='3'] { --cx: 0%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 50.6%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
   .desk[data-step='2'], .desk[data-step='3'] { --cx: 50.6%; --cy: 0%; --cw: 49.4%; --ch: 100%; --nx: 0%; --ny: 0%; --nw: 49.4%; --nh: 100%; }
@@ -69,10 +67,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   [data-done] .tick { background: radial-gradient(circle, var(--teal) 42%, transparent 46%); box-shadow: inset 0 0 0 1.5px var(--teal); }
   li b { width: 0; margin-right: 0; overflow: hidden; opacity: 0; border-radius: 8px; background: var(--foam); color: var(--abyss); font-size: 0.82em; font-weight: 700; line-height: 1.55em; text-align: center; transition: width 0.45s var(--swift), margin 0.45s var(--swift), opacity 0.3s; }
   [data-step='3'] li b { width: 1.75em; margin-right: 0.6em; opacity: 1; }
-  .controls { display: grid; justify-items: center; gap: 16px; max-width: 100%; }
-  .captions { text-align: center; }
   @media (max-width: 760px) {
-    .windows { min-height: 108vh; padding-inline: 14px; }
     .desk { height: min(44vh, 360px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
     .win header { min-height: 0; padding: 15px 15px 0; gap: 6px; }
     .win header i { width: 8px; height: 8px; }
@@ -80,7 +75,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
     .tab + span { margin-left: 8px; }
     .page { padding: 12px 15px 6px; }
   }
-  @media (max-height: 800px) and (min-width: 761px) { .windows { gap: 20px; } .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
+  @media (max-height: 800px) and (min-width: 761px) { .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
   @media (max-width: 480px) { .desk:is([data-step='1'], [data-step='2'], [data-step='3']) .page p { display: none; } }
   @media (prefers-reduced-motion: reduce) { .win, li b { transition: none; } }
 </style>

@@ -14,7 +14,7 @@ const rows = [
 ---
 
 <section id="compare" class="compare" data-scene="compare">
-  <div class="intro" data-quiet><h2>Compared with Spotlight and&nbsp;Raycast</h2><p>Flynn has no paid plan. Raycast has an extension store and Flynn does not.</p></div>
+  <div class="intro" data-quiet><h2>Compared with Spotlight and&nbsp;Raycast</h2></div>
   <div class="steps" data-steps role="group" aria-label="Compare Flynn with">
     {rivals.map((rival, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{rival}</button>)}
   </div>
@@ -28,9 +28,9 @@ const rows = [
 </section>
 
 <style>
-  .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4.5vh, 48px); justify-items: center; align-content: center; min-height: 118vh; padding: 14vh var(--gutter); }
-  .intro { display: grid; justify-items: center; text-align: center; }
-  .sheet { width: min(1120px, 100%); border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
+  .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vh, 32px); align-content: center; width: min(1240px, 100%); min-height: 90vh; margin-inline: auto; padding: 10vh var(--gutter); }
+  @media (min-width: 1320px) { .compare { padding-inline: 0; } }
+  .sheet { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 46%, transparent); }
   :global([data-flat]) .sheet { box-shadow: inset 0 0 0 1px var(--rim); }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
   th, td { padding: clamp(12px, 1.9vh, 18px) 16px; color: var(--mist); font-weight: 400; vertical-align: baseline; }
@@ -41,12 +41,13 @@ const rows = [
   tr > :nth-child(2), tbody th { color: var(--foam); font-weight: 500; }
   thead th:nth-child(2) { font-weight: 650; }
   .compare > .steps { display: none; }
-  .source { text-align: center; text-wrap: balance; color: var(--mist); font-size: var(--text-s); }
+  .source { text-wrap: balance; color: var(--mist); font-size: var(--text-s); }
   .source a { text-decoration: underline; text-underline-offset: 3px; }
   @media (max-height: 800px) { .compare { gap: 24px; } th, td { padding-block: 9px; } thead th { padding-top: 18px; } }
   /* A phone shows Flynn beside one other app at a time. */
   @media (max-width: 760px) {
-    .compare { min-height: 104vh; padding-inline: 14px; }
+    .compare { min-height: 0; padding-inline: 14px; }
+    .intro, .source { padding-inline: 6px; }
     .compare > .steps { display: flex; }
     table, thead, tbody { display: block; }
     tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; padding: 12px 20px; }

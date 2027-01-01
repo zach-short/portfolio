@@ -4,6 +4,7 @@ import { searchBar } from '@/src/lib/flynn-page/bar-search';
 
 import Download from './download.astro';
 import Mark from './mark.astro';
+import Ring from './ring.astro';
 
 const typed = 'open Chrome';
 ---
@@ -11,7 +12,7 @@ const typed = 'open Chrome';
 <section id="top" class="hero" data-scene="hero">
   <div class="pitch">
     <h1 data-quiet="0.5" data-anchor>Control your Mac by talking or&nbsp;typing</h1>
-    <p data-quiet>Flynn is a free, lightweight alternative to Spotlight, Raycast and Skydive. Say or type what you want: open an app, find a file, move a window or write a message.</p>
+    <p data-quiet>Flynn is a free, lightweight alternative to Spotlight, Raycast and Skydive.</p>
     <Download />
   </div>
   <div class="try">
@@ -28,6 +29,7 @@ const typed = 'open Chrome';
           <li><button type="button" data-row data-picked={i === 0 ? '' : undefined}><img src={iconOf(name) ?? iconOf('Chrome')} width="22" height="22" alt="" hidden={!iconOf(name)} /><svg width="22" height="22" aria-hidden="true" hidden={Boolean(iconOf(name))}><use href={`#glyph-${glyph}`} /></svg><b>{name}</b><span>{kind}</span></button></li>
         ))}
       </ul>
+      <Ring corner={28} reach={11} />
     </form>
     <p class="status" data-status role="status"></p>
     <p class="sr" data-notice></p>
@@ -40,17 +42,21 @@ const typed = 'open Chrome';
   h1 { max-width: 11.6em; font-size: clamp(34px, 1.3rem + 4.1vw, 88px); font-weight: 620; font-stretch: 108%; line-height: 0.99; letter-spacing: -0.036em; text-wrap: balance; text-shadow: 0 2px 40px color-mix(in srgb, var(--abyss) 55%, transparent); }
   .pitch > p { max-width: 33em; margin: 22px 0 28px; font-size: clamp(17px, 1rem + 0.35vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--foam) 86%, transparent); text-wrap: balance; text-shadow: 0 1px 18px color-mix(in srgb, var(--abyss) 70%, transparent); }
   .try { position: relative; width: min(640px, 100%); text-align: left; }
-  form { border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
+  /* Like the app, the bar has the ring only while it hears someone. */
+  form > :global(.ring) { --lap: 5s; opacity: 0; visibility: hidden; }
+  [data-listening] form > :global(.ring), form[data-hearing] > :global(.ring) { opacity: 1; visibility: visible; }
+  form { position: relative; border-radius: 28px; background: color-mix(in srgb, var(--abyss) 42%, transparent); }
   :global([data-flat]) form { box-shadow: inset 0 0 0 1px var(--rim); }
   .field { display: flex; align-items: center; height: 62px; padding: 0 9px 0 22px; border-bottom: 1px solid var(--rim-soft); }
   .field > :global(svg) { flex: none; width: 25px; }
   input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; background: none; color: var(--foam); font: 500 21px/1 var(--face); letter-spacing: -0.014em; outline: none; }
   input::placeholder { color: color-mix(in srgb, var(--foam) 62%, transparent); opacity: 1; }
   form:focus-within { outline: 2px solid color-mix(in srgb, var(--foam) 50%, transparent); outline-offset: 2px; }
-  .mic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; color: var(--mist); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+  .mic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; color: var(--mist); cursor: pointer; transition: color 0.2s, box-shadow 0.35s, transform 0.25s var(--swift); }
+  .mic:active { transform: scale(0.92); }
   .mic:hover { color: var(--foam); }
   .mic[hidden] { display: none; }
-  [data-listening] .mic, [data-hearing] .mic { color: var(--abyss); background: var(--orange); }
+  [data-listening] .mic, [data-hearing] .mic { color: var(--abyss); background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--orange) 72%, var(--foam)), var(--orange) 70%); box-shadow: 0 0 22px color-mix(in srgb, var(--orange) 60%, transparent); }
   /* The list keeps its height, so the page does not move while someone types. */
   ul { --row: 48px; display: grid; align-content: start; gap: 2px; height: calc(var(--row) * 3 + 20px); margin: 0; padding: 8px; list-style: none; }
   li button { display: flex; align-items: center; gap: 14px; width: 100%; height: var(--row); padding: 0 16px 0 14px; border: 0; border-radius: 20px; background: none; color: var(--mist); font: 400 15px/1.2 var(--face); text-align: left; cursor: pointer; }

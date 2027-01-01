@@ -199,7 +199,7 @@ export class Pond {
     Object.assign(this.stage, { width, height });
     Object.assign(this.scene, { width, height });
     this.renderer.resize(width, height, Math.max(0.5, sharpest * DENSITIES[this.density]));
-    this.markScale = clamp(Math.min(width / 325, height / 455), 0.7, 2.2);
+    this.markScale = clamp(Math.min(width / 325, height / 420), 0.7, 2.2);
     this.routes = planEnding(this.markScale, width / 2 - 24);
     this.finale?.style.setProperty('--mark', `${MARK_WIDTH * this.markScale}px`);
   }

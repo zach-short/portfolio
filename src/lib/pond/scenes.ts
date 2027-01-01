@@ -1,7 +1,7 @@
 import { clamp, TAU, turnBetween, type Path, type Point } from './math';
 import type { Course } from './swim';
 
-export const SCENES = ['hero', 'phrases', 'dictation', 'light', 'launcher', 'keyboard', 'windows', 'agents', 'local', 'compare', 'finale'] as const;
+export const SCENES = ['hero', 'phrases', 'light', 'launcher', 'windows', 'agents', 'dictation', 'local', 'compare', 'finale'] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export interface Box extends Point {
@@ -63,7 +63,7 @@ function union(boxes: Box[]): Box | undefined {
 /** On a wide screen the koi swim under the glass and come out at its sides, clear of the title and the buttons. */
 function underGlass(stage: Stage, size: number): Plan {
   const { width: w, height: h } = stage, glass = union(stage.anchors) ?? { x: w / 2, y: h / 2, width: w * 0.6, height: h * 0.5 };
-  const rx = clamp(glass.width / 2 + size * 0.3, w * 0.3, w * 0.45), ry = clamp(glass.height * 0.34, h * 0.13, h * 0.2);
+  const rx = clamp(glass.width / 2 + size * 0.3, w * 0.26, w * 0.45), ry = clamp(glass.height * 0.34, h * 0.13, h * 0.2);
   return pairPlan(stage, { x: glass.x, y: glass.y, rx, ry }, size, { pace: 0.2 });
 }
 
@@ -96,15 +96,14 @@ export function planScene(name: SceneName, stage: Stage): Plan {
   const box = stage.anchors[0];
   switch (name) {
     case 'hero': return tall ? aboveWords(stage, size) : pairPlan(stage, around(stage, 0.5, 0.44, 0.44, 0.43), size * 1.1);
-    case 'keyboard': return tall ? aroundWords(stage, size) : pairPlan(stage, { x: stage.width / 2, y: box?.y ?? stage.height * 0.6, rx: stage.width * 0.36, ry: stage.height * 0.17 }, size);
     case 'phrases': return besidePhrase(stage, size);
     case 'launcher':
     case 'windows':
+    case 'agents':
     case 'light':
     case 'compare':
     case 'dictation': return tall ? aroundWords(stage, size) : underGlass(stage, size);
-    case 'agents': return pairPlan(stage, around(stage, tall ? 1 : 0.8, 0.46, tall ? 0.22 : 0.15, 0.32), size, { light: 0.95, pace: 0.2 });
-    case 'local': return pairPlan(stage, tall ? around(stage, 0.5, 0.25, 0.4, 0.15) : around(stage, 0.72, 0.5, 0.2, 0.32), size * 1.1, { pace: 0.2 });
+    case 'local': return tall ? aroundWords(stage, size) : pairPlan(stage, around(stage, 0.56, 0.5, 0.4, 0.3), size, { pace: 0.2 });
     case 'finale': return pairPlan(stage, { x: box?.x ?? stage.width / 2, y: box?.y ?? stage.height * 0.4, rx: stage.width * (tall ? 0.44 : 0.3), ry: stage.height * 0.24 }, size * 0.9);
   }
 }

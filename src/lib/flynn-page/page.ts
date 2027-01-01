@@ -4,7 +4,6 @@ import { createPond, type Pond } from '@/src/lib/pond/pond';
 import { bindAgents } from './agents';
 import { bindCompare } from './compare';
 import { bindHero } from './hero';
-import { bindKeyboard } from './keyboard';
 import { bindPhrases } from './phrases';
 import { bindSwap } from './swap';
 import { bindWindows } from './windows';
@@ -36,7 +35,6 @@ export function startFlynnPage(root: HTMLElement, signal: AbortSignal) {
   bindHero(scene('hero'), pond, signal);
   bindSwap(scene('launcher'), '[data-search]', pond, signal);
   bindWindows(scene('windows'), pond, signal);
-  bindKeyboard(scene('keyboard'), pond, signal);
   bindPhrases(scene('phrases'), signal);
   bindSwap(scene('dictation'), '[data-draft]', pond, signal);
   bindAgents(scene('agents'), pond, signal);

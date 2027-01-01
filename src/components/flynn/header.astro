@@ -1,7 +1,7 @@
 ---
 import Mark from './mark.astro';
 
-const links = [['#commands', 'Voice'], ['#dictation', 'Dictation'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#privacy', 'Privacy'], ['#compare', 'Compare']];
+const links = [['#commands', 'Voice'], ['#light', 'Lightweight'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#dictation', 'Dictation'], ['#compare', 'Compare']];
 ---
 
 <header class="top">
@@ -27,11 +27,11 @@ const links = [['#commands', 'Voice'], ['#dictation', 'Dictation'], ['#bar', 'Co
   .link { color: var(--mist); transition: color 0.2s; }
   .brand { gap: 9px; padding-left: 16px; font-weight: 600; }
   .brand :global(svg) { flex: none; width: 25px; }
-  .get { justify-self: end; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: color-mix(in srgb, var(--foam) 16%, transparent); box-shadow: inset 0 0 0 1px var(--rim-soft); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.2s; }
-  .get:hover { background: color-mix(in srgb, var(--foam) 26%, transparent); }
-  /* The first screen has its own download button. */
-  .get { transition: background-color 0.2s, opacity 0.3s, visibility 0.3s; }
-  :global(.flynn:is(:not([data-now]), [data-now='hero'])) .get { opacity: 0; visibility: hidden; }
+  .get { letter-spacing: -0.012em; font-stretch: 104%; font-weight: 600; justify-self: end; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: color-mix(in srgb, var(--foam) 16%, transparent); box-shadow: inset 0 0 0 1px var(--rim-soft); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.2s; }
+  .get:hover { background: var(--foam); color: var(--abyss); }
+  /* The first and the last screen have their own download button. */
+  .get { transition: color 0.2s, background-color 0.2s, opacity 0.3s, visibility 0.3s; }
+  :global(.flynn:is(:not([data-now]), [data-now='hero'], [data-now='finale'])) .get { opacity: 0; visibility: hidden; }
   @media (max-width: 900px) { nav .link { display: none; } nav .brand { padding-right: 18px; } }
   @media (max-width: 480px) { .top { padding-block: 12px; } .home { font-size: 14px; } }
 </style>
