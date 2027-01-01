@@ -1,0 +1,106 @@
+name: Checks rehearsal for the Vercel projects
+
+on:
+  push:
+    branches: [release-tooling/rehearsal-vercel]
+
+permissions: {}
+
+jobs:
+  emoney:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zach-short/emoney
+          ref: 2d9c684a1bcf063688d03220da25236e3655db27
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+          no-cache: true
+      - run: bun install --frozen-lockfile
+        working-directory: frontend
+      - run: bun run lint
+        working-directory: frontend
+      - run: bunx tsc --noEmit
+        working-directory: frontend
+      - run: bun run build
+        working-directory: frontend
+  farm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zach-short/S.H.O.R.T.-Farms
+          ref: dfb965b0825f7fb94d38784a24c6cae9940c05e0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run build
+  lore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zach-short/lore
+          ref: ea7a7c022552cb855117bddf55618e0731d019e5
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+          no-cache: true
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv run --frozen pytest
+      - run: bun install --frozen-lockfile
+        working-directory: app
+      - run: bun run vercel-build
+        working-directory: app
+      - run: bun run test
+        working-directory: app
+      - run: bun run typecheck
+        working-directory: app
+      - run: bun run lint
+        working-directory: app
+  buy-in:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zach-short/buy-in
+          ref: 929eae75701666eed6d8cc560618691b5229c4ac
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://checks.invalid
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: checks
+      - run: bun run lint
+        working-directory: web
+      - run: bunx tsc --noEmit
+        working-directory: web
+      - run: bunx tsc --noEmit
+        working-directory: packages/core
