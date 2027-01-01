@@ -1,0 +1,37 @@
+name: Receipt rehearsal
+
+on:
+  push:
+    branches: [release-tooling/rehearsal-flynn]
+
+permissions: {}
+
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    outputs:
+      released: ${{ steps.publish.outputs.released }}
+      live: ${{ steps.publish.outputs.live }}
+      previous: ${{ steps.publish.outputs.previous }}
+    steps:
+      - id: publish
+        run: |
+          printf 'released=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nlive=11111111-1111-4111-8111-111111111111\nprevious=22222222-2222-4222-8222-222222222222\n' >> "$GITHUB_OUTPUT"
+          exit 1
+
+  rollback:
+    needs: production
+    if: false
+    runs-on: ubuntu-24.04
+    steps:
+      - run: 'true'
+
+  receipt:
+    name: Released ${{ needs.production.outputs.released || needs.rollback.outputs.released }} as ${{ needs.production.outputs.live || needs.rollback.outputs.live }} after ${{ needs.production.outputs.previous || needs.rollback.outputs.previous }}
+    needs: [production, rollback]
+    if: always() && (needs.production.outputs.live || needs.rollback.outputs.live)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: echo 'The name of this job is the release record that a rollback reads.'
