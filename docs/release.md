@@ -14,7 +14,7 @@ The link works for seven days. A preview has the pages and images only. The surv
 
 1. Merge the change to `main`, then make a preview of `main`.
 2. Run the workflow with **production** and the full commit from that preview.
-3. Check the commit, then select **Review deployments** and approve `production`.
+3. Check the commit, then select **Review deployments** and approve `release`.
 
 The workflow publishes the files from the preview. It does not build them again. It refuses a commit without a finished preview, and a build that changes the domains, the saved data bindings or the address rules. Publish such a change with `bun run deploy`.
 
@@ -22,7 +22,7 @@ The workflow publishes the files from the preview. It does not build them again.
 
 Run the workflow with **rollback**. Leave the version empty for the version before the live one, or enter the full commit of an earlier release. Approve it as above. Saved profiles do not change.
 
-The workflow refuses if the live version did not come from its last release. Use the Cloudflare dashboard then.
+The approval page says if this workflow did not release the earlier version. The workflow refuses if the live version did not come from its last release. Use the Cloudflare dashboard then.
 
 ## From a terminal
 
@@ -42,8 +42,8 @@ ship portfolio rollback
 
 1. In the Cloudflare account that has the site, create a Worker with the name `portfolio-preview`. Turn on its `workers.dev` preview links.
 2. Create two account API tokens with the Workers **Editor** role. Limit one to `portfolio-preview` and the other to `zacharyshort-com`. Give them no other access.
-3. Run `ship portfolio setup`. It makes the `preview` and `production` environments, and asks for each token.
+3. Run `ship portfolio setup`. It makes the `preview` and `release` environments, and asks for each token.
 
-Both environments accept only the workflow on `main`. `production` also waits for approval by `zach-short`. The workflow checks these settings each time and stops if one is missing.
+Both environments accept only the workflow on `main`. `release` also waits for approval by `zach-short`. The workflow checks these settings each time and stops if one is missing.
 
 An agent that uses the GitHub sign-in of `zach-short` can also approve. GitHub cannot tell the two apart. Agents must not approve a release.

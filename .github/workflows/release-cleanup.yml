@@ -11,9 +11,36 @@ concurrency:
   group: release-cleanup
 
 jobs:
+  check:
+    name: Check the setup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - &tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/release
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: check
+        run: node .github/release/cli.mjs cleanup-check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   cleanup:
     name: Remove expired previews
-    if: github.ref == 'refs/heads/main'
+    needs: check
+    if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -24,14 +51,8 @@ jobs:
       contents: read
       deployments: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: .github/release
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
+      - *tools
+      - *node
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: .github/release
       - run: node .github/release/cli.mjs cleanup

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { publishPreviewRelease, publishProductionRelease, publishRollback, resolveRelease } from '../lib/actions.mjs';
-import { cleanUp } from '../lib/cleanup.mjs';
+import { checkCleanup, cleanUp } from '../lib/cleanup.mjs';
 import {
   MAIN,
   OLDER,
@@ -14,7 +14,8 @@ import {
   fakeWrangler,
   ownerApproval,
   ownerRun,
-  previewRun,
+  receiptJob,
+  releaseRun,
   protectedEnvironments,
   reviewedCommit,
   settings,
@@ -90,16 +91,29 @@ test('production shows the exact commit before approval', async () => {
 
 test('production publishes the approved build and records both versions', async () => {
   const { value, fake, wrangler } = context({ routes: approvedCommit, run: production, expected });
-  await publishProductionRelease(value);
+  const { outputs, confirm } = await publishProductionRelease(value);
   assert.equal(wrangler.state.live, VERSION_B);
-  const { payload } = fake.writes()[0].body;
-  assert.deepEqual(payload, { run_id: 900, version_id: VERSION_B, previous_version_id: VERSION_A, sha: SHA });
+  assert.deepEqual(outputs, { url: 'https://site.test/', released: SHA, live: VERSION_B, previous: VERSION_A });
+  await confirm();
+  assert.deepEqual(fake.writes()[0].body.payload, { run_id: 900, live: VERSION_B, previous: VERSION_A, sha: SHA });
 });
 
-test('production records the release even when the site does not answer', async () => {
+test('production names the live version before it checks the site', async () => {
   const { value, fake } = context({ routes: approvedCommit, run: production, expected, health: broken });
-  await assert.rejects(publishProductionRelease(value), /did not answer/);
-  assert.equal(fake.writes()[0].body.payload.version_id, VERSION_B);
+  const { outputs, confirm } = await publishProductionRelease(value);
+  assert.equal(outputs.live, VERSION_B);
+  await assert.rejects(confirm(), /did not answer/);
+  assert.equal(fake.writes()[0].body.payload.live, VERSION_B);
+});
+
+test('the approval page warns about a version older than the live one', async () => {
+  const routes = {
+    ...reviewedCommit,
+    'GET /actions/workflows/release.yml/runs*': { workflow_runs: [releaseRun(801), ...reviewedCommit['GET /actions/workflows/release.yml/runs*'].workflow_runs] },
+    'GET /actions/runs/801/jobs*': receiptJob({ sha: MAIN, live: VERSION_A, previous: VERSION_B }),
+    [`GET /compare/${MAIN}...${SHA}`]: { status: 'behind' },
+  };
+  assert.match((await resolveRelease(context({ routes, run: production }).value)).summary, /older than the live one/);
 });
 
 const unsafeProduction = {
@@ -108,7 +122,7 @@ const unsafeProduction = {
   'a branch workflow': { run: { ...production, ref: 'refs/heads/page' } },
   'a different commit': { expected: { ...expected, sha: MAIN } },
   'a different build': { expected: { ...expected, artifactId: '78' } },
-  'a removed reviewer': { routes: { ...approvedCommit, 'GET /environments/production': undefined } },
+  'a removed reviewer': { routes: { ...approvedCommit, 'GET /environments/release': undefined } },
 };
 
 for (const [name, change] of Object.entries(unsafeProduction)) {
@@ -120,21 +134,16 @@ for (const [name, change] of Object.entries(unsafeProduction)) {
   });
 }
 
-function record(id, payload) {
-  return { id, creator: { login: 'github-actions[bot]' }, payload };
-}
-
-const records = [
-  record(3, { sha: SHA, run_id: 801, version_id: VERSION_A, previous_version_id: VERSION_B }),
-  record(2, { sha: OLDER, run_id: 800, version_id: VERSION_B, previous_version_id: null }),
-];
+const releaseRuns = (...runs) => ({ 'GET /actions/workflows/release.yml/runs*': { workflow_runs: runs } });
+const latest = { sha: SHA, live: VERSION_A, previous: VERSION_B };
+const earlier = { sha: OLDER, live: VERSION_B, previous: VERSION_A };
 
 const rollbackRoutes = {
   ...protectedEnvironments,
   [`GET /compare/main...${MAIN}`]: { status: 'identical' },
-  'GET /deployments?environment=release-production*': records,
-  'GET /actions/runs/800': previewRun({ id: 800 }),
-  'GET /actions/runs/801': previewRun({ id: 801, conclusion: 'failure' }),
+  ...releaseRuns(releaseRun(801, { conclusion: 'failure' }), releaseRun(800)),
+  'GET /actions/runs/801/jobs*': receiptJob(latest),
+  'GET /actions/runs/800/jobs*': receiptJob(earlier),
   'GET /actions/runs/900/approvals': ownerApproval,
 };
 const tags = { [VERSION_B]: OLDER.slice(0, 12) };
@@ -167,10 +176,18 @@ const unsafeRollbacks = {
   'an unknown commit': { run: { action: 'rollback', version: 'e'.repeat(40) }, message: /did not publish that version/ },
   'the live commit': { run: { action: 'rollback', version: SHA }, message: /already live/ },
   'a branch name': { run: { action: 'rollback', version: 'main' }, message: /previous or a full commit/ },
-  'no earlier release': { routes: { ...rollbackRoutes, 'GET /deployments?environment=release-production*': [] }, message: /has not published/ },
-  'a record from another workflow': { routes: { ...rollbackRoutes, 'GET /actions/runs/801': previewRun({ path: 'other.yml' }) } },
-  'a record by a person': {
-    routes: { ...rollbackRoutes, 'GET /deployments?environment=release-production*': records.map((entry) => ({ ...entry, creator: { login: 'x' } })) },
+  'no earlier release': { routes: { ...rollbackRoutes, ...releaseRuns() }, message: /has not published/ },
+  'a receipt from a branch workflow': {
+    routes: { ...rollbackRoutes, ...releaseRuns(releaseRun(801, { head_branch: 'page' }), releaseRun(800, { path: 'other.yml' })) },
+    message: /has not published/,
+  },
+  'a receipt from a tag outside the history': {
+    routes: { ...rollbackRoutes, ...releaseRuns(releaseRun(801, { head_sha: 'd'.repeat(40) })) },
+    message: /has not published/,
+  },
+  'a receipt job that did not finish': {
+    routes: { ...rollbackRoutes, ...releaseRuns(releaseRun(801)), 'GET /actions/runs/801/jobs*': { jobs: [{ ...receiptJob(latest).jobs[0], conclusion: 'skipped' }] } },
+    message: /has not published/,
   },
 };
 
@@ -181,6 +198,30 @@ for (const [name, { message = /./, ...change }] of Object.entries(unsafeRollback
     assert.equal(wrangler.state.commands.some((command) => command.startsWith('versions deploy')), false);
     assert.deepEqual(fake.writes(), []);
   });
+}
+
+const falseRecord = {
+  id: 9,
+  creator: { login: 'github-actions[bot]' },
+  payload: { sha: OLDER, run_id: 801, live: VERSION_A, previous: '44444444-4444-4444-8444-444444444444' },
+};
+
+test('a false deployment record does not change the rollback choice', async () => {
+  const routes = { ...rollbackRoutes, 'GET /deployments*': [falseRecord] };
+  const { value, fake } = rollback({ routes });
+  assert.equal((await resolveRelease(value)).outputs.target, VERSION_B);
+  assert.equal(fake.calls.some(({ path }) => path.startsWith('/deployments')), false);
+});
+
+test('the approval page says when this workflow did not release the earlier version', async () => {
+  const routes = { ...rollbackRoutes, ...releaseRuns(releaseRun(801)) };
+  const { outputs, summary } = await resolveRelease(rollback({ routes }).value);
+  assert.deepEqual(outputs, { sha: '', target: VERSION_B, live: VERSION_A });
+  assert.match(summary, /did not release that version/);
+});
+
+function record(id, payload) {
+  return { id, creator: { login: 'github-actions[bot]' }, payload };
 }
 
 const cleanupRun = { event: 'schedule', workflowRef: 'owner/site/.github/workflows/release-cleanup.yml@refs/heads/main' };
@@ -210,4 +251,13 @@ test('cleanup removes only expired previews', async () => {
 test('cleanup does not run from another branch', async () => {
   const { value } = context({ routes: protectedEnvironments, run: { ...cleanupRun, ref: 'refs/heads/page' } });
   await assert.rejects(cleanUp(value));
+});
+
+test('cleanup waits for the setup and refuses a weak one', async () => {
+  const before = await checkCleanup(context({ routes: {}, run: cleanupRun }).value);
+  assert.deepEqual(before.outputs, { ready: false });
+  const after = await checkCleanup(context({ routes: protectedEnvironments, run: cleanupRun }).value);
+  assert.deepEqual(after.outputs, { ready: true });
+  const weak = { ...protectedEnvironments, 'GET /environments/preview/deployment-branch-policies': { branch_policies: [] } };
+  await assert.rejects(checkCleanup(context({ routes: weak, run: cleanupRun }).value), /must allow only the main branch/);
 });

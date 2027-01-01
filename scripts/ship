@@ -90,15 +90,15 @@ EOF
 
 setup() {
   local repository=$1 project=$2
-  allow_main_only "$repository" production "[{\"type\": \"User\", \"id\": $OWNER_ID}]"
-  echo 'production: main only, with your approval'
+  allow_main_only "$repository" release "[{\"type\": \"User\", \"id\": $OWNER_ID}]"
+  echo 'release: main only, with your approval'
   [[ "$project" == portfolio ]] || return 0
   allow_main_only "$repository" preview '[]'
   echo 'preview: main only'
   echo 'Paste the token for the portfolio-preview Worker.'
   gh secret set CLOUDFLARE_PREVIEW_TOKEN --env preview --repo "$repository"
   echo 'Paste the token for the zacharyshort-com Worker.'
-  gh secret set CLOUDFLARE_PRODUCTION_TOKEN --env production --repo "$repository"
+  gh secret set CLOUDFLARE_PRODUCTION_TOKEN --env release --repo "$repository"
 }
 
 main() {

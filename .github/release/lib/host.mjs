@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { cleanUp } from './cleanup.mjs';
+import { checkCleanup, cleanUp } from './cleanup.mjs';
 import { packagePreview, publishPreview } from './cloudflare-preview.mjs';
 import {
   liveVersion,
@@ -17,9 +17,8 @@ import { isOnDefaultBranch } from './version.mjs';
 import { wranglerRunner } from './wrangler.mjs';
 
 export const host = {
-  commands: { cleanup: cleanUp },
-  environments: { preview: ['preview'], production: ['production'], rollback: ['production'] },
-  releaseKeys: { current: 'version_id', previous: 'previous_version_id' },
+  commands: { 'cleanup-check': checkCleanup, cleanup: cleanUp },
+  environments: { preview: ['preview'], production: ['release'], rollback: ['release'] },
 
   readTools(env, settings) {
     return {
@@ -52,7 +51,7 @@ export const host = {
     const previous = liveVersion({ runWrangler, folder });
     const versionId = uploadVersion({ runWrangler, folder, sha, runUrl });
     serveVersion({ runWrangler, folder, versionId, message: runUrl });
-    return liveResult({ settings, sha, health, details: { version_id: versionId, previous_version_id: previous } });
+    return liveResult({ settings, sha, health, live: versionId, previous });
   },
 
   async rollback({ settings, choice, folder, runWrangler, runUrl, health }) {
@@ -61,11 +60,11 @@ export const host = {
     requireThat(live === choice.live, 'Someone changed the live version after the last release. Roll back by hand.');
     requireVersionOf({ runWrangler, folder, versionId: choice.target, sha: choice.sha });
     serveVersion({ runWrangler, folder, versionId: choice.target, message: runUrl });
-    return liveResult({ settings, sha: choice.sha, health, details: { version_id: choice.target, previous_version_id: live } });
+    return liveResult({ settings, sha: choice.sha, health, live: choice.target, previous: live });
   },
 };
 
-function liveResult({ settings, sha, details, health }) {
+function liveResult({ settings, health, ...release }) {
   const url = settings.cloudflare.productionUrl;
-  return { url, sha, details, confirm: () => requireHealthy(url, () => true, health) };
+  return { ...release, url, confirm: () => requireHealthy(url, () => true, health) };
 }

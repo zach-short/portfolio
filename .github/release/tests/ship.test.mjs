@@ -67,7 +67,7 @@ for (const args of [['unknown'], ['portfolio', 'publish'], ['portfolio', 'publis
 
 test('setup limits both environments to main and production to one reviewer', () => {
   const { calls } = ship(['portfolio', 'setup']);
-  assert.match(calls, /environments\/production --input/);
+  assert.match(calls, /environments\/release --input/);
   assert.match(calls, /"reviewers": \[\{"type": "User", "id": 142799236\}\]/);
   assert.equal(calls.match(/"custom_branch_policies": true/g).length, 2);
   assert.equal(calls.match(/deployment-branch-policies --raw-field name=main --raw-field type=branch/g).length, 2);

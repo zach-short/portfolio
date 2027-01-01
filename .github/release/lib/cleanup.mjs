@@ -3,6 +3,13 @@ import { packageWorkerName } from './cloudflare-production.mjs';
 import { CLEANUP_WORKFLOW, requireProtectedEnvironment, requireTrustedWorkflow } from './gate.mjs';
 import { PREVIEW_RECORDS, isRetired, listReleases, setRecordState } from './records.mjs';
 
+export async function checkCleanup({ github, settings, run }) {
+  requireTrustedWorkflow(run, settings, CLEANUP_WORKFLOW);
+  const ready = (await github.find('/environments/preview')) !== null;
+  if (ready) await requireProtectedEnvironment(github, settings, 'preview');
+  return { outputs: { ready } };
+}
+
 export async function cleanUp(context) {
   const { github, settings, run } = context;
   requireTrustedWorkflow(run, settings, CLEANUP_WORKFLOW);
