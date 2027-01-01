@@ -31,10 +31,14 @@ repository_for() {
 }
 
 start_release() {
-  local repository=$1 action=$2 version=$3 url
-  url="$(gh workflow run release.yml --repo "$repository" --ref main \
-    --raw-field "action=$action" --raw-field "version=$version" | grep -Eo 'https://github.com/[^ ]+/actions/runs/[0-9]+' | head -n 1)"
-  echo "${url:-https://github.com/$repository/actions/workflows/release.yml}"
+  local repository=$1 action=$2 version=$3 answer
+  answer="$(gh workflow run release.yml --repo "$repository" --ref main \
+    --raw-field "action=$action" --raw-field "version=$version" 2>&1)" || fail "$answer"
+  if [[ "$answer" =~ https://github.com/[^[:space:]]+/actions/runs/[0-9]+ ]]; then
+    echo "${BASH_REMATCH[0]}"
+  else
+    echo "https://github.com/$repository/actions/workflows/release.yml"
+  fi
 }
 
 preview() {
@@ -57,8 +61,9 @@ show_preview() {
 }
 
 request_approval() {
-  local repository=$1 action=$2 version=$3
-  echo "Check and approve: $(start_release "$repository" "$action" "$version")"
+  local url
+  url="$(start_release "$1" "$2" "$3")"
+  echo "Check and approve: $url"
 }
 
 publish() {
