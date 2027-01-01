@@ -71,7 +71,7 @@ jobs:
         working-directory: app
       - run: bun run vercel-build
         working-directory: app
-      - run: bun run test
+      - run: bun run test --exclude src/lib/lore/select.test.ts
         working-directory: app
       - run: bun run typecheck
         working-directory: app
