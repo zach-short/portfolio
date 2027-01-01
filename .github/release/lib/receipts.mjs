@@ -21,7 +21,7 @@ export async function findReleases(github, settings) {
 }
 
 async function readReceipt(github, run) {
-  const { jobs } = await github.get(`/actions/runs/${run.id}/jobs?per_page=100`);
+  const { jobs } = await github.get(`/actions/runs/${run.id}/jobs?filter=all&per_page=100`);
   const finished = jobs.filter(({ conclusion }) => conclusion === 'success');
   return finished.map(({ name }) => parseReceipt(name)).find(Boolean) ?? null;
 }
