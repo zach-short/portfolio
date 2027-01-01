@@ -2,6 +2,7 @@ import { requireThat } from './refusal.mjs';
 import { isOnDefaultBranch } from './version.mjs';
 
 export const RELEASE_WORKFLOW = '.github/workflows/release.yml';
+export const APPROVAL_ENVIRONMENT = 'release';
 export const CLEANUP_WORKFLOW = '.github/workflows/release-cleanup.yml';
 
 export function requireTrustedWorkflow(run, settings, workflow) {
@@ -26,7 +27,7 @@ export async function requireProtectedEnvironment(github, settings, name) {
   const environment = await github.find(`/environments/${name}`);
   requireThat(environment, `The ${name} environment is not set up.`);
   await requireDefaultBranchOnly(github, settings, environment, name);
-  if (name === 'production') requireOwnerReview(environment, settings);
+  if (name === APPROVAL_ENVIRONMENT) requireOwnerReview(environment, settings);
 }
 
 async function requireDefaultBranchOnly(github, settings, environment, name) {
@@ -41,13 +42,13 @@ function requireOwnerReview(environment, settings) {
   const rule = environment.protection_rules.find(({ type }) => type === 'required_reviewers');
   const reviewers = rule?.reviewers ?? [];
   const onlyOwner = reviewers.length === 1 && reviewers[0].type === 'User' && reviewers[0].reviewer.id === settings.owner.id;
-  requireThat(onlyOwner, `The production environment must need approval from ${settings.owner.login} and nobody else.`);
+  requireThat(onlyOwner, `The ${APPROVAL_ENVIRONMENT} environment must need approval from ${settings.owner.login} and nobody else.`);
 }
 
 export async function requireOwnerApproval(github, settings, runId) {
   const reviews = await github.get(`/actions/runs/${runId}/approvals`);
-  const production = reviews.filter(({ environments }) => environments.some(({ name }) => name === 'production'));
-  const approved = production.length === 1 && production[0].state === 'approved' && production[0].user.id === settings.owner.id;
+  const decisions = reviews.filter(({ environments }) => environments.some(({ name }) => name === APPROVAL_ENVIRONMENT));
+  const approved = decisions.length === 1 && decisions[0].state === 'approved' && decisions[0].user.id === settings.owner.id;
   requireThat(approved, `${settings.owner.login} did not approve this run.`);
 }
 

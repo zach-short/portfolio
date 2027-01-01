@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { packagePreview, previewConfig } from '../lib/cloudflare-preview.mjs';
-import { packageProduction, productionConfig } from '../lib/cloudflare-production.mjs';
+import { liveVersion, packageProduction, productionConfig, requireVersionOf, serveVersion } from '../lib/cloudflare-production.mjs';
 import worker from '../preview-worker.mjs';
-import { SHA, generatedConfig, settings, siteBuild, temporaryFolder } from './fixtures.mjs';
+import { SHA, VERSION_A, VERSION_B, generatedConfig, settings, siteBuild, temporaryFolder } from './fixtures.mjs';
 
 const later = new Date(Date.now() + 60_000).toISOString();
 
@@ -57,6 +57,8 @@ test('the build record folder is not published', () => {
 });
 
 const changedConfigs = {
+  'an invalid date': { compatibility_date: 'latest' },
+  'an invalid flag': { compatibility_flags: ['a b'] },
   'a build command': { build: { command: 'id' } },
   'a new variable': { vars: { A: 'b' } },
   'a new database': { d1_databases: [{ binding: 'DB', database_id: '1' }] },
@@ -98,3 +100,24 @@ for (const expiresAt of [new Date(Date.now() - 1).toISOString(), undefined, 'nev
     assert.equal((await visit(expiresAt)).status, 410);
   });
 }
+
+const answer = (value) => () => ({ text: JSON.stringify(value) });
+const serving = (...versions) => answer({ versions: versions.map((id) => ({ version_id: id })) });
+
+test('refuses a live site that is split between two versions', () => {
+  assert.throws(() => liveVersion({ runWrangler: serving(VERSION_A, VERSION_B) }), /more than one version/);
+});
+
+test('refuses a version that is not a version number', () => {
+  assert.throws(() => liveVersion({ runWrangler: serving('--help') }), /did not return a version/);
+});
+
+test('reports a version that Cloudflare does not serve', () => {
+  const release = { runWrangler: serving(VERSION_A), versionId: VERSION_B, message: 'release' };
+  assert.throws(() => serveVersion(release), /does not serve the new version/);
+});
+
+test('refuses a stored version that Cloudflare replaced', () => {
+  const stored = { runWrangler: answer({ id: VERSION_A }), versionId: VERSION_B, sha: null };
+  assert.throws(() => requireVersionOf(stored), /no longer has this version/);
+});

@@ -107,8 +107,12 @@ jobs:
     if: inputs.action == 'production'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs: &released
+      released: ${{ steps.publish.outputs.released }}
+      live: ${{ steps.publish.outputs.live }}
+      previous: ${{ steps.publish.outputs.previous }}
     environment:
-      name: production
+      name: release
       url: ${{ steps.publish.outputs.url }}
     permissions:
       actions: read
@@ -139,8 +143,9 @@ jobs:
     if: inputs.action == 'rollback'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs: *released
     environment:
-      name: production
+      name: release
       url: ${{ steps.publish.outputs.url }}
     permissions:
       actions: read
@@ -157,3 +162,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_TOKEN }}
           RELEASE_TARGET: ${{ needs.resolve.outputs.target }}
           RELEASE_LIVE: ${{ needs.resolve.outputs.live }}
+
+  receipt:
+    name: Released ${{ needs.production.outputs.released || needs.rollback.outputs.released }} as ${{ needs.production.outputs.live || needs.rollback.outputs.live }} after ${{ needs.production.outputs.previous || needs.rollback.outputs.previous }}
+    needs: [production, rollback]
+    if: always() && (needs.production.outputs.live || needs.rollback.outputs.live)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: echo 'The name of this job is the release record that a rollback reads.'

@@ -79,9 +79,9 @@ export const ownerReviewer = { type: 'User', reviewer: OWNER };
 
 export const protectedEnvironments = {
   'GET /environments/preview': environment(),
-  'GET /environments/production': environment({ reviewers: [ownerReviewer] }),
+  'GET /environments/release': environment({ reviewers: [ownerReviewer] }),
   'GET /environments/preview/deployment-branch-policies': mainOnly,
-  'GET /environments/production/deployment-branch-policies': mainOnly,
+  'GET /environments/release/deployment-branch-policies': mainOnly,
 };
 
 export function previewRun(overrides = {}) {
@@ -90,6 +90,7 @@ export function previewRun(overrides = {}) {
     path: '.github/workflows/release.yml',
     event: 'workflow_dispatch',
     conclusion: 'success',
+    display_title: 'preview page',
     head_branch: 'main',
     head_sha: MAIN,
     head_repository: { full_name: REPOSITORY },
@@ -98,7 +99,15 @@ export function previewRun(overrides = {}) {
   };
 }
 
-export const ownerApproval = [{ state: 'approved', user: OWNER, environments: [{ name: 'production' }] }];
+export const ownerApproval = [{ state: 'approved', user: OWNER, environments: [{ name: 'release' }] }];
+
+export function releaseRun(id, overrides = {}) {
+  return previewRun({ id, display_title: 'production version', ...overrides });
+}
+
+export function receiptJob({ sha, live, previous }) {
+  return { jobs: [{ name: `Released ${sha} as ${live} after ${previous}`, conclusion: 'success' }] };
+}
 
 export const reviewedCommit = {
   ...protectedEnvironments,

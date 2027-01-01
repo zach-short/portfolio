@@ -61,8 +61,9 @@ function writeOutputs(outputs, env) {
 
 async function main(command, env) {
   requireThat(Object.hasOwn(COMMANDS, command), 'Unknown release command.');
-  const { outputs, summary } = await COMMANDS[command](readContext(env));
+  const { outputs, summary, confirm } = await COMMANDS[command](readContext(env));
   writeOutputs(outputs, env);
+  await confirm?.();
   if (summary) appendFileSync(env.GITHUB_STEP_SUMMARY, summary);
 }
 

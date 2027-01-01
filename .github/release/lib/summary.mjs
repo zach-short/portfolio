@@ -1,5 +1,5 @@
 export function previewSummary(settings, { url, sha, source, expiresAt }) {
-  const until = expiresAt ? `The link works until ${expiresAt.slice(0, 10)}.` : 'The link stays on Vercel until you delete it there.';
+  const until = expiresAt ? `The link works until ${expiresAt.slice(0, 10)}.` : 'Vercel controls how long the link works.';
   return [
     `## [Open the preview](${url})`,
     '',

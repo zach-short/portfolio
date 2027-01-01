@@ -54,39 +54,39 @@ test('an old approval is not used again', () => {
 test('accepts environments with the required protection', async () => {
   const { github } = fakeGitHub(protectedEnvironments);
   await requireProtectedEnvironment(github, settings, 'preview');
-  await requireProtectedEnvironment(github, settings, 'production');
+  await requireProtectedEnvironment(github, settings, 'release');
 });
 
 const other = { type: 'User', reviewer: { id: 8, login: 'other' } };
 const team = { type: 'Team', reviewer: { id: OWNER.id } };
 const weakEnvironments = {
-  'a missing environment': { 'GET /environments/production': undefined },
-  'no branch limit': { 'GET /environments/production': { ...environment({ reviewers: [ownerReviewer] }), deployment_branch_policy: null } },
+  'a missing environment': { 'GET /environments/release': undefined },
+  'no branch limit': { 'GET /environments/release': { ...environment({ reviewers: [ownerReviewer] }), deployment_branch_policy: null } },
   'any protected branch': {
-    'GET /environments/production': {
+    'GET /environments/release': {
       ...environment({ reviewers: [ownerReviewer] }),
       deployment_branch_policy: { protected_branches: true, custom_branch_policies: false },
     },
   },
   'a second branch': {
-    'GET /environments/production/deployment-branch-policies': {
+    'GET /environments/release/deployment-branch-policies': {
       branch_policies: [...mainOnly.branch_policies, { name: 'claude/*', type: 'branch' }],
     },
   },
   'a tag named main': {
-    'GET /environments/production/deployment-branch-policies': { branch_policies: [{ name: 'main', type: 'tag' }] },
+    'GET /environments/release/deployment-branch-policies': { branch_policies: [{ name: 'main', type: 'tag' }] },
   },
-  'no reviewer': { 'GET /environments/production': environment() },
-  'no protection rules': { 'GET /environments/production': { ...environment(), protection_rules: [] } },
-  'another reviewer': { 'GET /environments/production': environment({ reviewers: [other] }) },
-  'a second reviewer': { 'GET /environments/production': environment({ reviewers: [ownerReviewer, other] }) },
-  'a team with the same number': { 'GET /environments/production': environment({ reviewers: [team] }) },
+  'no reviewer': { 'GET /environments/release': environment() },
+  'no protection rules': { 'GET /environments/release': { ...environment(), protection_rules: [] } },
+  'another reviewer': { 'GET /environments/release': environment({ reviewers: [other] }) },
+  'a second reviewer': { 'GET /environments/release': environment({ reviewers: [ownerReviewer, other] }) },
+  'a team with the same number': { 'GET /environments/release': environment({ reviewers: [team] }) },
 };
 
 for (const [name, routes] of Object.entries(weakEnvironments)) {
   test(`refuses production with ${name}`, async () => {
     const { github } = fakeGitHub({ ...protectedEnvironments, ...routes });
-    await assert.rejects(requireProtectedEnvironment(github, settings, 'production'));
+    await assert.rejects(requireProtectedEnvironment(github, settings, 'release'));
   });
 }
 
@@ -138,6 +138,10 @@ for (const [name, routes] of Object.entries(falsePreviews)) {
     await assert.rejects(findReviewedPreview(github, settings, SHA), /Run a preview first/);
   });
 }
+
+test('refuses a preview without a stored build', async () => {
+  await assert.rejects(requireStoredBuild(fakeGitHub({}).github, { runId: 500, artifactId: null }), /no stored build/);
+});
 
 const stored = { name: 'site', expired: false, digest: 'sha256:1', workflow_run: { id: 500 } };
 const falseBuilds = {

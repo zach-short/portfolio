@@ -1,11 +1,13 @@
 import {
+  APPROVAL_ENVIRONMENT,
   findReviewedPreview,
   requireOwnerApproval,
   requireOwnerDispatch,
   requireProtectedEnvironment,
 } from './gate.mjs';
 import { host } from './host.mjs';
-import { PREVIEW_RECORDS, PRODUCTION_RECORDS, listReleases, recordRelease } from './records.mjs';
+import { findReleases } from './receipts.mjs';
+import { PREVIEW_RECORDS, PRODUCTION_RECORDS, recordRelease } from './records.mjs';
 import { requireThat } from './refusal.mjs';
 import { chooseRollback } from './rollback.mjs';
 import { approvalSummary, previewSummary, releaseSummary } from './summary.mjs';
@@ -28,11 +30,18 @@ async function resolvePreview({ github, settings, run }) {
 async function resolveProduction({ github, settings, run }) {
   const { sha, preview } = await reviewedVersion({ github, settings, version: run.version });
   const previewRunUrl = `https://github.com/${settings.repository}/actions/runs/${preview.runId}`;
-  const detail = 'The checks passed and the preview of this exact commit was ready.';
+  const detail = `The checks passed and the preview of this exact commit was ready.${await ageWarning({ github, settings, sha })}`;
   return {
     outputs: { sha, preview_run_id: preview.runId, artifact_id: preview.artifactId ?? '' },
     summary: approvalSummary(settings, { action: 'production', sha, previewRunUrl, detail }),
   };
+}
+
+async function ageWarning({ github, settings, sha }) {
+  const [latest] = await findReleases(github, settings);
+  if (!latest?.sha) return '';
+  const comparison = await github.find(`/compare/${latest.sha}...${sha}`);
+  return comparison?.status === 'behind' ? ' **This version is older than the live one.**' : '';
 }
 
 async function reviewedVersion({ github, settings, version }) {
@@ -46,7 +55,8 @@ async function reviewedVersion({ github, settings, version }) {
 
 async function resolveRollback({ github, settings, run }) {
   const choice = await rollbackChoice({ github, settings, version: run.version });
-  const detail = `The live version is \`${choice.live}\`. This puts back \`${choice.target}\`. It does not change stored data.`;
+  const origin = choice.sha ? '' : ' This workflow did not release that version.';
+  const detail = `The live version is \`${choice.live}\`. This puts back \`${choice.target}\`.${origin} It does not change stored data.`;
   return {
     outputs: { sha: choice.sha ?? '', target: choice.target, live: choice.live },
     summary: approvalSummary(settings, { action: 'rollback', sha: choice.sha, detail }),
@@ -54,8 +64,7 @@ async function resolveRollback({ github, settings, run }) {
 }
 
 async function rollbackChoice({ github, settings, version }) {
-  const releases = await listReleases(github, PRODUCTION_RECORDS);
-  return chooseRollback(github, settings, releases, version, host.releaseKeys);
+  return chooseRollback(await findReleases(github, settings), version);
 }
 
 export async function publishPreviewRelease(context) {
@@ -95,22 +104,25 @@ export async function publishRollback(context) {
 
 async function requireApprovedRun({ run, settings, github }, action) {
   requireOwnerDispatch(run, settings, action);
-  await requireProtectedEnvironment(github, settings, 'production');
+  await requireProtectedEnvironment(github, settings, APPROVAL_ENVIRONMENT);
   await requireOwnerApproval(github, settings, run.id);
 }
 
-async function finishRelease({ run, settings, github }, release, description) {
-  await recordRelease(github, settings, {
+function finishRelease({ run, settings, github }, release, description) {
+  const record = {
     environment: PRODUCTION_RECORDS,
     sha: release.sha,
     url: release.url,
     runUrl: run.url,
     description,
-    details: { run_id: run.id, ...release.details },
-  });
-  await release.confirm();
+    details: { run_id: run.id, live: release.live, previous: release.previous },
+  };
   return {
-    outputs: { url: release.url },
+    outputs: { url: release.url, released: release.sha ?? 'unknown', live: release.live, previous: release.previous },
     summary: releaseSummary({ url: release.url, sha: release.sha, detail: `${description}.` }),
+    async confirm() {
+      await recordRelease(github, settings, record);
+      await release.confirm();
+    },
   };
 }
