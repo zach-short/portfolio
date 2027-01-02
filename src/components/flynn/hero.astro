@@ -63,6 +63,14 @@ const typed = 'open Chrome';
   .status { position: absolute; inset: calc(100% + 10px) 0 auto; color: var(--foam); font-size: 15px; text-align: center; text-shadow: 0 1px 12px var(--abyss); }
   /* On a tall screen the koi circle above the words, so the words sit low. */
   @media (max-aspect-ratio: 10/11) { .pitch { align-self: end; } }
+  @media (min-width: 701px) and (max-aspect-ratio: 10/11) {
+    h1 { font-size: clamp(58px, 8.4vw, 92px); }
+    .pitch > p { margin: 24px 0 30px; font-size: clamp(19px, 2.5vw, 23px); }
+    .try { width: min(780px, 100%); }
+    .field { height: 70px; }
+    ul { --row: 54px; }
+    li b { font-size: 19px; }
+  }
   @media (max-width: 480px) {
     .field { height: 56px; padding-left: 18px; }
     input { font-size: 19px; }

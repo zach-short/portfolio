@@ -89,10 +89,28 @@
 @media (prefers-reduced-motion: reduce) { .flynn .steps[data-thumb]::before, .flynn .steps button { transition: none; } }
 
 .flynn .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+/* An iPad that stands upright: one column from edge to edge, with larger titles and buttons.
+   The sections repeat this query for their own parts. */
+@media (min-width: 701px) and (max-width: 1000px), (min-width: 701px) and (max-aspect-ratio: 1/1) {
+  .flynn { --title-lead: clamp(46px, 6.6vw, 70px); --title-feature: clamp(37px, 5vw, 52px); --title-detail: clamp(30px, 3.9vw, 40px); --text-l: clamp(19px, 2.5vw, 23px); --text-m: 18px; --text-s: 15px; }
+  .flynn [data-scene] { scroll-margin-top: 0; }
+  .flynn .feature { padding-block: 9vh; }
+  .flynn .lead:has(.steps) { min-height: 0; padding-block: 9vh; }
+  .flynn .lead :is(.intro, .captions) { justify-items: start; width: 100%; text-align: left; }
+  .flynn .controls { width: 100%; }
+  .flynn .points { grid-template-columns: 1fr 1fr; gap: 26px 36px; }
+  .flynn .points dd { font-size: 17px; }
+  /* The buttons share the width of the demo above them. */
+  .flynn .steps { width: 100%; padding: 6px; }
+  .flynn .steps button { flex: 1 0 auto; min-height: 48px; padding: 0 12px; font-size: 16px; }
+  .flynn .steps[data-thumb]::before { border-radius: 24px; }
+}
 /* A laptop or an iPad on its side has little height, so the titles leave more of it to the demos. */
-@media (min-width: 761px) and (max-height: 860px) { .flynn { --title-lead: clamp(36px, 1.1rem + 2.5vw, 54px); --title-feature: clamp(31px, 1.1rem + 1.4vw, 40px); } }
-@media (min-width: 1001px) {
+@media (min-width: 701px) and (max-height: 860px) { .flynn { --title-lead: clamp(36px, 1.1rem + 2.5vw, 54px); --title-feature: clamp(31px, 1.1rem + 1.4vw, 40px); } }
+@media (min-width: 1001px) and (min-aspect-ratio: 1/1) {
   .flynn .feature { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 80px); min-height: 88vh; }
+  /* A link stops where the section is in the middle of the space below the menu. */
+  .flynn .feature[data-scene] { scroll-margin-top: calc(6vh + 30px); }
   .flynn .feature .intro { align-self: end; }
   .flynn .feature .controls { align-self: start; }
   .flynn .feature .demo { grid-area: 1 / 2 / 3; align-self: center; }
@@ -100,10 +118,9 @@
   .flynn .feature .steps button { min-height: 42px; border-radius: 20px; text-align: left; }
 }
 @media (min-width: 1320px) { .flynn .feature { padding-inline: 0; } }
-@media (max-width: 760px) { .flynn .feature { padding: 9vh 14px; } .flynn .feature .intro, .flynn .feature .captions { padding-inline: 6px; } }
-@media (max-width: 900px) { .flynn .steps button { padding: 0 13px; font-size: 14px; } }
+@media (max-width: 700px) { .flynn .feature { padding: 9vh 14px; } .flynn .feature .intro, .flynn .feature .captions { padding-inline: 6px; } }
 /* On a phone every section starts at the same edge, and only the first and the last screen are centred. */
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   .flynn { --title-lead: clamp(30px, 8.7vw, 46px); --title-feature: clamp(27px, 7.4vw, 38px); --title-detail: clamp(24px, 6.4vw, 32px); }
   .flynn .lead .intro { justify-items: start; text-align: left; }
   .flynn .lead :is(.intro, .captions) { width: 100%; }

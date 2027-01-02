@@ -14,6 +14,7 @@ const facts = [
 
 <style>
   .local { display: grid; gap: clamp(24px, 3.4vh, 36px); align-content: center; width: min(1240px, 100%); min-height: 56vh; margin-inline: auto; padding: 12vh var(--gutter); }
-  @media (max-width: 760px) { .local { min-height: 0; padding-block: 9vh 2vh; } }
+  @media (min-width: 701px) and (max-width: 1000px), (min-width: 701px) and (max-aspect-ratio: 1/1) { .local { min-height: 0; padding-block: 9vh 2vh; } }
+  @media (max-width: 700px) { .local { min-height: 0; padding-block: 9vh 2vh; } }
   @media (min-width: 1320px) { .local { padding-inline: 0; } }
 </style>

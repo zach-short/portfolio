@@ -1,10 +1,10 @@
 ---
-const links = [['#commands', 'Voice'], ['#compare', 'Compare'], ['#bar', 'Command bar'], ['#windows', 'Windows'], ['#agents', 'Agents'], ['#dictation', 'Dictation']];
+const links = [['#commands', 'Voice', 'phrases'], ['#compare', 'Compare', 'compare'], ['#bar', 'Command bar', 'launcher'], ['#windows', 'Windows', 'windows'], ['#agents', 'Agents', 'agents'], ['#dictation', 'Dictation', 'dictation']];
 ---
 
 <header class="top">
   <nav aria-label="Flynn">
-    {links.map(([href, label]) => <a class="link" href={href}>{label}</a>)}
+    {links.map(([href, label, scene]) => <a class="link" href={href} data-to={scene}>{label}</a>)}
   </nav>
   <a class="get" href="#download">Download</a>
 </header>
@@ -16,18 +16,26 @@ const links = [['#commands', 'Voice'], ['#compare', 'Compare'], ['#bar', 'Comman
   :global(.flynn[data-now]:not([data-now='hero'])) .top::before { opacity: 1; }
   .top > * { pointer-events: auto; }
   a { font-size: 15px; font-weight: 500; }
-  a:hover { text-decoration: none; color: var(--foam); }
+  a:hover { text-decoration: none; }
+  @media (hover: hover) { .link:hover { color: var(--foam); } }
   nav { grid-column: 2; display: flex; align-items: center; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--abyss) 55%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   nav a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; }
   .link { color: var(--mist); transition: color 0.2s; }
+  /* The link of the section on the screen. `data-now` holds the name of its scene. */
+  :global(.flynn[data-now='phrases']) [data-to='phrases'],
+  :global(.flynn[data-now='compare']) [data-to='compare'],
+  :global(.flynn[data-now='launcher']) [data-to='launcher'],
+  :global(.flynn[data-now='windows']) [data-to='windows'],
+  :global(.flynn[data-now='agents']) [data-to='agents'],
+  :global(.flynn[data-now='dictation']) [data-to='dictation'] { color: var(--foam); }
   .get { grid-column: 3; letter-spacing: -0.012em; font-stretch: 104%; font-weight: 600; justify-self: end; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: color-mix(in srgb, var(--foam) 16%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.2s; }
   .get:hover { background: var(--foam); color: var(--abyss); }
   /* The first and the last screen have their own download button. */
   .get { transition: color 0.2s, background-color 0.2s, opacity 0.3s, visibility 0.3s; }
   :global(.flynn:is(:not([data-now]), [data-now='hero'], [data-now='finale'])) .get { opacity: 0; visibility: hidden; }
-  /* A small screen has no room for the links, so only the button floats over the page. */
-  @media (max-width: 900px) { nav, .top::before { display: none; } .get { background: var(--foam); color: var(--abyss); } }
+  /* A small screen has no room for the links, so only the button floats over the page. An iPad has no such button. */
+  @media (max-width: 700px), (max-width: 900px) and (hover: hover), (max-width: 1000px) and (max-height: 500px) { nav, .top::before { display: none; } .get { background: var(--foam); color: var(--abyss); } }
   /* A phone or an iPad cannot open the download. */
-  @media (hover: none) and (pointer: coarse) { .get { display: none; } }
+  @media (hover: none) and (pointer: coarse) { .get { display: none; } nav a { min-height: 44px; } }
   @media (max-width: 480px) { .top { min-height: 0; padding-block: 12px; } }
 </style>

@@ -76,10 +76,11 @@ function aroundWords(stage: Stage, size: number): Plan {
 /** On a tall screen the koi circle between the top of the screen and the headline. */
 function aboveWords(stage: Stage, size: number): Plan {
   const { width: w, height: h } = stage, words = stage.anchors[0];
-  const top = Math.min(28, h * 0.04), room = (words ? words.y - words.height / 2 : h * 0.45) - top;
+  // An iPad shows the menu at the top, and a phone does not.
+  const menu = w > 700, top = menu ? 100 : Math.min(28, h * 0.04), room = (words ? words.y - words.height / 2 : h * 0.45) - top;
   if (room < h * 0.15) return pairPlan(stage, around(stage, 0.5, 0.5, 0.46, 0.38), size * 0.8);
-  const length = clamp(room * 0.94, size * 0.45, size * 0.82);
-  return pairPlan(stage, { x: w / 2, y: top + room * 0.44, rx: Math.min(w * 0.36, room * 0.5), ry: room * 0.25 }, length);
+  const length = clamp(room * (menu ? 0.8 : 0.94), size * 0.45, size * 0.82);
+  return pairPlan(stage, { x: w / 2, y: top + room * 0.44, rx: Math.min(w * 0.36, room * 0.5), ry: room * (menu ? 0.2 : 0.25) }, length);
 }
 
 function besidePhrase(stage: Stage, size: number): Plan {

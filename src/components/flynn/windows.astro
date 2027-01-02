@@ -53,7 +53,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   .win header i { width: 11px; height: 11px; border-radius: 50%; background: var(--close); }
   .win header i:nth-child(2) { background: var(--shrink); }
   .win header i:nth-child(3) { background: var(--grow); }
-  .win .tab { padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--foam) 12%, transparent); color: var(--foam); }
+  .win .tab { white-space: nowrap; padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--foam) 12%, transparent); color: var(--foam); }
   .tab + span { margin-left: auto; }
   li em { margin-left: auto; color: var(--mist); font-style: normal; font-variant-numeric: tabular-nums; }
   .win header span { margin-left: 8px; }
@@ -71,7 +71,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
   [data-done] .tick { background: radial-gradient(circle, var(--teal) 42%, transparent 46%); box-shadow: inset 0 0 0 1.5px var(--teal); }
   li b { width: 0; margin-right: 0; overflow: hidden; opacity: 0; border-radius: 8px; background: var(--foam); color: var(--abyss); font-size: 0.82em; font-weight: 700; line-height: 1.55em; text-align: center; transition: width 0.45s var(--swift), margin 0.45s var(--swift), opacity 0.3s; }
   [data-step='3'] li b { width: 1.75em; margin-right: 0.6em; opacity: 1; }
-  @media (max-width: 760px) {
+  @media (max-width: 700px) {
     .desk { height: clamp(330px, 44vh, 360px); --cx: 0%; --cw: 86%; --ch: 72%; --nx: 26%; --ny: 40%; --nw: 74%; --nh: 60%; }
     .win header { min-height: 0; padding: 15px 15px 0; gap: 6px; }
     .win header i { width: 8px; height: 8px; }
@@ -79,7 +79,7 @@ const todo: [task: string, done: boolean][] = [['Renew passport', true], ['Ask S
     .tab + span { margin-left: 8px; }
     .page { padding: 12px 15px 6px; }
   }
-  @media (max-height: 800px) and (min-width: 761px) { .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
+  @media (max-height: 800px) and (min-width: 701px) { .page { padding-block: 8px; } h3 { font-size: clamp(20px, 5cqw, 27px); } ul { font-size: 16px; } }
   @media (max-width: 480px) { .desk:is([data-step='1'], [data-step='2'], [data-step='3']) .page p { display: none; } }
   @media (max-width: 380px) { .page { padding-inline: 12px; } .win header { padding-inline: 12px; } ul { font-size: 14px; } .tick { margin-right: 0.5em; } }
   @media (max-width: 340px) { .page, .win header { padding-inline: 10px; } ul { font-size: 13px; } [data-step='3'] li b { margin-right: 0.35em; } }

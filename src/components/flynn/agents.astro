@@ -44,6 +44,6 @@ const questions = [['Who’s waiting on me?', 'waiting'], ['Who’s working?', '
   li span, li em { margin-top: 8px; font-size: clamp(16px, 0.9rem + 0.2vw, 18px); }
   [data-state='waiting'] em { color: var(--orange); }
   [data-state='working'] em { color: var(--teal); }
-  @media (min-width: 1001px) { .points { grid-column: 1 / -1; margin-top: 2vh; } }
-  @media (max-width: 760px) { li { padding-inline: 22px; } .points { padding-inline: 6px; } }
+  @media (min-width: 1001px) and (min-aspect-ratio: 1/1) { .points { grid-column: 1 / -1; margin-top: 2vh; } }
+  @media (max-width: 700px) { li { padding-inline: 22px; } .points { padding-inline: 6px; } }
 </style>
